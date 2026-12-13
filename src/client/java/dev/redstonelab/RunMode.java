@@ -249,11 +249,15 @@ public final class RunMode {
 		}
 		if (p == null) return;
 		if (keep.remove(p) == null) {
-			keep.put(p.immutable(), true);
+			markKeep(p);
 			LabHud.toast("This block keeps its new state after Run");
 		} else {
 			LabHud.toast("Unmarked");
 		}
+	}
+
+	public static void markKeep(BlockPos p) {
+		keep.put(p.immutable(), true);
 	}
 
 	public static void reset() {
