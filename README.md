@@ -4,6 +4,8 @@ A CAD-style design space for redstone and farm builds in Minecraft **26.2** (Fab
 
 Milestone 1: free cam, work plane, place and remove from anywhere, selections, copy / cut / paste with a hologram preview, grab and nudge, rotation, fill, undo and redo.
 
+Milestone 2: save and load `.litematic` (Litematica) and `.schem` (WorldEdit / Sponge v3) files.
+
 ## Install
 
 1. Install Fabric Loader for 26.2 and Fabric API `0.161.2+26.2` or newer.
@@ -36,6 +38,19 @@ Milestone 1: free cam, work plane, place and remove from anywhere, selections, c
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 
 Edits don't trigger neighbour updates, so sand stays floating and redstone doesn't fire when you place things, like Edit mode in the design.
+
+## Files (chat commands)
+
+Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mods see each other's files.
+
+| Command | What it does |
+|---|---|
+| `/lab export litematic <name>` | Save the selection as a Litematica file |
+| `/lab export schem <name>` | Save the selection as a WorldEdit / Sponge file |
+| `/lab import <file>` | Load a file into the paste hologram (Tab completes file names) |
+| `/lab list` | List your schematic files |
+
+Imports keep every block's facing and settings (repeater delay, stair halves, and so on). Chest contents and entities aren't saved yet.
 
 ## Compatibility
 
