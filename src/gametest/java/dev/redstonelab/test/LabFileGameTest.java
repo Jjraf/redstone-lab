@@ -142,7 +142,7 @@ public class LabFileGameTest implements FabricClientGameTest {
 				mc.player.connection.sendCommand("lab export rl_cmd");
 			});
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.schem"))), "/lab export schem writes the file");
+			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.litematic"))), "/lab export writes the .litematic file");
 			check(context.computeOnClient(mc -> SchematicFiles.list().contains("rl_cmd.litematic")), "/lab list sees the file");
 
 			context.runOnClient(mc -> mc.player.connection.sendCommand("lab import rl_cmd"));
