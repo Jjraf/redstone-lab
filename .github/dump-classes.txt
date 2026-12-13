@@ -1,3 +1,14 @@
-net.minecraft.server.ServerTickRateManager
-net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
-net.minecraft.world.level.Level
+net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.renderer.OrderedSubmitNodeCollector
+net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+net.minecraft.world.InteractionResult
+net.minecraft.world.Container
+net.minecraft.client.gui.components.Button
+net.minecraft.client.gui.components.Button$Builder
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+net.minecraft.world.level.block.ChestBlock
+net.minecraft.world.inventory.ChestMenu
+net.minecraft.server.level.ServerPlayer
+net.minecraft.client.renderer.state.level.CameraRenderState
+net.minecraft.world.level.block.RedStoneWireBlock
+net.minecraft.world.level.SignalGetter

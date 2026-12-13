@@ -20,8 +20,8 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew build --stacktrace
-      - name: dump vanilla signatures on failure
-        if: failure()
+      - name: dump vanilla signatures
+        if: always()
         run: |
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v sources | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q "net/minecraft/client/Minecraft.class" && echo {}' | head -1)
           echo "MC JAR: $JAR"
