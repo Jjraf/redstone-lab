@@ -33,6 +33,13 @@ public class LabClientGameTest implements FabricClientGameTest {
 		return sp.getServer().computeOnServer(server -> server.overworld().getBlockState(pos));
 	}
 
+	private static void ctrlPress(ClientGameTestContext context, int key) {
+		context.getInput().holdControl();
+		context.getInput().pressKey(key);
+		context.waitTick();
+		context.getInput().releaseControl();
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
@@ -81,9 +88,7 @@ public class LabClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("rl-01-placed");
 
 			// 4. Undo with Ctrl+Z.
-			context.getInput().holdControl();
-			context.getInput().pressKey(GLFW.GLFW_KEY_Z);
-			context.getInput().releaseControl();
+			ctrlPress(context, GLFW.GLFW_KEY_Z);
 			context.waitTicks(5);
 			check(blockAt(sp, new BlockPos(px, y + 1, z)).isAir(), "Ctrl+Z undoes the placement");
 
@@ -92,15 +97,11 @@ public class LabClientGameTest implements FabricClientGameTest {
 				Editor.corner1 = new BlockPos(x, y - 1, z);
 				Editor.corner2 = new BlockPos(x + 2, y, z);
 			});
-			context.getInput().holdControl();
-			context.getInput().pressKey(GLFW.GLFW_KEY_C);
-			context.getInput().releaseControl();
+			ctrlPress(context, GLFW.GLFW_KEY_C);
 			context.waitTicks(2);
 			check(context.computeOnClient(mc -> Editor.clipboard != null && Editor.clipboard.blockCount() == 6), "Ctrl+C copies 6 blocks");
 
-			context.getInput().holdControl();
-			context.getInput().pressKey(GLFW.GLFW_KEY_V);
-			context.getInput().releaseControl();
+			ctrlPress(context, GLFW.GLFW_KEY_V);
 			context.waitTicks(2);
 			check(context.computeOnClient(mc -> Editor.pasting), "Ctrl+V starts the paste hologram");
 

@@ -40,4 +40,4 @@ Edits don't trigger neighbour updates, so sand stays floating and redstone doesn
 ## Compatibility
 
 No mixins: the mod only uses Fabric API events, so it shouldn't clash with other mods.
-Ctrl combos are fixed keys for now. Chest contents and other block entity data are not copied yet.
+Ctrl+C and Ctrl+V follow whatever you bind free cam and flip to (Ctrl + that key). Chest contents and other block entity data are not copied yet.

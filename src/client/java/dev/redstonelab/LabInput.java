@@ -12,9 +12,6 @@ public final class LabInput {
 	private LabInput() {
 	}
 
-	private static final int[] COMBO_KEYS = {GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_Y};
-	private static final boolean[] comboWasDown = new boolean[COMBO_KEYS.length];
-
 	private static boolean down(Minecraft mc, int glfwKey) {
 		return InputConstants.isKeyDown(mc.getWindow(), glfwKey);
 	}
@@ -55,6 +52,9 @@ public final class LabInput {
 			Editor.pasting = false;
 			return;
 		}
+		if (ctrl) {
+			for (int i = 0; i < freeCamPresses; i++) Editor.copy(false);
+		}
 
 		if (!mc.mouseHandler.isMouseGrabbed()) return;
 
@@ -68,15 +68,21 @@ public final class LabInput {
 		for (int i = 0; i < attacks; i++) Editor.primaryClick();
 		for (int i = 0; i < uses; i++) Editor.secondaryClick();
 
-		// Ctrl combos (fixed keys for now).
-		for (int i = 0; i < COMBO_KEYS.length; i++) {
-			boolean isDown = ctrl && down(mc, COMBO_KEYS[i]);
-			if (isDown && !comboWasDown[i]) combo(mc, COMBO_KEYS[i]);
-			comboWasDown[i] = isDown;
-		}
+		// Ctrl combos.
+		int flips = presses(LabKeys.flip);
+		int cuts = presses(LabKeys.cut);
+		int undos = presses(LabKeys.undo);
+		int redos = presses(LabKeys.redo);
 		if (ctrl) {
-			// A Ctrl combo must not also trigger the plain key (Ctrl+V is paste, not flip).
-			presses(LabKeys.flip);
+			for (int i = 0; i < flips; i++) Editor.startPaste();
+			for (int i = 0; i < cuts; i++) Editor.copy(true);
+			for (int i = 0; i < undos; i++) {
+				if (shift(mc)) WorldEdits.redo();
+				else WorldEdits.undo();
+			}
+			for (int i = 0; i < redos; i++) WorldEdits.redo();
+		} else {
+			for (int i = 0; i < flips; i++) Editor.flip();
 		}
 
 		if (presses(LabKeys.toolSelect) > 0) {
@@ -88,7 +94,6 @@ public final class LabInput {
 			LabHud.toast("Place tool: right click = place, left click = remove");
 		}
 		for (int i = presses(LabKeys.rotate); i > 0; i--) Editor.rotate(shift(mc));
-		for (int i = presses(LabKeys.flip); i > 0; i--) Editor.flip();
 		if (presses(LabKeys.mirror) > 0 && Editor.pasting && Editor.clipboard != null) {
 			Editor.clipboard = Editor.clipboard.mirrorX();
 			LabHud.toast("Paste mirrored");
@@ -112,20 +117,5 @@ public final class LabInput {
 
 		for (int i = presses(LabKeys.speedUp); i > 0; i--) FreeCam.changeSpeed(1);
 		for (int i = presses(LabKeys.speedDown); i > 0; i--) FreeCam.changeSpeed(-1);
-	}
-
-	private static void combo(Minecraft mc, int key) {
-		switch (key) {
-			case GLFW.GLFW_KEY_C -> Editor.copy(false);
-			case GLFW.GLFW_KEY_X -> Editor.copy(true);
-			case GLFW.GLFW_KEY_V -> Editor.startPaste();
-			case GLFW.GLFW_KEY_Z -> {
-				if (shift(mc)) WorldEdits.redo();
-				else WorldEdits.undo();
-			}
-			case GLFW.GLFW_KEY_Y -> WorldEdits.redo();
-			default -> {
-			}
-		}
 	}
 }

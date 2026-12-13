@@ -1,10 +1,10 @@
 {
 	"key.category.redstonelab.main": "Redstone Lab",
-	"key.redstonelab.free_cam": "Toggle free cam",
+	"key.redstonelab.free_cam": "Toggle free cam (Ctrl: copy)",
 	"key.redstonelab.tool_select": "Select tool",
 	"key.redstonelab.tool_place": "Place tool",
 	"key.redstonelab.rotate": "Rotate (Shift: reverse)",
-	"key.redstonelab.flip": "Flip top / bottom",
+	"key.redstonelab.flip": "Flip top / bottom (Ctrl: paste)",
 	"key.redstonelab.mirror": "Mirror paste",
 	"key.redstonelab.grab": "Grab paste",
 	"key.redstonelab.confirm": "Place paste",
@@ -18,5 +18,8 @@
 	"key.redstonelab.nudge_up": "Nudge up / work plane up",
 	"key.redstonelab.nudge_down": "Nudge down / work plane down",
 	"key.redstonelab.speed_up": "Free cam faster",
-	"key.redstonelab.speed_down": "Free cam slower"
+	"key.redstonelab.speed_down": "Free cam slower",
+	"key.redstonelab.cut": "Cut (with Ctrl)",
+	"key.redstonelab.undo": "Undo (with Ctrl; Ctrl+Shift: redo)",
+	"key.redstonelab.redo": "Redo (with Ctrl)"
 }
