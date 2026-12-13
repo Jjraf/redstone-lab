@@ -41,7 +41,8 @@ jobs:
       - name: run the game with Redstone Lab
         run: |
           chmod +x ./gradlew
-          ./gradlew runProductionClientGameTest --stacktrace 2>&1 | tee gametest.log
+          ./gradlew tasks --all | grep -i -E "gametest|game test" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee gametest.log
           test ${PIPESTATUS[0]} -eq 0
       - name: lab test lines
         if: always()
@@ -50,4 +51,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: gametest-screenshots
-          path: build/run/clientGameTest/screenshots
+          path: |
+            build/run/clientGameTest/screenshots
+            run/screenshots
+            build/**/screenshots/**
