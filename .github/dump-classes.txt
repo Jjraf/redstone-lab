@@ -1,7 +1,3 @@
-net.minecraft.client.player.LocalPlayer
-net.minecraft.client.player.ClientInput
-net.minecraft.world.entity.Marker
-net.minecraft.world.level.ClipContext
-com.mojang.blaze3d.platform.InputConstants
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.Minecraft
+net.minecraft.world.entity.EntityType
+net.minecraft.world.entity.EntityTypes
