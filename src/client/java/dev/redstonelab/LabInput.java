@@ -56,7 +56,7 @@ public final class LabInput {
 			return;
 		}
 
-		if (mc.screen != null) return;
+		if (!mc.mouseHandler.isMouseGrabbed()) return;
 
 		Editor.updateCursor();
 

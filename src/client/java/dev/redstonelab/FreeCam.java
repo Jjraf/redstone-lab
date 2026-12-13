@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,7 +47,7 @@ public final class FreeCam {
 		LocalPlayer player = mc.player;
 		if (player == null || mc.level == null) return;
 
-		Marker cam = new Marker(EntityType.MARKER, mc.level);
+		Marker cam = new Marker(EntityTypes.MARKER, mc.level);
 		Vec3 eye = player.getEyePosition();
 		cam.setPos(eye.x, eye.y, eye.z);
 		syncOld(cam);
@@ -95,7 +95,7 @@ public final class FreeCam {
 		camera.xRotO = camera.getXRot();
 
 		// Movement from the player's movement keys, unless a screen (chat, inventory) is open.
-		if (mc.screen == null) {
+		if (mc.mouseHandler.isMouseGrabbed()) {
 			double forward = 0, strafe = 0, vertical = 0;
 			if (mc.options.keyUp.isDown()) forward += 1;
 			if (mc.options.keyDown.isDown()) forward -= 1;
