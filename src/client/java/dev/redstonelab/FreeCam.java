@@ -61,13 +61,11 @@ public final class FreeCam {
 		player.input = new ClientInput();
 
 		mc.setCameraEntity(cam);
-		mc.gameRenderer.setRenderHand(false);
 		lastFrameNanos = System.nanoTime();
 	}
 
 	public static void disable() {
 		Minecraft mc = Minecraft.getInstance();
-		mc.gameRenderer.setRenderHand(true);
 		if (mc.player != null) {
 			if (savedInput != null) mc.player.input = savedInput;
 			mc.setCameraEntity(mc.player);

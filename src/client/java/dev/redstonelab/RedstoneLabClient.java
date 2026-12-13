@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 
 /**
  * Redstone Lab: a CAD-style design space for singleplayer creative.
- * Uses only Fabric API events and no mixins, so it stays out of other mods' way.
+ * Uses Fabric API events, plus one small optional mixin (hiding the hand in free cam), so it stays out of other mods' way.
  */
 public final class RedstoneLabClient implements ClientModInitializer {
 	public static final String MOD_ID = "redstonelab";

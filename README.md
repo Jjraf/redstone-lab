@@ -39,5 +39,5 @@ Edits don't trigger neighbour updates, so sand stays floating and redstone doesn
 
 ## Compatibility
 
-No mixins: the mod only uses Fabric API events, so it shouldn't clash with other mods.
+Almost no mixins: the mod uses Fabric API events, plus one optional mixin that hides your hand in free cam. If another mod changes that same spot, the game still starts; only the hand stays visible.
 Ctrl+C and Ctrl+V follow whatever you bind free cam and flip to (Ctrl + that key). Chest contents and other block entity data are not copied yet.
