@@ -21,6 +21,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		LabConfig.load();
 		LabKeys.register();
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> LabCommands.register(dispatcher));
 

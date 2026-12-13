@@ -42,6 +42,18 @@ public final class LabCommands {
 						.executes(LabCommands::importFile)))
 				.then(literal("list").executes(LabCommands::list))
 				.then(literal("stats").executes(LabCommands::stats))
+				.then(literal("hudscale")
+						.executes(ctx -> {
+							ctx.getSource().sendFeedback(Component.literal("Lab panel scale is " + LabConfig.hudScale + " (0.5 to 2). Set it with /lab hudscale <number>."));
+							return 1;
+						})
+						.then(argument("scale", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(LabConfig.MIN_HUD_SCALE, LabConfig.MAX_HUD_SCALE))
+								.executes(ctx -> {
+									LabConfig.hudScale = LabConfig.clampScale(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "scale"));
+									LabConfig.save();
+									ctx.getSource().sendFeedback(Component.literal("Lab panel scale set to " + LabConfig.hudScale + "."));
+									return 1;
+								})))
 				.then(literal("probes").then(literal("clear").executes(ctx -> {
 					Probes.clear();
 					ctx.getSource().sendFeedback(Component.literal("All probes removed."));

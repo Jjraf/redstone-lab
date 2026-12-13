@@ -128,6 +128,7 @@ public class LabFileGameTest implements FabricClientGameTest {
 		});
 
 		// 4. The chat commands in a real world.
+		Screens.fullHd(context);
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			sp.getConnection().waitForChunksRender();
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());

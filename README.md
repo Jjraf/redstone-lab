@@ -72,6 +72,10 @@ Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mo
 
 Imports keep every block's facing and settings (repeater delay, stair halves, and so on). Chest contents and entities aren't saved yet.
 
+## Panel size
+
+`/lab hudscale <0.5 to 2>` makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`). For example, with GUI scale on auto at 1080p, `/lab hudscale 0.5` looks like GUI scale 2.
+
 ## Compatibility
 
 Almost no mixins: the mod uses Fabric API events, plus one optional mixin that hides your hand in free cam. If another mod changes that same spot, the game still starts; only the hand stays visible.

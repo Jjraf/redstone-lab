@@ -21,6 +21,9 @@ public final class LabHud {
 	private static final int MUTED = 0xFFA0A0A8;
 	private static final int ACCENT = 0xFF3D7BF2;
 
+	/** Screen size in the lab's own scaled units (Minecraft's GUI size divided by the lab panel scale). */
+	private static int screenW, screenH;
+
 	private static String toastText = "";
 	private static long toastUntil;
 
@@ -39,8 +42,8 @@ public final class LabHud {
 		String text = (RunMode.isPaused() ? "Paused" : "Running") + "  ·  " + RunMode.speedLabel() + "  ·  " + time + " game time  ·  " + ticks + " ticks"
 				+ (RunMode.kept().isEmpty() ? "" : "  ·  keeping " + RunMode.kept().size());
 		int w = font.width(text) + 16;
-		int x = (g.guiWidth() - w) / 2;
-		int y = g.guiHeight() - 64;
+		int x = (screenW - w) / 2;
+		int y = screenH - 64;
 		g.fill(x, y, x + w, y + 16, PANEL);
 		g.fill(x, y, x + 3, y + 16, RUN);
 		g.text(font, text, x + 9, y + 4, TEXT);
@@ -53,8 +56,8 @@ public final class LabHud {
 		for (Probes.Probe p : Probes.all()) lines.addAll(Probes.describe(p));
 		int w = 0;
 		for (String l : lines) w = Math.max(w, font.width(l));
-		w = Math.min(w + 12, g.guiWidth() / 2);
-		int x = g.guiWidth() - w - 8, y = 8, rowH = 10;
+		w = Math.min(w + 12, screenW / 2);
+		int x = screenW - w - 8, y = 8, rowH = 10;
 		int h = 14 + lines.size() * rowH + 4;
 		g.fill(x, y, x + w, y + h, PANEL);
 		g.fill(x, y, x + w, y + 13, TITLE);
@@ -68,13 +71,26 @@ public final class LabHud {
 	}
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
+		float scale = LabConfig.hudScale;
+		screenW = (int) (g.guiWidth() / scale);
+		screenH = (int) (g.guiHeight() / scale);
+		g.pose().pushMatrix();
+		g.pose().scale(scale);
+		try {
+			draw(g);
+		} finally {
+			g.pose().popMatrix();
+		}
+	}
+
+	private static void draw(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
 
 		if (System.currentTimeMillis() < toastUntil) {
 			int w = font.width(toastText) + 12;
-			int x = (g.guiWidth() - w) / 2;
-			int y = g.guiHeight() / 2 + 24;
+			int x = (screenW - w) / 2;
+			int y = screenH / 2 + 24;
 			g.fill(x, y, x + w, y + 16, PANEL);
 			g.text(font, toastText, x + 6, y + 4, TEXT);
 		}
@@ -130,8 +146,8 @@ public final class LabHud {
 						? "LMB corner 1 · RMB corner 2 · Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · K fill · Del clear"
 						: "RMB place · LMB remove · R rotate · B select · O probe · U run · Ctrl+Z undo · C exit";
 		int hw = font.width(hints) + 12;
-		int hx = g.guiWidth() - hw - 6;
-		int hy = g.guiHeight() - 22;
+		int hx = screenW - hw - 6;
+		int hy = screenH - 22;
 		g.fill(hx, hy, hx + hw, hy + 16, PANEL);
 		g.text(font, hints, hx + 6, hy + 4, TEXT);
 	}
