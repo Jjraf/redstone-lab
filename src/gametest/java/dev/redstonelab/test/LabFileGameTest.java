@@ -73,6 +73,16 @@ public class LabFileGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		try {
+			run(context);
+		} catch (RuntimeException | Error e) {
+			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private void run(ClientGameTestContext context) throws Exception {
 		Clipboard sample = sample();
 
 		// 1. Our own round trips.
