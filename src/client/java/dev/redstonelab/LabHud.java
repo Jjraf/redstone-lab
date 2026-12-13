@@ -40,7 +40,7 @@ public final class LabHud {
 				+ (RunMode.kept().isEmpty() ? "" : "  ·  keeping " + RunMode.kept().size());
 		int w = font.width(text) + 16;
 		int x = (g.guiWidth() - w) / 2;
-		int y = 6;
+		int y = g.guiHeight() - 64;
 		g.fill(x, y, x + w, y + 16, PANEL);
 		g.fill(x, y, x + 3, y + 16, RUN);
 		g.text(font, text, x + 9, y + 4, TEXT);
@@ -69,7 +69,7 @@ public final class LabHud {
 		BlockPos cur = Editor.hitBlock != null ? Editor.hitBlock : Editor.placeCell;
 		rows.add(new String[]{"Cursor", cur == null ? "-" : cur.getX() + ", " + cur.getY() + ", " + cur.getZ()});
 		rows.add(new String[]{"Work plane", "Y " + (Editor.planeY == Integer.MIN_VALUE ? "-" : Editor.planeY)});
-		rows.add(new String[]{"Speed", String.format("%.1f×", FreeCam.speed)});
+		rows.add(new String[]{"Cam speed", String.format("%.1f×", FreeCam.speed)});
 		if (Editor.hasSelection()) {
 			BlockPos a = Editor.selMin(), b = Editor.selMax();
 			rows.add(new String[]{"Selection", (b.getX() - a.getX() + 1) + " × " + (b.getY() - a.getY() + 1) + " × " + (b.getZ() - a.getZ() + 1)});
