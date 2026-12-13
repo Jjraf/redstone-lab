@@ -1,6 +1,5 @@
 package dev.redstonelab;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +13,6 @@ import java.util.stream.Stream;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,22 +24,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Reads and writes Litematica (.litematic, version 7) and Sponge / WorldEdit (.schem, version 3; reads 1 to 3) files.
+ * Reads and writes Litematica (.litematic, version 7) files.
  * Files live in .minecraft/schematics, the same folder Litematica uses, so both mods see each other's files.
  * Blocks only for now: block entity data (chest contents) and entities are not saved.
  */
 public final class SchematicFiles {
 	private SchematicFiles() {
-	}
-
-	public enum Format {
-		LITEMATIC(".litematic"), SCHEM(".schem");
-
-		public final String ext;
-
-		Format(String ext) {
-			this.ext = ext;
-		}
 	}
 
 	public static Path folder() throws IOException {
@@ -59,7 +47,7 @@ public final class SchematicFiles {
 				s.filter(Files::isRegularFile)
 						.filter(p -> {
 							String n = p.getFileName().toString().toLowerCase(Locale.ROOT);
-							return n.endsWith(".litematic") || n.endsWith(".schem");
+							return n.endsWith(".litematic");
 						})
 						.forEach(p -> out.add(dir.relativize(p).toString().replace('\\', '/')));
 			}
@@ -86,11 +74,13 @@ public final class SchematicFiles {
 
 	// ================================================================ save
 
-	public static Path save(Clipboard clip, String name, Format format) throws IOException {
+	public static final String EXT = ".litematic";
+
+	public static Path save(Clipboard clip, String name) throws IOException {
 		String base = safeName(name);
-		if (base.toLowerCase(Locale.ROOT).endsWith(format.ext)) base = base.substring(0, base.length() - format.ext.length());
-		Path file = folder().resolve(base + format.ext);
-		CompoundTag root = format == Format.LITEMATIC ? writeLitematic(clip, base) : writeSchem(clip, base);
+		if (base.toLowerCase(Locale.ROOT).endsWith(EXT)) base = base.substring(0, base.length() - EXT.length());
+		Path file = folder().resolve(base + EXT);
+		CompoundTag root = writeLitematic(clip, base);
 		NbtIo.writeCompressed(root, file);
 		return file;
 	}
@@ -178,73 +168,16 @@ public final class SchematicFiles {
 		return root;
 	}
 
-	static CompoundTag writeSchem(Clipboard clip, String name) {
-		int sx = clip.sizeX(), sy = clip.sizeY(), sz = clip.sizeZ();
-		BlockState[] lab = toArray(clip);
-
-		Map<BlockState, Integer> ids = new LinkedHashMap<>();
-		ids.put(Blocks.AIR.defaultBlockState(), 0);
-		ByteArrayOutputStream data = new ByteArrayOutputStream();
-		// Sponge order: x + z * Width + y * Width * Length, the same order as toArray uses.
-		for (BlockState s : lab) {
-			int id = ids.computeIfAbsent(s, k -> ids.size());
-			writeVarInt(data, id);
-		}
-
-		CompoundTag palette = new CompoundTag();
-		for (Map.Entry<BlockState, Integer> e : ids.entrySet()) palette.putInt(BlockStateParser.serialize(e.getKey()), e.getValue());
-
-		CompoundTag blocks = new CompoundTag();
-		blocks.put("Palette", palette);
-		blocks.putByteArray("Data", data.toByteArray());
-		blocks.put("BlockEntities", new ListTag());
-
-		CompoundTag meta = new CompoundTag();
-		meta.putString("Name", name);
-		meta.putString("Author", author());
-		meta.putLong("Date", System.currentTimeMillis());
-
-		CompoundTag schem = new CompoundTag();
-		schem.putInt("Version", 3);
-		schem.putInt("DataVersion", dataVersion());
-		schem.putShort("Width", (short) sx);
-		schem.putShort("Height", (short) sy);
-		schem.putShort("Length", (short) sz);
-		schem.putIntArray("Offset", new int[]{0, 0, 0});
-		schem.put("Metadata", meta);
-		schem.put("Blocks", blocks);
-
-		CompoundTag root = new CompoundTag();
-		root.put("Schematic", schem);
-		return root;
-	}
-
-	private static void writeVarInt(ByteArrayOutputStream out, int value) {
-		while ((value & ~0x7F) != 0) {
-			out.write((value & 0x7F) | 0x80);
-			value >>>= 7;
-		}
-		out.write(value);
-	}
-
 	// ================================================================ load
 
 	public static Clipboard load(String relativeName) throws IOException {
+		if (!relativeName.toLowerCase(Locale.ROOT).endsWith(EXT)) relativeName = relativeName + EXT;
 		Path dir = folder();
 		Path file = dir.resolve(relativeName).normalize();
 		if (!file.startsWith(dir)) throw new IOException("That file is outside the schematics folder");
 		if (!Files.isRegularFile(file)) throw new IOException("No file named " + relativeName);
 		CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-		String n = file.getFileName().toString().toLowerCase(Locale.ROOT);
-		return n.endsWith(".litematic") ? readLitematic(root) : readSchem(root);
-	}
-
-	private static BlockState parseState(String s) {
-		try {
-			return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, s, false).blockState();
-		} catch (Exception e) {
-			return Blocks.AIR.defaultBlockState();
-		}
+		return readLitematic(root);
 	}
 
 	static Clipboard readLitematic(CompoundTag root) throws IOException {
@@ -297,51 +230,6 @@ public final class SchematicFiles {
 			}
 		}
 		return fromWorld(world, root.getCompoundOrEmpty("Metadata").getCompoundOrEmpty("EnclosingSize"));
-	}
-
-	static Clipboard readSchem(CompoundTag root) throws IOException {
-		CompoundTag schem = root.getCompound("Schematic").orElse(root);
-		int version = schem.getIntOr("Version", 1);
-		int sx = schem.getShortOr("Width", (short) 0) & 0xFFFF;
-		int sy = schem.getShortOr("Height", (short) 0) & 0xFFFF;
-		int sz = schem.getShortOr("Length", (short) 0) & 0xFFFF;
-		if (sx == 0 || sy == 0 || sz == 0) throw new IOException("That .schem file is empty");
-
-		CompoundTag paletteTag;
-		byte[] data;
-		if (version >= 3) {
-			CompoundTag blocks = schem.getCompoundOrEmpty("Blocks");
-			paletteTag = blocks.getCompoundOrEmpty("Palette");
-			data = blocks.getByteArray("Data").orElse(new byte[0]);
-		} else {
-			paletteTag = schem.getCompoundOrEmpty("Palette");
-			data = schem.getByteArray("BlockData").orElse(new byte[0]);
-		}
-
-		Map<Integer, BlockState> palette = new HashMap<>();
-		for (String key : paletteTag.keySet()) palette.put(paletteTag.getIntOr(key, -1), parseState(key));
-
-		List<Clipboard.Entry> entries = new ArrayList<>();
-		int index = 0, i = 0;
-		long volume = (long) sx * sy * sz;
-		while (i < data.length && index < volume) {
-			int value = 0, shift = 0;
-			byte b;
-			do {
-				b = data[i++];
-				value |= (b & 0x7F) << shift;
-				shift += 7;
-			} while ((b & 0x80) != 0 && i < data.length);
-			BlockState state = palette.get(value);
-			if (state != null && !state.isAir()) {
-				int x = index % sx;
-				int z = (index / sx) % sz;
-				int y = index / (sx * sz);
-				entries.add(new Clipboard.Entry(new BlockPos(x, y, z), state));
-			}
-			index++;
-		}
-		return Clipboard.of(entries, sx, sy, sz);
 	}
 
 	private static Clipboard fromWorld(Map<BlockPos, BlockState> world, CompoundTag enclosing) throws IOException {

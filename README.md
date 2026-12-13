@@ -4,7 +4,7 @@ A CAD-style design space for redstone and farm builds in Minecraft **26.2** (Fab
 
 Milestone 1: free cam, work plane, place and remove from anywhere, selections, copy / cut / paste with a hologram preview, grab and nudge, rotation, fill, undo and redo.
 
-Milestone 2: save and load `.litematic` (Litematica) and `.schem` (WorldEdit / Sponge v3) files.
+Milestone 2: save and load `.litematic` (Litematica) files.
 
 ## Install
 
@@ -45,10 +45,9 @@ Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mo
 
 | Command | What it does |
 |---|---|
-| `/lab export litematic <name>` | Save the selection as a Litematica file |
-| `/lab export schem <name>` | Save the selection as a WorldEdit / Sponge file |
-| `/lab import <file>` | Load a file into the paste hologram (Tab completes file names) |
-| `/lab list` | List your schematic files |
+| `/lab export <name>` | Save the selection as a `.litematic` file |
+| `/lab import <file>` | Load a `.litematic` file into the paste hologram (Tab completes file names) |
+| `/lab list` | List your `.litematic` files |
 
 Imports keep every block's facing and settings (repeater delay, stair halves, and so on). Chest contents and entities aren't saved yet.
 

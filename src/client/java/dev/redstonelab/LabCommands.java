@@ -18,10 +18,9 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 
 /**
  * Chat commands for files (client side only, nothing is sent to a server):
- *   /lab export litematic <name>   save the selection for Litematica
- *   /lab export schem <name>       save the selection for WorldEdit / Sponge
- *   /lab import <file>             load a file into the paste hologram
- *   /lab list                      list files in .minecraft/schematics
+ *   /lab export <name>   save the selection as a .litematic file
+ *   /lab import <file>   load a .litematic file into the paste hologram
+ *   /lab list            list .litematic files in .minecraft/schematics
  */
 public final class LabCommands {
 	private LabCommands() {
@@ -37,17 +36,14 @@ public final class LabCommands {
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
 		dispatcher.register(literal("lab")
-				.then(literal("export")
-						.then(literal("litematic").then(argument("name", StringArgumentType.greedyString())
-								.executes(ctx -> export(ctx, SchematicFiles.Format.LITEMATIC))))
-						.then(literal("schem").then(argument("name", StringArgumentType.greedyString())
-								.executes(ctx -> export(ctx, SchematicFiles.Format.SCHEM)))))
+				.then(literal("export").then(argument("name", StringArgumentType.greedyString())
+						.executes(LabCommands::export)))
 				.then(literal("import").then(argument("file", StringArgumentType.greedyString()).suggests(FILES)
 						.executes(LabCommands::importFile)))
 				.then(literal("list").executes(LabCommands::list)));
 	}
 
-	private static int export(CommandContext<FabricClientCommandSource> ctx, SchematicFiles.Format format) {
+	private static int export(CommandContext<FabricClientCommandSource> ctx) {
 		String name = StringArgumentType.getString(ctx, "name");
 		Minecraft mc = Minecraft.getInstance();
 		if (!Editor.hasSelection() || mc.level == null) {
@@ -60,7 +56,7 @@ public final class LabCommands {
 		}
 		Clipboard clip = Clipboard.copy(mc.level, Editor.selMin(), Editor.selMax());
 		try {
-			Path file = SchematicFiles.save(clip, name, format);
+			Path file = SchematicFiles.save(clip, name);
 			ctx.getSource().sendFeedback(Component.literal("Saved " + clip.blockCount() + " blocks to schematics/" + file.getFileName()));
 			return 1;
 		} catch (IOException | RuntimeException e) {
@@ -93,7 +89,7 @@ public final class LabCommands {
 	private static int list(CommandContext<FabricClientCommandSource> ctx) {
 		var files = SchematicFiles.list();
 		if (files.isEmpty()) {
-			ctx.getSource().sendFeedback(Component.literal("No schematics yet. Save one with /lab export litematic <name>."));
+			ctx.getSource().sendFeedback(Component.literal("No schematics yet. Save one with /lab export <name>."));
 		} else {
 			ctx.getSource().sendFeedback(Component.literal(files.size() + " schematics: " + String.join(", ", files)));
 		}

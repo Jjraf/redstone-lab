@@ -87,16 +87,14 @@ public class LabFileGameTest implements FabricClientGameTest {
 
 		// 1. Our own round trips.
 		context.runOnClient(mc -> {
-			SchematicFiles.save(sample, "rl_round", SchematicFiles.Format.LITEMATIC);
+			SchematicFiles.save(sample, "rl_round");
 			check(same(sample, SchematicFiles.load("rl_round.litematic")), ".litematic saves and loads back identically");
-			SchematicFiles.save(sample, "rl_round", SchematicFiles.Format.SCHEM);
-			check(same(sample, SchematicFiles.load("rl_round.schem")), ".schem saves and loads back identically");
 		});
 
 		// 2. Litematica opens our file.
 		context.runOnClient(mc -> {
 			Path dir = SchematicFiles.folder();
-			SchematicFiles.save(sample, "rl_ours", SchematicFiles.Format.LITEMATIC);
+			SchematicFiles.save(sample, "rl_ours");
 			LitematicaSchematic theirs = LitematicaSchematic.createFromFile(dir, "rl_ours.litematic");
 			check(theirs != null, "Litematica opens our .litematic file");
 			LitematicaBlockStateContainer c = theirs.getSubRegionContainer("rl_ours");
@@ -141,13 +139,13 @@ public class LabFileGameTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				Editor.corner1 = new BlockPos(x, y, z);
 				Editor.corner2 = new BlockPos(x + 2, y + 1, z);
-				mc.player.connection.sendCommand("lab export schem rl_cmd");
+				mc.player.connection.sendCommand("lab export rl_cmd");
 			});
 			context.waitTicks(3);
 			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.schem"))), "/lab export schem writes the file");
-			check(context.computeOnClient(mc -> SchematicFiles.list().contains("rl_cmd.schem")), "/lab list sees the file");
+			check(context.computeOnClient(mc -> SchematicFiles.list().contains("rl_cmd.litematic")), "/lab list sees the file");
 
-			context.runOnClient(mc -> mc.player.connection.sendCommand("lab import rl_cmd.schem"));
+			context.runOnClient(mc -> mc.player.connection.sendCommand("lab import rl_cmd"));
 			context.waitTicks(3);
 			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "/lab import loads 4 blocks into the paste hologram");
 
