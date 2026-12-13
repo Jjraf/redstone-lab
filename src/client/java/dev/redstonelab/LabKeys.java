@@ -1,0 +1,67 @@
+package dev.redstonelab;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+
+/**
+ * Every Redstone Lab key. All of them show up under "Redstone Lab" in Controls and can be rebound there.
+ * Defaults avoid vanilla keys (P is vanilla's social screen, so the place tool uses N).
+ * Ctrl+C/X/V/Z/Y are read directly in {@link LabInput} because vanilla key mappings have no modifier support.
+ */
+public final class LabKeys {
+	private LabKeys() {
+	}
+
+	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(RedstoneLabClient.MOD_ID, "main"));
+
+	public static KeyMapping freeCam;
+	public static KeyMapping toolSelect;
+	public static KeyMapping toolPlace;
+	public static KeyMapping rotate;
+	public static KeyMapping flip;
+	public static KeyMapping mirror;
+	public static KeyMapping grab;
+	public static KeyMapping confirm;
+	public static KeyMapping cancel;
+	public static KeyMapping fill;
+	public static KeyMapping clear;
+	public static KeyMapping nudgeForward;
+	public static KeyMapping nudgeBack;
+	public static KeyMapping nudgeLeft;
+	public static KeyMapping nudgeRight;
+	public static KeyMapping nudgeUp;
+	public static KeyMapping nudgeDown;
+	public static KeyMapping speedUp;
+	public static KeyMapping speedDown;
+
+	private static KeyMapping key(String name, int glfwKey) {
+		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.redstonelab." + name, InputConstants.Type.KEYSYM, glfwKey, CATEGORY));
+	}
+
+	public static void register() {
+		freeCam = key("free_cam", GLFW.GLFW_KEY_C);
+		toolSelect = key("tool_select", GLFW.GLFW_KEY_B);
+		toolPlace = key("tool_place", GLFW.GLFW_KEY_N);
+		rotate = key("rotate", GLFW.GLFW_KEY_R);
+		flip = key("flip", GLFW.GLFW_KEY_V);
+		mirror = key("mirror", GLFW.GLFW_KEY_M);
+		grab = key("grab", GLFW.GLFW_KEY_G);
+		confirm = key("confirm", GLFW.GLFW_KEY_ENTER);
+		cancel = key("cancel", GLFW.GLFW_KEY_BACKSPACE);
+		fill = key("fill", GLFW.GLFW_KEY_K);
+		clear = key("clear", GLFW.GLFW_KEY_DELETE);
+		nudgeForward = key("nudge_forward", GLFW.GLFW_KEY_UP);
+		nudgeBack = key("nudge_back", GLFW.GLFW_KEY_DOWN);
+		nudgeLeft = key("nudge_left", GLFW.GLFW_KEY_LEFT);
+		nudgeRight = key("nudge_right", GLFW.GLFW_KEY_RIGHT);
+		nudgeUp = key("nudge_up", GLFW.GLFW_KEY_PAGE_UP);
+		nudgeDown = key("nudge_down", GLFW.GLFW_KEY_PAGE_DOWN);
+		speedUp = key("speed_up", GLFW.GLFW_KEY_EQUAL);
+		speedDown = key("speed_down", GLFW.GLFW_KEY_MINUS);
+	}
+}

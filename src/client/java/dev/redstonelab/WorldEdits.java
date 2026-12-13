@@ -1,0 +1,103 @@
+package dev.redstonelab;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * All block changes go through here. They run on the singleplayer world's server thread,
+ * with updates to clients but without neighbour updates: like Edit mode, nothing falls, flows or fires
+ * because you placed something. Every operation is one undo step.
+ */
+public final class WorldEdits {
+	private WorldEdits() {
+	}
+
+	private record Change(BlockPos pos, BlockState before, BlockState after) {
+	}
+
+	private static final int MAX_UNDO = 100;
+	private static final int FLAGS = Block.UPDATE_CLIENTS;
+
+	private static final Deque<List<Change>> undo = new ArrayDeque<>();
+	private static final Deque<List<Change>> redo = new ArrayDeque<>();
+
+	public static boolean available() {
+		return Minecraft.getInstance().getSingleplayerServer() != null && Minecraft.getInstance().level != null;
+	}
+
+	/** Applies the given target states as one undo step. */
+	public static void apply(Map<BlockPos, BlockState> targets, String label) {
+		Minecraft mc = Minecraft.getInstance();
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null || mc.level == null || targets.isEmpty()) {
+			if (server == null) LabHud.toast("Redstone Lab edits only work in singleplayer");
+			return;
+		}
+		var dimension = mc.level.dimension();
+		Map<BlockPos, BlockState> copy = new LinkedHashMap<>(targets);
+		server.execute(() -> {
+			ServerLevel level = server.getLevel(dimension);
+			if (level == null) return;
+			List<Change> changes = new ArrayList<>(copy.size());
+			for (Map.Entry<BlockPos, BlockState> e : copy.entrySet()) {
+				BlockState before = level.getBlockState(e.getKey());
+				if (before == e.getValue()) continue;
+				level.setBlock(e.getKey(), e.getValue(), FLAGS);
+				changes.add(new Change(e.getKey().immutable(), before, e.getValue()));
+			}
+			if (!changes.isEmpty()) {
+				mc.execute(() -> {
+					undo.push(changes);
+					while (undo.size() > MAX_UNDO) undo.removeLast();
+					redo.clear();
+					LabHud.toast(label + " (" + changes.size() + " blocks)");
+				});
+			}
+		});
+	}
+
+	public static void undo() {
+		move(undo, redo, true);
+	}
+
+	public static void redo() {
+		move(redo, undo, false);
+	}
+
+	private static void move(Deque<List<Change>> from, Deque<List<Change>> to, boolean useBefore) {
+		Minecraft mc = Minecraft.getInstance();
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null || mc.level == null) return;
+		if (from.isEmpty()) {
+			LabHud.toast(useBefore ? "Nothing to undo" : "Nothing to redo");
+			return;
+		}
+		List<Change> step = from.pop();
+		to.push(step);
+		var dimension = mc.level.dimension();
+		server.execute(() -> {
+			ServerLevel level = server.getLevel(dimension);
+			if (level == null) return;
+			for (Change c : step) {
+				level.setBlock(c.pos(), useBefore ? c.before() : c.after(), FLAGS);
+			}
+		});
+		LabHud.toast((useBefore ? "Undo" : "Redo") + " (" + step.size() + " blocks)");
+	}
+
+	public static void reset() {
+		undo.clear();
+		redo.clear();
+	}
+}

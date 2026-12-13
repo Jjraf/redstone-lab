@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "redstonelab",
+	"version": "${version}",
+	"name": "Redstone Lab",
+	"description": "A CAD-style design space for redstone and farm builds in singleplayer creative: free cam, work plane, selections, copy and paste with a hologram preview, rotation and undo.",
+	"authors": ["jjspamfalconi-code"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/redstonelab/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.redstonelab.RedstoneLabClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

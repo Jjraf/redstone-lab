@@ -1,0 +1,43 @@
+# Redstone Lab
+
+A CAD-style design space for redstone and farm builds in Minecraft **26.2** (Fabric), for singleplayer creative worlds.
+
+Milestone 1: free cam, work plane, place and remove from anywhere, selections, copy / cut / paste with a hologram preview, grab and nudge, rotation, fill, undo and redo.
+
+## Install
+
+1. Install Fabric Loader for 26.2 and Fabric API `0.161.2+26.2` or newer.
+2. Download the latest jar from this repo's **Actions** tab (newest green run → `redstone-lab-jar`), unzip it, and put `redstone-lab-x.y.z.jar` in your `mods` folder.
+3. Open a singleplayer creative world.
+
+## Controls (all rebindable under Controls → Redstone Lab)
+
+| Key | Action |
+|---|---|
+| C | Free cam on / off |
+| WASD, Space, Shift | Move camera (your normal movement keys) |
+| Ctrl (sprint key) | Move 4× faster |
+| Mouse wheel | Move forward / back along the view |
+| Ctrl + wheel, `=` / `-` | Camera speed |
+| PgUp / PgDn | Work plane up / down (or nudge a selection or paste) |
+| N | Place tool: right click places the held block, left click removes |
+| B | Select tool: left click sets corner 1, right click corner 2 |
+| R / Shift+R | Rotate the held block's facing, the block under the cursor, or the paste |
+| V | Flip top / bottom half (slabs, stairs, trapdoors) |
+| Ctrl+C / Ctrl+X | Copy / cut the selection |
+| Ctrl+V | Paste: a hologram follows the cursor |
+| G | Grab the paste so it stays put |
+| Arrow keys | Nudge the paste or selection 1 block (relative to where you look) |
+| M | Mirror the paste |
+| Enter or right click | Place the paste |
+| Backspace | Cancel paste / clear selection |
+| K | Fill the selection with the held block |
+| Delete | Clear all blocks in the selection |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+
+Edits don't trigger neighbour updates, so sand stays floating and redstone doesn't fire when you place things, like Edit mode in the design.
+
+## Compatibility
+
+No mixins: the mod only uses Fabric API events, so it shouldn't clash with other mods.
+Ctrl combos are fixed keys for now. Chest contents and other block entity data are not copied yet.
