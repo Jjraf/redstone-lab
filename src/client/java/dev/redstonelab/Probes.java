@@ -189,6 +189,10 @@ public final class Probes {
 		return (mins / 60) + " h " + (mins % 60) + " min";
 	}
 
+	private static String itemName(Item item) {
+		return new ItemStack(item).getHoverName().getString();
+	}
+
 	/** Lines for one probe, used by the HUD and by /lab stats. */
 	public static List<String> describe(Probe p) {
 		long ticks = p.ticks;
@@ -201,12 +205,12 @@ public final class Probes {
 		int shown = 0;
 		for (Map.Entry<Item, Long> e : ins) {
 			if (shown++ == 3) break;
-			lines.add("  in  " + rate(perHour(e.getValue(), ticks)) + "/h  " + e.getKey().getName().getString() + "  (" + e.getValue() + ")");
+			lines.add("  in  " + rate(perHour(e.getValue(), ticks)) + "/h  " + itemName(e.getKey()) + "  (" + e.getValue() + ")");
 		}
 		shown = 0;
 		for (Map.Entry<Item, Long> e : outs) {
 			if (shown++ == 2) break;
-			lines.add("  out " + rate(perHour(e.getValue(), ticks)) + "/h  " + e.getKey().getName().getString() + "  (" + e.getValue() + ")");
+			lines.add("  out " + rate(perHour(e.getValue(), ticks)) + "/h  " + itemName(e.getKey()) + "  (" + e.getValue() + ")");
 		}
 		if (ins.isEmpty() && outs.isEmpty()) lines.add("  nothing moved yet");
 		double net = perHour(p.totalIn() - p.totalOut(), ticks);
