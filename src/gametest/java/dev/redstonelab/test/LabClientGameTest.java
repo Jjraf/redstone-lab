@@ -36,7 +36,7 @@ public class LabClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
-			sp.getClientLevel().waitForChunksRender();
+			sp.getConnection().waitForChunksRender();
 
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
 			log("player at " + feet);
