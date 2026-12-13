@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "redstonelab-test",
+	"version": "1.0.0",
+	"name": "Redstone Lab tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.redstonelab.test.LabClientGameTest"]
+	}
+}
