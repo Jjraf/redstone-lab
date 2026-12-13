@@ -123,7 +123,7 @@ public final class LabHud {
 		}
 
 		String hints = RunMode.isRunning()
-				? "U stop and revert · , pause · . step · [ ] speed · Y keep block · O probe · C player mode"
+				? "U stop + revert · , pause · . step · [ ] speed · Y keep · O probe · C player"
 				: Editor.pasting
 				? "Click/Enter place · G grab · Arrows nudge · R rotate · M mirror · Backspace cancel"
 				: Editor.tool == Editor.Tool.SELECT
