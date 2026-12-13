@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 /**
  * Probes watch containers (chests, hoppers, barrels, dispensers...) during a run.
  * Every game tick the server side compares each probed container with the tick before and counts
- * items that arrived and items that left, plus how often it was completely full (backed up).
+ * items that arrived and items that left, plus how often it was backed up: a hopper holding items it can't pass on,
+ * or any other container being completely full.
  */
 public final class Probes {
 	private Probes() {
@@ -38,6 +39,7 @@ public final class Probes {
 		public volatile int capacity;
 		public volatile boolean missing;
 		long lastGameTime = Long.MIN_VALUE;
+		long lastOutTime;
 
 		Probe(BlockPos pos) {
 			this.pos = pos;
@@ -134,6 +136,7 @@ public final class Probes {
 			}
 			p.missing = false;
 
+			boolean passThrough = be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity;
 			Map<Item, Integer> counts = new HashMap<>();
 			int total = 0, capacity = 0;
 			boolean full = true;
@@ -150,18 +153,31 @@ public final class Probes {
 				total += s.getCount();
 			}
 
-			if (p.lastGameTime != Long.MIN_VALUE) {
+			if (p.lastGameTime == Long.MIN_VALUE) {
+				p.lastOutTime = now;
+			} else {
 				long steps = Math.max(1, now - p.lastGameTime);
 				p.ticks += steps;
-				if (full) p.fullTicks += steps;
+				boolean left = false;
 				for (Map.Entry<Item, Integer> e : counts.entrySet()) {
 					int diff = e.getValue() - p.last.getOrDefault(e.getKey(), 0);
 					if (diff > 0) p.in.merge(e.getKey(), (long) diff, Long::sum);
-					else if (diff < 0) p.out.merge(e.getKey(), (long) -diff, Long::sum);
+					else if (diff < 0) {
+						p.out.merge(e.getKey(), (long) -diff, Long::sum);
+						left = true;
+					}
 				}
 				for (Map.Entry<Item, Integer> e : p.last.entrySet()) {
-					if (!counts.containsKey(e.getKey())) p.out.merge(e.getKey(), (long) e.getValue(), Long::sum);
+					if (!counts.containsKey(e.getKey())) {
+						p.out.merge(e.getKey(), (long) e.getValue(), Long::sum);
+						left = true;
+					}
 				}
+				if (left) p.lastOutTime = now;
+				// Backed up: a hopper holding items that hasn't passed one on for longer than its 8-tick cooldown;
+				// any other container when it is completely full.
+				boolean stuck = passThrough ? total > 0 && now - p.lastOutTime > 8 : full;
+				if (stuck) p.fullTicks += steps;
 			}
 			p.last.clear();
 			p.last.putAll(counts);
