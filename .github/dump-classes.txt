@@ -1,2 +1,4 @@
-net.minecraft.client.renderer.GameRenderer
-net.minecraft.client.renderer.ItemInHandRenderer
+net.minecraft.nbt.CompoundTag
+net.minecraft.nbt.ListTag
+net.minecraft.nbt.NbtUtils
+net.minecraft.commands.arguments.blocks.BlockStateParser

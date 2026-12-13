@@ -53,7 +53,17 @@ fabricApi {
 	}
 }
 
+repositories {
+	// Only for the in-game tests: the real Litematica checks our files.
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
 dependencies {
+	gametestImplementation "maven.modrinth:litematica:0.28.9"
+	gametestImplementation "maven.modrinth:malilib:0.29.7"
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

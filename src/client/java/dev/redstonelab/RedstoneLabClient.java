@@ -3,6 +3,7 @@ package dev.redstonelab;
 import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -19,6 +20,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		LabKeys.register();
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> LabCommands.register(dispatcher));
 
 		ClientTickEvents.START_CLIENT_TICK.register(LabInput::startTick);
 

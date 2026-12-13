@@ -27,6 +27,13 @@ public final class Clipboard {
 		this.sizeZ = sizeZ;
 	}
 
+	/** Builds a clipboard from loose entries (used when loading files). Air entries are dropped. */
+	public static Clipboard of(List<Entry> entries, int sizeX, int sizeY, int sizeZ) {
+		List<Entry> list = new ArrayList<>(entries.size());
+		for (Entry e : entries) if (!e.state().isAir()) list.add(e);
+		return new Clipboard(list, sizeX, sizeY, sizeZ);
+	}
+
 	public static Clipboard copy(BlockGetter level, BlockPos min, BlockPos max) {
 		List<Entry> list = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
