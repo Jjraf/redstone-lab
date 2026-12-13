@@ -61,7 +61,7 @@ public final class WorldEdits {
 					undo.push(changes);
 					while (undo.size() > MAX_UNDO) undo.removeLast();
 					redo.clear();
-					LabHud.toast(label + " (" + changes.size() + " blocks)");
+					LabHud.toast(label + " (" + changes.size() + (changes.size() == 1 ? " block)" : " blocks)"));
 				});
 			}
 		});
