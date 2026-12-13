@@ -1,0 +1,266 @@
+package dev.redstonelab;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerTickRateManager;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Edit and Run.
+ * Edit: while free cam is on and nothing runs, the world's time is frozen (vanilla tick freeze).
+ * Run: snapshot the lab area (blocks, block entities such as chest contents, and entities), then let time run,
+ * with pause, single steps and faster speeds. Leaving Run puts the snapshot back, except blocks marked "keep".
+ */
+public final class RunMode {
+	private RunMode() {
+	}
+
+	/** Lab area when no selection exists: this far around the camera (or player) sideways and up/down. */
+	public static int radius = 32;
+	/** Extra blocks around a selection, so water and items that spill out are still reverted. */
+	private static final int SELECTION_MARGIN = 4;
+
+	public static final float[] SPEEDS = {20f, 200f, 2000f};
+	public static final String[] SPEED_LABELS = {"1×", "10×", "100×"};
+
+	private static boolean running;
+	private static boolean paused;
+	private static int speedIndex;
+	private static boolean sprinting;
+	private static @Nullable StructureTemplate snapshot;
+	private static BlockPos areaMin = BlockPos.ZERO;
+	private static BlockPos areaMax = BlockPos.ZERO;
+	private static long startGameTime;
+	private static final Map<BlockPos, Boolean> keep = new LinkedHashMap<>();
+
+	public static boolean isRunning() {
+		return running;
+	}
+
+	public static boolean isPaused() {
+		return paused;
+	}
+
+	public static String speedLabel() {
+		return sprinting ? "max" : SPEED_LABELS[speedIndex];
+	}
+
+	public static BlockPos areaMin() {
+		return areaMin;
+	}
+
+	public static BlockPos areaMax() {
+		return areaMax;
+	}
+
+	public static java.util.Set<BlockPos> kept() {
+		return keep.keySet();
+	}
+
+	public static long elapsedTicks() {
+		Minecraft mc = Minecraft.getInstance();
+		return running && mc.level != null ? mc.level.getGameTime() - startGameTime : 0;
+	}
+
+	private static @Nullable MinecraftServer server() {
+		return Minecraft.getInstance().getSingleplayerServer();
+	}
+
+	private static void onServer(java.util.function.Consumer<MinecraftServer> action) {
+		MinecraftServer server = server();
+		if (server != null) server.execute(() -> action.accept(server));
+	}
+
+	/** Keeps vanilla's freeze in line with the lab: frozen in Edit (free cam on, not running), otherwise left alone. */
+	public static void syncFreeze() {
+		boolean wantFrozen = FreeCam.isActive() && !running || running && paused;
+		onServer(server -> {
+			ServerTickRateManager t = server.tickRateManager();
+			if (t.isFrozen() != wantFrozen) t.setFrozen(wantFrozen);
+		});
+	}
+
+	public static void toggle() {
+		if (running) stop();
+		else start();
+	}
+
+	public static void start() {
+		Minecraft mc = Minecraft.getInstance();
+		if (server() == null || mc.level == null || mc.player == null) {
+			LabHud.toast("Run mode only works in singleplayer");
+			return;
+		}
+		Editor.pasting = false;
+
+		if (Editor.hasSelection()) {
+			areaMin = Editor.selMin().offset(-SELECTION_MARGIN, -SELECTION_MARGIN, -SELECTION_MARGIN);
+			areaMax = Editor.selMax().offset(SELECTION_MARGIN, SELECTION_MARGIN, SELECTION_MARGIN);
+		} else {
+			BlockPos c = FreeCam.isActive() ? BlockPos.containing(FreeCam.eyePos()) : mc.player.blockPosition();
+			areaMin = c.offset(-radius, -radius, -radius);
+			areaMax = c.offset(radius, radius, radius);
+		}
+		int minY = mc.level.getMinY();
+		int maxY = mc.level.getMaxY();
+		areaMin = new BlockPos(areaMin.getX(), Math.max(minY, areaMin.getY()), areaMin.getZ());
+		areaMax = new BlockPos(areaMax.getX(), Math.min(maxY, areaMax.getY()), areaMax.getZ());
+
+		keep.clear();
+		running = true;
+		paused = false;
+		speedIndex = 0;
+		sprinting = false;
+		startGameTime = mc.level.getGameTime();
+
+		var dimension = mc.level.dimension();
+		BlockPos min = areaMin;
+		Vec3i size = new Vec3i(areaMax.getX() - areaMin.getX() + 1, areaMax.getY() - areaMin.getY() + 1, areaMax.getZ() - areaMin.getZ() + 1);
+		onServer(server -> {
+			ServerLevel level = server.getLevel(dimension);
+			if (level == null) return;
+			StructureTemplate t = new StructureTemplate();
+			t.fillFromWorld(level, min, size, true, List.of());
+			snapshot = t;
+			ServerTickRateManager rate = server.tickRateManager();
+			rate.setTickRate(SPEEDS[0]);
+			rate.setFrozen(false);
+		});
+		LabHud.toast("Run: snapshot taken (" + size.getX() + " × " + size.getY() + " × " + size.getZ() + "). U again to stop and revert.");
+	}
+
+	public static void stop() {
+		if (!running) return;
+		Minecraft mc = Minecraft.getInstance();
+		running = false;
+		paused = false;
+		sprinting = false;
+		if (mc.level == null) return;
+		var dimension = mc.level.dimension();
+		BlockPos min = areaMin, max = areaMax;
+		List<BlockPos> keepList = List.copyOf(keep.keySet());
+		keep.clear();
+		boolean refreeze = FreeCam.isActive();
+		onServer(server -> revertOnServer(server, dimension, min, max, keepList, refreeze));
+		LabHud.toast("Reverted to the snapshot" + (keepList.isEmpty() ? "" : " (kept " + keepList.size() + " marked blocks)"));
+	}
+
+	/** Puts the snapshot back. Runs on the server thread. */
+	private static void revertOnServer(MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+			BlockPos min, BlockPos max, List<BlockPos> keepList, boolean refreeze) {
+		ServerTickRateManager rate = server.tickRateManager();
+		if (rate.isSprinting()) rate.stopSprinting();
+		rate.setTickRate(SPEEDS[0]);
+		rate.setFrozen(true);
+
+		ServerLevel level = server.getLevel(dimension);
+		StructureTemplate t = snapshot;
+		snapshot = null;
+		if (level != null && t != null) {
+			Map<BlockPos, BlockState> kept = new LinkedHashMap<>();
+			for (BlockPos p : keepList) kept.put(p, level.getBlockState(p));
+
+			AABB box = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1);
+			for (Entity e : level.getEntities((Entity) null, box, e -> !(e instanceof Player))) e.discard();
+
+			t.placeInWorld(level, min, min, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+			for (Map.Entry<BlockPos, BlockState> k : kept.entrySet()) level.setBlock(k.getKey(), k.getValue(), Block.UPDATE_CLIENTS);
+		}
+		rate.setFrozen(refreeze);
+	}
+
+	/** The world is closing while a run is going: revert right away so the run's changes are never saved. */
+	public static void onServerStopping(MinecraftServer server) {
+		if (!running || snapshot == null) return;
+		Minecraft mc = Minecraft.getInstance();
+		var dimension = mc.level != null ? mc.level.dimension() : net.minecraft.world.level.Level.OVERWORLD;
+		running = false;
+		revertOnServer(server, dimension, areaMin, areaMax, List.copyOf(keep.keySet()), false);
+		keep.clear();
+	}
+
+	public static void togglePause() {
+		if (!running) return;
+		paused = !paused;
+		onServer(server -> {
+			ServerTickRateManager rate = server.tickRateManager();
+			if (paused && rate.isSprinting()) rate.stopSprinting();
+			rate.setFrozen(paused);
+		});
+		sprinting = false;
+		LabHud.toast(paused ? "Paused (period: step one tick)" : "Running");
+	}
+
+	public static void step(int ticks) {
+		if (!running) return;
+		if (!paused) togglePause();
+		onServer(server -> server.tickRateManager().stepGameIfPaused(ticks));
+	}
+
+	public static void faster() {
+		if (!running) return;
+		if (sprinting) return;
+		if (speedIndex < SPEEDS.length - 1) {
+			speedIndex++;
+			float tps = SPEEDS[speedIndex];
+			onServer(server -> server.tickRateManager().setTickRate(tps));
+		} else {
+			sprinting = true;
+			onServer(server -> server.tickRateManager().requestGameToSprint(20 * 60 * 60));
+		}
+		LabHud.toast("Speed " + speedLabel());
+	}
+
+	public static void slower() {
+		if (!running) return;
+		if (sprinting) {
+			sprinting = false;
+			onServer(server -> server.tickRateManager().stopSprinting());
+		} else if (speedIndex > 0) {
+			speedIndex--;
+			float tps = SPEEDS[speedIndex];
+			onServer(server -> server.tickRateManager().setTickRate(tps));
+		}
+		LabHud.toast("Speed " + speedLabel());
+	}
+
+	/** Y in Run: the block under the cursor keeps the state it has when Run ends. */
+	public static void toggleKeep() {
+		if (!running) return;
+		BlockPos p = Editor.hitBlock;
+		if (p == null) {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr) p = bhr.getBlockPos();
+		}
+		if (p == null) return;
+		if (keep.remove(p) == null) {
+			keep.put(p.immutable(), true);
+			LabHud.toast("This block keeps its new state after Run");
+		} else {
+			LabHud.toast("Unmarked");
+		}
+	}
+
+	public static void reset() {
+		running = false;
+		paused = false;
+		sprinting = false;
+		snapshot = null;
+		keep.clear();
+	}
+}

@@ -29,6 +29,23 @@ public final class LabHud {
 		toastUntil = System.currentTimeMillis() + 2500;
 	}
 
+	private static final int RUN = 0xFFE5484D;
+
+	/** Top-center bar while a run is going: state, speed, game time since Run started. */
+	private static void runBar(GuiGraphicsExtractor g, Font font) {
+		long ticks = RunMode.elapsedTicks();
+		long secs = ticks / 20;
+		String time = secs >= 3600 ? String.format("%d h %02d min", secs / 3600, (secs / 60) % 60) : String.format("%d:%02d", secs / 60, secs % 60);
+		String text = (RunMode.isPaused() ? "Paused" : "Running") + "  ·  " + RunMode.speedLabel() + "  ·  " + time + " game time  ·  " + ticks + " ticks"
+				+ (RunMode.kept().isEmpty() ? "" : "  ·  keeping " + RunMode.kept().size());
+		int w = font.width(text) + 16;
+		int x = (g.guiWidth() - w) / 2;
+		int y = 6;
+		g.fill(x, y, x + w, y + 16, PANEL);
+		g.fill(x, y, x + 3, y + 16, RUN);
+		g.text(font, text, x + 9, y + 4, TEXT);
+	}
+
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
@@ -41,7 +58,11 @@ public final class LabHud {
 			g.text(font, toastText, x + 6, y + 4, TEXT);
 		}
 
-		if (!FreeCam.isActive()) return;
+		if (!FreeCam.isActive()) {
+			if (RunMode.isRunning()) runBar(g, font);
+			return;
+		}
+		if (RunMode.isRunning()) runBar(g, font);
 
 		List<String[]> rows = new ArrayList<>();
 		rows.add(new String[]{"Tool", Editor.tool.label + (Editor.pasting ? "  ·  pasting" + (Editor.grabbed ? " (grabbed)" : "") : "")});
@@ -68,7 +89,7 @@ public final class LabHud {
 		g.fill(x, y, x + w, y + h, PANEL);
 		g.fill(x, y, x + w, y + 13, TITLE);
 		g.fill(x, y + 13, x + w, y + 14, ACCENT);
-		g.text(font, "Redstone Lab  ·  Edit  ·  Free cam", x + 5, y + 3, TEXT);
+		g.text(font, "Redstone Lab  ·  " + (RunMode.isRunning() ? "Run" : "Edit · frozen") + "  ·  Free cam", x + 5, y + 3, TEXT);
 		int ry = y + 17;
 		for (String[] r : rows) {
 			g.text(font, r[0], x + 5, ry, MUTED);
@@ -76,11 +97,13 @@ public final class LabHud {
 			ry += rowH;
 		}
 
-		String hints = Editor.pasting
+		String hints = RunMode.isRunning()
+				? "U stop and revert · , pause · . step · [ ] speed · Y keep block · C player mode"
+				: Editor.pasting
 				? "Click/Enter place · G grab · Arrows nudge · R rotate · M mirror · Backspace cancel"
 				: Editor.tool == Editor.Tool.SELECT
 						? "LMB corner 1 · RMB corner 2 · Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · K fill · Del clear"
-						: "RMB place · LMB remove · R rotate · V flip · B select · Ctrl+Z undo · C exit";
+						: "RMB place · LMB remove · R rotate · V flip · B select · U run · Ctrl+Z undo · C exit";
 		int hw = font.width(hints) + 12;
 		int hx = g.guiWidth() - hw - 6;
 		int hy = g.guiHeight() - 22;

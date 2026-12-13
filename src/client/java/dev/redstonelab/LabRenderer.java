@@ -37,7 +37,7 @@ public final class LabRenderer {
 	}
 
 	public static void render(LevelRenderContext context) {
-		if (!FreeCam.isActive()) return;
+		if (!FreeCam.isActive() && !RunMode.isRunning()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 
@@ -47,13 +47,26 @@ public final class LabRenderer {
 		poseStack.translate(-cam.x, -cam.y, -cam.z);
 
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugFilledBox(), (pose, buffer) -> {
-			drawGrid(pose, buffer);
-			drawCursor(pose, buffer);
-			drawSelection(pose, buffer);
-			drawPaste(pose, buffer, mc);
+			if (FreeCam.isActive()) {
+				if (!RunMode.isRunning()) drawGrid(pose, buffer);
+				drawCursor(pose, buffer);
+				drawSelection(pose, buffer);
+				drawPaste(pose, buffer, mc);
+			}
+			drawRun(pose, buffer);
 		});
 
 		poseStack.popPose();
+	}
+
+	private static final int RUN_EDGE = argb(0.85f, 0.9f, 0.28f, 0.3f);
+	private static final int KEEP = argb(0.9f, 0.96f, 0.75f, 0.29f);
+
+	private static void drawRun(PoseStack.Pose pose, VertexConsumer buffer) {
+		if (!RunMode.isRunning()) return;
+		BlockPos a = RunMode.areaMin(), b = RunMode.areaMax();
+		edges(pose, buffer, new AABB(a.getX(), a.getY(), a.getZ(), b.getX() + 1, b.getY() + 1, b.getZ() + 1), RUN_EDGE);
+		for (BlockPos p : RunMode.kept()) edges(pose, buffer, new AABB(p).inflate(0.01), KEEP);
 	}
 
 	private static void drawGrid(PoseStack.Pose pose, VertexConsumer buffer) {

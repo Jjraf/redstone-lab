@@ -42,6 +42,11 @@ public final class LabKeys {
 	public static KeyMapping cut;
 	public static KeyMapping undo;
 	public static KeyMapping redo;
+	public static KeyMapping run;
+	public static KeyMapping runPause;
+	public static KeyMapping runStep;
+	public static KeyMapping runFaster;
+	public static KeyMapping runSlower;
 
 	private static KeyMapping key(String name, int glfwKey) {
 		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.redstonelab." + name, InputConstants.Type.KEYSYM, glfwKey, CATEGORY));
@@ -70,5 +75,10 @@ public final class LabKeys {
 		cut = key("cut", GLFW.GLFW_KEY_X);
 		undo = key("undo", GLFW.GLFW_KEY_Z);
 		redo = key("redo", GLFW.GLFW_KEY_Y);
+		run = key("run", GLFW.GLFW_KEY_U);
+		runPause = key("run_pause", GLFW.GLFW_KEY_COMMA);
+		runStep = key("run_step", GLFW.GLFW_KEY_PERIOD);
+		runFaster = key("run_faster", GLFW.GLFW_KEY_RIGHT_BRACKET);
+		runSlower = key("run_slower", GLFW.GLFW_KEY_LEFT_BRACKET);
 	}
 }

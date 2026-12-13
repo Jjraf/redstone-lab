@@ -39,6 +39,22 @@ Milestone 2: save and load `.litematic` (Litematica) files.
 
 Edits don't trigger neighbour updates, so sand stays floating and redstone doesn't fire when you place things, like Edit mode in the design.
 
+## Edit and Run
+
+Free cam on = **Edit**: the world's time is frozen (vanilla tick freeze), so nothing falls, flows or fires while you build.
+
+| Key | Action |
+|---|---|
+| U | **Run**: snapshot the lab area, then let time run. U again: stop and put everything back |
+| , | Pause / resume |
+| . | Step one tick (pauses first) |
+| ] / [ | Faster / slower: 1×, 10×, 100×, max |
+| Y | Keep in design: the block you look at keeps its new state after the run |
+
+The lab area is your selection plus 4 blocks around it, or 32 blocks around you when nothing is selected (red outline).
+Stopping restores blocks, chest and hopper contents, and removes items and mobs that appeared during the run.
+You can switch to player mode (C) during a run to walk around and flick levers. Closing the world mid-run reverts first.
+
 ## Files (chat commands)
 
 Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mods see each other's files.

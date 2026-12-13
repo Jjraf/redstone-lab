@@ -21,5 +21,10 @@
 	"key.redstonelab.speed_down": "Free cam slower",
 	"key.redstonelab.cut": "Cut (with Ctrl)",
 	"key.redstonelab.undo": "Undo (with Ctrl; Ctrl+Shift: redo)",
-	"key.redstonelab.redo": "Redo (with Ctrl)"
+	"key.redstonelab.redo": "Redo (with Ctrl) / keep in design (in Run)",
+	"key.redstonelab.run": "Run / stop and revert",
+	"key.redstonelab.run_pause": "Run: pause / resume",
+	"key.redstonelab.run_step": "Run: step one tick",
+	"key.redstonelab.run_faster": "Run: faster",
+	"key.redstonelab.run_slower": "Run: slower"
 }

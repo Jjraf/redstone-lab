@@ -45,7 +45,26 @@ public final class LabInput {
 		int freeCamPresses = presses(LabKeys.freeCam);
 		if (!ctrl && freeCamPresses % 2 == 1) {
 			FreeCam.toggle();
-			LabHud.toast(FreeCam.isActive() ? "Free cam on" : "Free cam off");
+			LabHud.toast(FreeCam.isActive() ? (RunMode.isRunning() ? "Free cam on" : "Free cam on · Edit: time frozen") : "Free cam off");
+			RunMode.syncFreeze();
+		}
+
+		// Run controls work in free cam and in player mode.
+		if (presses(LabKeys.run) % 2 == 1) RunMode.toggle();
+		if (RunMode.isRunning()) {
+			if (presses(LabKeys.runPause) % 2 == 1) RunMode.togglePause();
+			int steps = presses(LabKeys.runStep);
+			if (steps > 0) RunMode.step(steps);
+			for (int i = presses(LabKeys.runFaster); i > 0; i--) RunMode.faster();
+			for (int i = presses(LabKeys.runSlower); i > 0; i--) RunMode.slower();
+			if (!ctrl && !FreeCam.isActive()) {
+				for (int i = presses(LabKeys.redo); i > 0; i--) RunMode.toggleKeep();
+			}
+		} else {
+			presses(LabKeys.runPause);
+			presses(LabKeys.runStep);
+			presses(LabKeys.runFaster);
+			presses(LabKeys.runSlower);
 		}
 
 		if (!FreeCam.isActive()) {
@@ -83,6 +102,7 @@ public final class LabInput {
 			for (int i = 0; i < redos; i++) WorldEdits.redo();
 		} else {
 			for (int i = 0; i < flips; i++) Editor.flip();
+			if (RunMode.isRunning()) for (int i = 0; i < redos; i++) RunMode.toggleKeep();
 		}
 
 		if (presses(LabKeys.toolSelect) > 0) {
