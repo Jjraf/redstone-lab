@@ -44,6 +44,8 @@ public final class Editor {
 
 	/** The block the cursor points at (null when it points at the work plane or nothing). */
 	public static @Nullable BlockPos hitBlock;
+	/** The full ray hit on hitBlock (face and exact point), used to use blocks like a click would. */
+	public static @Nullable BlockHitResult lastHit;
 	/** Where a new block would go: the face in front of hitBlock, or the plane cell under the cursor. */
 	public static @Nullable BlockPos placeCell;
 
@@ -77,6 +79,7 @@ public final class Editor {
 		Minecraft mc = Minecraft.getInstance();
 		hitBlock = null;
 		placeCell = null;
+		lastHit = null;
 		if (!FreeCam.isActive() || mc.level == null) return;
 
 		if (planeY == Integer.MIN_VALUE && mc.player != null) {
@@ -97,6 +100,7 @@ public final class Editor {
 		if (hit.getType() == HitResult.Type.BLOCK && from.distanceTo(hit.getLocation()) <= planeT) {
 			hitBlock = hit.getBlockPos().immutable();
 			placeCell = hitBlock.relative(hit.getDirection());
+			lastHit = hit;
 		} else if (planeT != Double.MAX_VALUE) {
 			Vec3 p = from.add(look.scale(planeT));
 			placeCell = BlockPos.containing(p.x, planeY + 0.5, p.z);
@@ -263,11 +267,21 @@ public final class Editor {
 			}
 			return;
 		}
+		Minecraft mc = Minecraft.getInstance();
 		Block held = heldBlock();
-		if (held != null && placeCell != null) {
-			Map<BlockPos, BlockState> m = new LinkedHashMap<>();
-			m.put(placeCell, placementState(held));
-			WorldEdits.apply(m, "Placed");
+		BlockPos cell = placeCell;
+		Runnable place = () -> {
+			if (held != null && cell != null) {
+				Map<BlockPos, BlockState> m = new LinkedHashMap<>();
+				m.put(cell, placementState(held));
+				WorldEdits.apply(m, "Placed");
+			}
+		};
+		// Like creative: right click uses the block (chest, lever, repeater...) unless Ctrl is held, which always places.
+		if (lastHit != null && !LabInput.ctrl(mc)) {
+			Interact.useOrElse(lastHit, place);
+		} else {
+			place.run();
 		}
 	}
 

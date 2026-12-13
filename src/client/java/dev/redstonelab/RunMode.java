@@ -160,6 +160,7 @@ public final class RunMode {
 
 	public static void stop() {
 		if (!running) return;
+		TickDebug.clear();
 		Minecraft mc = Minecraft.getInstance();
 		running = false;
 		paused = false;
@@ -211,6 +212,7 @@ public final class RunMode {
 	public static void togglePause() {
 		if (!running) return;
 		paused = !paused;
+		if (!paused) TickDebug.clear();
 		onServer(server -> {
 			ServerTickRateManager rate = server.tickRateManager();
 			if (paused && rate.isSprinting()) rate.stopSprinting();
@@ -223,6 +225,7 @@ public final class RunMode {
 	public static void step(int ticks) {
 		if (!running) return;
 		if (!paused) togglePause();
+		TickDebug.beforeStep();
 		onServer(server -> server.tickRateManager().stepGameIfPaused(ticks));
 	}
 

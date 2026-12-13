@@ -3,6 +3,7 @@
 	"package": "dev.redstonelab.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": ["GameRendererMixin"],
+	"mixins": ["ContainerMixin"],
 	"injectors": {
 		"defaultRequire": 0
 	}

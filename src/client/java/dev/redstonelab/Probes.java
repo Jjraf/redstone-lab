@@ -29,6 +29,9 @@ public final class Probes {
 
 	public static final class Probe {
 		public final BlockPos pos;
+		/** Set for drop counters: the zone where landing items are counted. Null for container probes. */
+		public final net.minecraft.world.phys.@Nullable AABB zone;
+		final java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
 		public volatile String name = "Container";
 		final Map<Item, Integer> last = new HashMap<>();
 		public final Map<Item, Long> in = new java.util.concurrent.ConcurrentHashMap<>();
@@ -43,9 +46,21 @@ public final class Probes {
 
 		Probe(BlockPos pos) {
 			this.pos = pos;
+			this.zone = null;
+		}
+
+		Probe(BlockPos min, BlockPos max) {
+			this.pos = min;
+			this.zone = new net.minecraft.world.phys.AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1);
+			this.name = "Drop counter";
+		}
+
+		public boolean isZone() {
+			return zone != null;
 		}
 
 		void reset() {
+			seen.clear();
 			last.clear();
 			in.clear();
 			out.clear();
@@ -116,6 +131,19 @@ public final class Probes {
 		probes.clear();
 	}
 
+	/** O with a selection: a drop counter over the selected area (O again on the same area removes it). */
+	public static void toggleZone(BlockPos min, BlockPos max) {
+		for (Probe p : probes) {
+			if (p.isZone() && p.pos.equals(min) && p.zone.maxX == max.getX() + 1 && p.zone.maxY == max.getY() + 1 && p.zone.maxZ == max.getZ() + 1) {
+				probes.remove(p);
+				LabHud.toast("Drop counter removed");
+				return;
+			}
+		}
+		probes.add(new Probe(min.immutable(), max.immutable()));
+		LabHud.toast("Drop counter on the selection · counts items landing in it during Run");
+	}
+
 	/** Called when a run starts: counting starts from zero. */
 	public static void resetCounts() {
 		for (Probe p : probes) p.reset();
@@ -129,6 +157,10 @@ public final class Probes {
 		long now = level.getGameTime();
 		for (Probe p : probes) {
 			if (p.lastGameTime == now) continue;
+			if (p.isZone()) {
+				sampleZone(level, p, now);
+				continue;
+			}
 			BlockEntity be = level.getBlockEntity(p.pos);
 			if (!(be instanceof Container c)) {
 				p.missing = true;
@@ -187,6 +219,25 @@ public final class Probes {
 		}
 	}
 
+	private static void sampleZone(ServerLevel level, Probe p, long now) {
+		java.util.Set<java.util.UUID> current = new java.util.HashSet<>();
+		int total = 0;
+		for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.zone, e -> true)) {
+			current.add(e.getUUID());
+			ItemStack stack = e.getItem();
+			total += stack.getCount();
+			if (p.lastGameTime != Long.MIN_VALUE && !p.seen.contains(e.getUUID())) {
+				p.in.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+			}
+		}
+		if (p.lastGameTime != Long.MIN_VALUE) p.ticks += Math.max(1, now - p.lastGameTime);
+		p.seen.clear();
+		p.seen.addAll(current);
+		p.items = total;
+		p.capacity = 0;
+		p.lastGameTime = now;
+	}
+
 	// ---------------------------------------------------------------- report
 
 	public static double perHour(long count, long ticks) {
@@ -213,7 +264,11 @@ public final class Probes {
 	public static List<String> describe(Probe p) {
 		long ticks = p.ticks;
 		List<String> lines = new ArrayList<>();
-		lines.add(p.name + " " + p.pos.getX() + " " + p.pos.getY() + " " + p.pos.getZ() + (p.missing ? "  (gone)" : ""));
+		if (p.isZone()) {
+			lines.add("Drop counter " + (int) (p.zone.maxX - p.zone.minX) + "×" + (int) (p.zone.maxY - p.zone.minY) + "×" + (int) (p.zone.maxZ - p.zone.minZ) + " at " + p.pos.getX() + " " + p.pos.getY() + " " + p.pos.getZ());
+		} else {
+			lines.add(p.name + " " + p.pos.getX() + " " + p.pos.getY() + " " + p.pos.getZ() + (p.missing ? "  (gone)" : ""));
+		}
 		List<Map.Entry<Item, Long>> ins = new ArrayList<>(p.in.entrySet());
 		ins.sort(Map.Entry.<Item, Long>comparingByValue(Comparator.reverseOrder()));
 		List<Map.Entry<Item, Long>> outs = new ArrayList<>(p.out.entrySet());
@@ -228,7 +283,11 @@ public final class Probes {
 			if (shown++ == 2) break;
 			lines.add("  out " + rate(perHour(e.getValue(), ticks)) + "/h  " + itemName(e.getKey()) + "  (" + e.getValue() + ")");
 		}
-		if (ins.isEmpty() && outs.isEmpty()) lines.add("  nothing moved yet");
+		if (ins.isEmpty() && outs.isEmpty()) lines.add(p.isZone() ? "  no items landed yet" : "  nothing moved yet");
+		if (p.isZone()) {
+			if (p.items > 0) lines.add("  " + p.items + " items lying in it now");
+			return lines;
+		}
 		double net = perHour(p.totalIn() - p.totalOut(), ticks);
 		String fill = String.format("  %.0f%% full", p.fillFraction() * 100);
 		if (net > 0 && p.capacity > p.items) fill += " · full in " + duration((p.capacity - p.items) / net);

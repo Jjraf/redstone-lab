@@ -109,7 +109,9 @@ public final class LabHud {
 		rows.add(new String[]{"Tool", Editor.tool.label + (Editor.pasting ? "  ·  pasting" + (Editor.grabbed ? " (grabbed)" : "") : "")});
 		BlockPos cur = Editor.hitBlock != null ? Editor.hitBlock : Editor.placeCell;
 		rows.add(new String[]{"Cursor", cur == null ? "-" : cur.getX() + ", " + cur.getY() + ", " + cur.getZ()});
+		if (cur != null) rows.add(new String[]{"Biome", BiomeZones.biomeAt(cur).replace("minecraft:", "")});
 		rows.add(new String[]{"Work plane", "Y " + (Editor.planeY == Integer.MIN_VALUE ? "-" : Editor.planeY)});
+		if (PowerOverlay.enabled) rows.add(new String[]{"Power", "overlay on (I)"});
 		rows.add(new String[]{"Cam speed", String.format("%.1f×", FreeCam.speed)});
 		if (Editor.hasSelection()) {
 			BlockPos a = Editor.selMin(), b = Editor.selMax();

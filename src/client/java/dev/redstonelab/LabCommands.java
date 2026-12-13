@@ -42,6 +42,26 @@ public final class LabCommands {
 						.executes(LabCommands::importFile)))
 				.then(literal("list").executes(LabCommands::list))
 				.then(literal("stats").executes(LabCommands::stats))
+				.then(literal("biome").then(argument("biome", StringArgumentType.greedyString())
+						.suggests((ctx, builder) -> {
+							String typed = builder.getRemaining();
+							for (String id : BiomeZones.ids()) {
+								String shortId = id.replace("minecraft:", "");
+								if (shortId.startsWith(typed) || id.startsWith(typed)) builder.suggest(shortId);
+							}
+							return builder.buildFuture();
+						})
+						.executes(ctx -> {
+							String biome = StringArgumentType.getString(ctx, "biome").trim();
+							String error = BiomeZones.paint(biome);
+							if (error != null) {
+								ctx.getSource().sendError(Component.literal(error));
+								return 0;
+							}
+							ctx.getSource().sendFeedback(Component.literal("Biome set to " + biome + " (snapped to 4×4×4 cells)."));
+							return 1;
+						})))
+				.then(literal("materials").executes(LabCommands::materials))
 				.then(literal("hudscale")
 						.executes(ctx -> {
 							ctx.getSource().sendFeedback(Component.literal("Lab panel scale is " + LabConfig.hudScale + " (0.5 to 2). Set it with /lab hudscale <number>."));
@@ -112,6 +132,34 @@ public final class LabCommands {
 		for (Probes.Probe p : Probes.all()) {
 			for (String line : Probes.describe(p)) ctx.getSource().sendFeedback(Component.literal(line));
 		}
+		return 1;
+	}
+
+	private static int materials(CommandContext<FabricClientCommandSource> ctx) {
+		Minecraft mc = Minecraft.getInstance();
+		Clipboard clip;
+		String what;
+		if (Editor.pasting && Editor.clipboard != null) {
+			clip = Editor.clipboard;
+			what = "the paste";
+		} else if (Editor.hasSelection() && mc.level != null) {
+			if (Editor.selectionVolume() > 2_000_000) {
+				ctx.getSource().sendError(Component.literal("Selection too big to count."));
+				return 0;
+			}
+			clip = Clipboard.copy(mc.level, Editor.selMin(), Editor.selMax());
+			what = "the selection";
+		} else {
+			ctx.getSource().sendError(Component.literal("Select an area, or start a paste (Ctrl+V or /lab import), then run /lab materials."));
+			return 0;
+		}
+		Materials.Result r = Materials.count(clip);
+		long total = r.lines().stream().mapToLong(Materials.Line::count).sum();
+		ctx.getSource().sendFeedback(Component.literal("Materials for " + what + ": " + total + " items"));
+		for (Materials.Line l : r.lines()) {
+			ctx.getSource().sendFeedback(Component.literal("  " + Materials.name(l.item()) + " × " + l.count() + "  =  " + Materials.describe(l.item(), l.count())));
+		}
+		if (r.skipped() > 0) ctx.getSource().sendFeedback(Component.literal("  (+" + r.skipped() + " blocks with no item, like water or lava)"));
 		return 1;
 	}
 

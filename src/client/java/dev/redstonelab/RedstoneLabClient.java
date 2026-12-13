@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 
 /**
  * Redstone Lab: a CAD-style design space for singleplayer creative.
@@ -51,6 +53,21 @@ public final class RedstoneLabClient implements ClientModInitializer {
 
 		// Probes count items on the singleplayer server's own thread, once per game tick.
 		ServerTickEvents.END_SERVER_TICK.register(Probes::serverTick);
+		ServerTickEvents.END_SERVER_TICK.register(InfiniteSources::serverTick);
+
+		// Infinite source button in container screens; remember which container block was opened.
+		ScreenEvents.AFTER_INIT.register(InfiniteSources::onScreenInit);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() && level.getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.Container) {
+				InfiniteSources.noteOpened(hit.getBlockPos());
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			TickDebug.clientTick();
+			PowerOverlay.clientTick();
+		});
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			FreeCam.disable();
@@ -58,6 +75,9 @@ public final class RedstoneLabClient implements ClientModInitializer {
 			WorldEdits.reset();
 			RunMode.reset();
 			Probes.clear();
+			InfiniteSources.clear();
+			BiomeZones.clear();
+			TickDebug.clear();
 		}));
 	}
 }

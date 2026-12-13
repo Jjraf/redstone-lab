@@ -3,8 +3,18 @@ package dev.redstonelab;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -37,16 +47,26 @@ public final class LabRenderer {
 	}
 
 	public static void render(LevelRenderContext context) {
-		if (!FreeCam.isActive() && !RunMode.isRunning()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
+		boolean labVisible = FreeCam.isActive() || RunMode.isRunning();
+		if (!labVisible && !PowerOverlay.enabled && InfiniteSources.all().isEmpty()) return;
 
 		Vec3 cam = context.levelState().cameraRenderState.pos;
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
 		poseStack.translate(-cam.x, -cam.y, -cam.z);
 
+		CameraRenderState camState = context.levelState().cameraRenderState;
+		if (labVisible && Editor.pasting && Editor.clipboard != null) drawHologramModels(context, poseStack);
+		drawLabels(context, poseStack, camState, mc, labVisible);
+
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugFilledBox(), (pose, buffer) -> {
+			drawSources(pose, buffer);
+			if (PowerOverlay.enabled) PowerOverlay.drawBoxes(pose, buffer);
+			if (!labVisible) return;
+			drawZones(pose, buffer);
+			drawChanged(pose, buffer);
 			if (FreeCam.isActive()) {
 				if (!RunMode.isRunning()) drawGrid(pose, buffer);
 				drawCursor(pose, buffer);
@@ -122,7 +142,7 @@ public final class LabRenderer {
 			BlockState s = e.state();
 			int rgb = s.getMapColor(mc.level, p).col;
 			int tinted = mix(rgb, 0x6ECDFF, 0.35f);
-			box(pose, buffer, new AABB(p).deflate(0.03), (0x80 << 24) | tinted);
+			box(pose, buffer, new AABB(p).deflate(0.02), (0x38 << 24) | tinted);
 		}
 		AABB bounds = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + clip.sizeX(), o.getY() + clip.sizeY(), o.getZ() + clip.sizeZ());
 		edges(pose, buffer, bounds, HOLO_EDGE);
@@ -133,11 +153,90 @@ public final class LabRenderer {
 		box(pose, buffer, new AABB(x - w, y - w, z, x + w, y + w, z + len), AXIS_Z);
 	}
 
+	private static final int MAX_MODEL_BLOCKS = 4096;
+	private static final int FULL_BRIGHT = 0xF000F0;
+	private static final int[] WHITE_TINTS = {-1, -1, -1, -1, -1, -1, -1, -1};
+
+	/** The paste preview as real block models (shrunk a little), inside the blue glass boxes. */
+	private static void drawHologramModels(LevelRenderContext context, PoseStack poseStack) {
+		Clipboard clip = Editor.clipboard;
+		if (clip.blockCount() > MAX_MODEL_BLOCKS) return;
+		Minecraft mc = Minecraft.getInstance();
+		RandomSource random = RandomSource.create(42L);
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		BlockPos o = Editor.pasteOrigin;
+		for (Clipboard.Entry e : clip.entries()) {
+			BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(e.state());
+			if (model == null) continue;
+			parts.clear();
+			random.setSeed(42L);
+			model.collectParts(random, parts);
+			if (parts.isEmpty()) continue;
+			BlockPos p = o.offset(e.offset());
+			poseStack.pushPose();
+			poseStack.translate(p.getX() + 0.06, p.getY() + 0.06, p.getZ() + 0.06);
+			poseStack.scale(0.88f, 0.88f, 0.88f);
+			context.submitNodeCollector().submitBlockModel(poseStack, Sheets.translucentBlockItemSheet(), new ArrayList<>(parts), WHITE_TINTS, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+			poseStack.popPose();
+		}
+	}
+
+	private static final int ZONE = argb(0.9f, 0.93f, 0.58f, 0.69f);
+	private static final int SOURCE = argb(0.95f, 0.35f, 0.85f, 0.45f);
+	private static final int CHANGED = argb(1f, 1f, 0.84f, 0.1f);
+
+	private static void drawZones(PoseStack.Pose pose, VertexConsumer buffer) {
+		if (!FreeCam.isActive()) return;
+		for (BiomeZones.Zone z : BiomeZones.all()) {
+			edges(pose, buffer, new AABB(z.min().getX(), z.min().getY(), z.min().getZ(), z.max().getX() + 1, z.max().getY() + 1, z.max().getZ() + 1).inflate(0.02), ZONE);
+		}
+	}
+
+	private static void drawSources(PoseStack.Pose pose, VertexConsumer buffer) {
+		for (BlockPos p : InfiniteSources.all().keySet()) edges(pose, buffer, new AABB(p).inflate(0.03), SOURCE);
+	}
+
+	private static void drawChanged(PoseStack.Pose pose, VertexConsumer buffer) {
+		for (BlockPos p : TickDebug.changed()) edges(pose, buffer, new AABB(p).inflate(0.015), CHANGED);
+	}
+
+	/** Floating labels: biome zone names, infinite source items, and the power overlay's signal numbers. */
+	private static void drawLabels(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
+		if (labVisible && FreeCam.isActive()) {
+			for (BiomeZones.Zone z : BiomeZones.all()) {
+				label(context, poseStack, cam, (z.min().getX() + z.max().getX() + 1) / 2.0, z.max().getY() + 1.4, (z.min().getZ() + z.max().getZ() + 1) / 2.0,
+						"Biome: " + z.biome().replace("minecraft:", ""));
+			}
+		}
+		for (var e : InfiniteSources.all().entrySet()) {
+			BlockPos p = e.getKey();
+			label(context, poseStack, cam, p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5, "∞ " + Materials.name(e.getValue()));
+		}
+		if (PowerOverlay.enabled) {
+			for (PowerOverlay.Label l : PowerOverlay.labels()) label(context, poseStack, cam, l.x(), l.y(), l.z(), l.text());
+		}
+	}
+
+	private static void label(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, double x, double y, double z, String text) {
+		poseStack.pushPose();
+		poseStack.translate(x, y, z);
+		context.submitNodeCollector().submitNameTag(poseStack, Vec3.ZERO, 0, Component.literal(text), true, FULL_BRIGHT, cam);
+		poseStack.popPose();
+	}
+
 	private static int mix(int rgb, int other, float t) {
 		int r = (int) (((rgb >> 16) & 255) * (1 - t) + ((other >> 16) & 255) * t);
 		int g = (int) (((rgb >> 8) & 255) * (1 - t) + ((other >> 8) & 255) * t);
 		int b = (int) ((rgb & 255) * (1 - t) + (other & 255) * t);
 		return (r << 16) | (g << 8) | b;
+	}
+
+	static void fill(PoseStack.Pose pose, VertexConsumer buffer, AABB a, int color) {
+		box(pose, buffer, a, color);
+	}
+
+	static void outline(PoseStack.Pose pose, VertexConsumer buffer, AABB a, int color) {
+		edges(pose, buffer, a, color);
 	}
 
 	/** The twelve edges of a box, each drawn as a thin bar. */

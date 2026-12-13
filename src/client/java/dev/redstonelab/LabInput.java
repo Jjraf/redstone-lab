@@ -58,8 +58,15 @@ public final class LabInput {
 			} else if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr && bhr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
 				target = bhr.getBlockPos();
 			}
-			Probes.toggle(target, target == null ? null : mc.level.getBlockEntity(target));
+			var be = target == null ? null : mc.level.getBlockEntity(target);
+			if (be instanceof net.minecraft.world.Container || Probes.has(target) || !Editor.hasSelection()) {
+				Probes.toggle(target, be);
+			} else {
+				Probes.toggleZone(Editor.selMin(), Editor.selMax());
+			}
 		}
+
+		if (presses(LabKeys.power) % 2 == 1) PowerOverlay.toggle();
 
 		// Run controls work in free cam and in player mode.
 		if (presses(LabKeys.run) % 2 == 1) RunMode.toggle();

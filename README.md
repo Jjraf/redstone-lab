@@ -72,6 +72,31 @@ Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mo
 
 Imports keep every block's facing and settings (repeater delay, stair halves, and so on). Chest contents and entities aren't saved yet.
 
+## Using blocks in free cam
+
+Right click works like creative: on a chest, lever, button, repeater, trapdoor or door it **uses** the block (chests open even though your body is far away). Hold **Ctrl** while right clicking to place your block against it instead.
+
+## Infinite sources
+
+Open a chest, barrel, hopper or dispenser holding exactly **one kind of item** and click **Infinite source** (top left of the screen). Every slot then stays full of that item, double chests included: infinite bone meal, fuel, anything. Click again to turn it off. Sources have a green outline and an ∞ label.
+
+## Biome zones
+
+Select an area and run `/lab biome cherry_grove` (Tab completes biome names). Minecraft keeps biomes in 4×4×4 cells, so the zone snaps outwards to that grid. The status panel shows the biome under the cursor.
+
+## Materials list
+
+`/lab materials` lists the items you need to build the selection (or the current paste), with stacks and shulker boxes.
+
+## Power overlay and tick stepping
+
+**I** toggles the power overlay around where you look: redstone dust shows its signal strength, powered blocks are tinted red with the strongest signal reaching them, and switched-on parts (repeaters, comparators, lamps, pistons, trapdoors, observers) get an orange outline.
+When you step a paused run (period), every block that changed during that step gets a **yellow outline** until the next step.
+
+## Drop counter
+
+With a selection, press **O** while not looking at a container: the selection becomes a drop counter. During a run it counts items that land in it (per item, per hour), shown in Run stats. Handy for water streams and collection areas.
+
 ## Panel size
 
 `/lab hudscale <0.5 to 2>` makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`). For example, with GUI scale on auto at 1080p, `/lab hudscale 0.5` looks like GUI scale 2.
