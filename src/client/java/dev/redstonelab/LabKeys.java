@@ -43,6 +43,7 @@ public final class LabKeys {
 	public static KeyMapping undo;
 	public static KeyMapping redo;
 	public static KeyMapping run;
+	public static KeyMapping probe;
 	public static KeyMapping runPause;
 	public static KeyMapping runStep;
 	public static KeyMapping runFaster;
@@ -76,6 +77,7 @@ public final class LabKeys {
 		undo = key("undo", GLFW.GLFW_KEY_Z);
 		redo = key("redo", GLFW.GLFW_KEY_Y);
 		run = key("run", GLFW.GLFW_KEY_U);
+		probe = key("probe", GLFW.GLFW_KEY_O);
 		runPause = key("run_pause", GLFW.GLFW_KEY_COMMA);
 		runStep = key("run_step", GLFW.GLFW_KEY_PERIOD);
 		runFaster = key("run_faster", GLFW.GLFW_KEY_RIGHT_BRACKET);

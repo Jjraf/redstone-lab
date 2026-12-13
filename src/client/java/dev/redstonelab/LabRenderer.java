@@ -54,6 +54,7 @@ public final class LabRenderer {
 				drawPaste(pose, buffer, mc);
 			}
 			drawRun(pose, buffer);
+			drawProbes(pose, buffer);
 		});
 
 		poseStack.popPose();
@@ -67,6 +68,16 @@ public final class LabRenderer {
 		BlockPos a = RunMode.areaMin(), b = RunMode.areaMax();
 		edges(pose, buffer, new AABB(a.getX(), a.getY(), a.getZ(), b.getX() + 1, b.getY() + 1, b.getZ() + 1), RUN_EDGE);
 		for (BlockPos p : RunMode.kept()) edges(pose, buffer, new AABB(p).inflate(0.01), KEEP);
+	}
+
+	private static final int PROBE = argb(0.95f, 1f, 0.6f, 0.15f);
+
+	private static void drawProbes(PoseStack.Pose pose, VertexConsumer buffer) {
+		for (Probes.Probe p : Probes.all()) {
+			edges(pose, buffer, new AABB(p.pos).inflate(0.02), PROBE);
+			double cx = p.pos.getX() + 0.5, cz = p.pos.getZ() + 0.5, top = p.pos.getY() + 1.02;
+			box(pose, buffer, new AABB(cx - 0.12, top, cz - 0.12, cx + 0.12, top + 0.4, cz + 0.12), PROBE);
+		}
 	}
 
 	private static void drawGrid(PoseStack.Pose pose, VertexConsumer buffer) {

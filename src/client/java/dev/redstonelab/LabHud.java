@@ -46,6 +46,27 @@ public final class LabHud {
 		g.text(font, text, x + 9, y + 4, TEXT);
 	}
 
+	/** Right side panel: every probe's numbers, live during a run and kept afterwards. */
+	private static void stats(GuiGraphicsExtractor g, Font font) {
+		if (Probes.all().isEmpty() || !RunMode.hasStats()) return;
+		List<String> lines = new ArrayList<>();
+		for (Probes.Probe p : Probes.all()) lines.addAll(Probes.describe(p));
+		int w = 0;
+		for (String l : lines) w = Math.max(w, font.width(l));
+		w = Math.min(w + 12, g.guiWidth() / 2);
+		int x = g.guiWidth() - w - 8, y = 8, rowH = 10;
+		int h = 14 + lines.size() * rowH + 4;
+		g.fill(x, y, x + w, y + h, PANEL);
+		g.fill(x, y, x + w, y + 13, TITLE);
+		g.fill(x, y + 13, x + w, y + 14, 0xFFFF9926);
+		g.text(font, "Run stats" + (RunMode.isRunning() ? "  ·  live" : "  ·  last run"), x + 5, y + 3, TEXT);
+		int ry = y + 17;
+		for (String l : lines) {
+			g.text(font, l, x + 5, ry, l.startsWith("  ") ? (l.contains("backed up") ? 0xFFF8D98A : MUTED) : TEXT);
+			ry += rowH;
+		}
+	}
+
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
@@ -59,10 +80,14 @@ public final class LabHud {
 		}
 
 		if (!FreeCam.isActive()) {
-			if (RunMode.isRunning()) runBar(g, font);
+			if (RunMode.isRunning()) {
+				runBar(g, font);
+				stats(g, font);
+			}
 			return;
 		}
 		if (RunMode.isRunning()) runBar(g, font);
+		stats(g, font);
 
 		List<String[]> rows = new ArrayList<>();
 		rows.add(new String[]{"Tool", Editor.tool.label + (Editor.pasting ? "  ·  pasting" + (Editor.grabbed ? " (grabbed)" : "") : "")});
@@ -98,12 +123,12 @@ public final class LabHud {
 		}
 
 		String hints = RunMode.isRunning()
-				? "U stop and revert · , pause · . step · [ ] speed · Y keep block · C player mode"
+				? "U stop and revert · , pause · . step · [ ] speed · Y keep block · O probe · C player mode"
 				: Editor.pasting
 				? "Click/Enter place · G grab · Arrows nudge · R rotate · M mirror · Backspace cancel"
 				: Editor.tool == Editor.Tool.SELECT
 						? "LMB corner 1 · RMB corner 2 · Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · K fill · Del clear"
-						: "RMB place · LMB remove · R rotate · V flip · B select · U run · Ctrl+Z undo · C exit";
+						: "RMB place · LMB remove · R rotate · B select · O probe · U run · Ctrl+Z undo · C exit";
 		int hw = font.width(hints) + 12;
 		int hx = g.guiWidth() - hw - 6;
 		int hy = g.guiHeight() - 22;

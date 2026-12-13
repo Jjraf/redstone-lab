@@ -38,8 +38,10 @@ public final class RunMode {
 	public static final float[] SPEEDS = {20f, 200f, 2000f};
 	public static final String[] SPEED_LABELS = {"1×", "10×", "100×"};
 
-	private static boolean running;
-	private static boolean paused;
+	private static volatile boolean running;
+	private static volatile boolean paused;
+	private static volatile net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension = net.minecraft.world.level.Level.OVERWORLD;
+	private static boolean hasStats;
 	private static int speedIndex;
 	private static boolean sprinting;
 	private static @Nullable StructureTemplate snapshot;
@@ -50,6 +52,15 @@ public final class RunMode {
 
 	public static boolean isRunning() {
 		return running;
+	}
+
+	public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension() {
+		return dimension;
+	}
+
+	/** True once a run has happened, so the last run's stats can still be shown. */
+	public static boolean hasStats() {
+		return hasStats;
 	}
 
 	public static boolean isPaused() {
@@ -122,6 +133,9 @@ public final class RunMode {
 		areaMax = new BlockPos(areaMax.getX(), Math.min(maxY, areaMax.getY()), areaMax.getZ());
 
 		keep.clear();
+		dimension = mc.level.dimension();
+		Probes.resetCounts();
+		hasStats = true;
 		running = true;
 		paused = false;
 		speedIndex = 0;
@@ -265,6 +279,7 @@ public final class RunMode {
 		paused = false;
 		sprinting = false;
 		snapshot = null;
+		hasStats = false;
 		keep.clear();
 	}
 }

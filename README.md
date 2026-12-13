@@ -55,6 +55,11 @@ The lab area is your selection plus 4 blocks around it, or 32 blocks around you 
 Stopping restores blocks, chest and hopper contents, and removes items and mobs that appeared during the run.
 You can switch to player mode (C) during a run to walk around and flick levers. Closing the world mid-run reverts first.
 
+## Probes and Run stats
+
+Look at a chest, hopper, barrel or dispenser and press **O** to put a probe on it (orange marker). During a run, every probe counts what goes in and out, once per game tick.
+The **Run stats** panel shows, per probe: items in and out per hour (game time), how full it is, when it will be full, and how often it was completely full (backed up). The numbers stay after the run until the next one. `/lab stats` prints them in chat, `/lab probes clear` removes all probes.
+
 ## Files (chat commands)
 
 Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mods see each other's files.

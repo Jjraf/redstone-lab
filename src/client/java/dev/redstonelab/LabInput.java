@@ -49,6 +49,18 @@ public final class LabInput {
 			RunMode.syncFreeze();
 		}
 
+		// Probes: on the block under the cursor (free cam) or under the crosshair (player mode).
+		if (presses(LabKeys.probe) % 2 == 1) {
+			net.minecraft.core.BlockPos target = null;
+			if (FreeCam.isActive()) {
+				Editor.updateCursor();
+				target = Editor.hitBlock;
+			} else if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr && bhr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+				target = bhr.getBlockPos();
+			}
+			Probes.toggle(target, target == null ? null : mc.level.getBlockEntity(target));
+		}
+
 		// Run controls work in free cam and in player mode.
 		if (presses(LabKeys.run) % 2 == 1) RunMode.toggle();
 		if (RunMode.isRunning()) {

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
  * Redstone Lab: a CAD-style design space for singleplayer creative.
@@ -47,11 +48,15 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		// Closing the world in the middle of a run: revert first, so the run's changes are never saved.
 		ServerLifecycleEvents.SERVER_STOPPING.register(RunMode::onServerStopping);
 
+		// Probes count items on the singleplayer server's own thread, once per game tick.
+		ServerTickEvents.END_SERVER_TICK.register(Probes::serverTick);
+
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			FreeCam.disable();
 			Editor.reset();
 			WorldEdits.reset();
 			RunMode.reset();
+			Probes.clear();
 		}));
 	}
 }

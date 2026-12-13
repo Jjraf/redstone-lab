@@ -23,6 +23,7 @@
 	"key.redstonelab.undo": "Undo (with Ctrl; Ctrl+Shift: redo)",
 	"key.redstonelab.redo": "Redo (with Ctrl) / keep in design (in Run)",
 	"key.redstonelab.run": "Run / stop and revert",
+	"key.redstonelab.probe": "Add / remove probe",
 	"key.redstonelab.run_pause": "Run: pause / resume",
 	"key.redstonelab.run_step": "Run: step one tick",
 	"key.redstonelab.run_faster": "Run: faster",

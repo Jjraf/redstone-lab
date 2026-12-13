@@ -40,7 +40,13 @@ public final class LabCommands {
 						.executes(LabCommands::export)))
 				.then(literal("import").then(argument("file", StringArgumentType.greedyString()).suggests(FILES)
 						.executes(LabCommands::importFile)))
-				.then(literal("list").executes(LabCommands::list)));
+				.then(literal("list").executes(LabCommands::list))
+				.then(literal("stats").executes(LabCommands::stats))
+				.then(literal("probes").then(literal("clear").executes(ctx -> {
+					Probes.clear();
+					ctx.getSource().sendFeedback(Component.literal("All probes removed."));
+					return 1;
+				}))));
 	}
 
 	private static int export(CommandContext<FabricClientCommandSource> ctx) {
@@ -84,6 +90,17 @@ public final class LabCommands {
 			fail.accept("Couldn't load " + file + ": " + e.getMessage());
 			return 0;
 		}
+	}
+
+	private static int stats(CommandContext<FabricClientCommandSource> ctx) {
+		if (Probes.all().isEmpty()) {
+			ctx.getSource().sendFeedback(Component.literal("No probes. Look at a chest or hopper and press O, then Run (U)."));
+			return 0;
+		}
+		for (Probes.Probe p : Probes.all()) {
+			for (String line : Probes.describe(p)) ctx.getSource().sendFeedback(Component.literal(line));
+		}
+		return 1;
 	}
 
 	private static int list(CommandContext<FabricClientCommandSource> ctx) {
