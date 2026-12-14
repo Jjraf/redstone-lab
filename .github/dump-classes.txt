@@ -1,5 +1,2 @@
-net.minecraft.client.resources.model.geometry.BakedQuad
-net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
-com.mojang.blaze3d.vertex.VertexConsumer
-net.minecraft.client.renderer.Sheets
-net.minecraft.client.renderer.rendertype.RenderTypes
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.world.entity.player.Inventory
