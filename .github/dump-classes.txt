@@ -1,4 +1,9 @@
-net.minecraft.world.level.chunk.LevelChunk
-net.minecraft.world.level.block.entity.BlockEntity
-net.minecraft.world.ticks.LevelTicks
-net.minecraft.server.level.ServerLevel
+com.mojang.blaze3d.platform.Window
+com.mojang.blaze3d.platform.InputConstants
+net.minecraft.client.Minecraft
+net.minecraft.client.KeyMapping
+net.minecraft.client.input.MouseButtonEvent
+net.minecraft.client.input.KeyEvent
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.gui.components.EditBox
