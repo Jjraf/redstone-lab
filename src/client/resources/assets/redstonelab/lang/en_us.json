@@ -15,10 +15,8 @@
 	"key.redstonelab.nudge_back": "Nudge back",
 	"key.redstonelab.nudge_left": "Nudge left",
 	"key.redstonelab.nudge_right": "Nudge right",
-	"key.redstonelab.nudge_up": "Nudge up / work plane up",
-	"key.redstonelab.nudge_down": "Nudge down / work plane down",
-	"key.redstonelab.speed_up": "Free cam faster",
-	"key.redstonelab.speed_down": "Free cam slower",
+	"key.redstonelab.nudge_up": "Up: paste / selection / work plane",
+	"key.redstonelab.nudge_down": "Down: paste / selection / work plane",
 	"key.redstonelab.cut": "Cut (with Ctrl)",
 	"key.redstonelab.undo": "Undo (with Ctrl; Ctrl+Shift: redo)",
 	"key.redstonelab.redo": "Redo (with Ctrl) / keep in design (in Run)",
@@ -28,5 +26,7 @@
 	"key.redstonelab.run_pause": "Run: pause / resume",
 	"key.redstonelab.run_step": "Run: step one tick",
 	"key.redstonelab.run_faster": "Run: faster",
-	"key.redstonelab.run_slower": "Run: slower"
+	"key.redstonelab.run_slower": "Run: slower",
+	"key.redstonelab.slow_fly": "Slow fly (hold)",
+	"key.redstonelab.settings": "Open Redstone Lab settings"
 }

@@ -28,6 +28,17 @@ public final class LabInput {
 		return down(mc, GLFW.GLFW_KEY_LEFT_SHIFT) || down(mc, GLFW.GLFW_KEY_RIGHT_SHIFT);
 	}
 
+	private static int useHeld, attackHeld;
+
+	/** Whether the key or mouse button bound to a mapping is physically held right now. */
+	static boolean held(Minecraft mc, KeyMapping mapping) {
+		InputConstants.Key key = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping);
+		if (key.getType() == InputConstants.Type.MOUSE) {
+			return org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+		}
+		return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0 && InputConstants.isKeyDown(mc.getWindow(), key.getValue());
+	}
+
 	private static int presses(KeyMapping key) {
 		int n = 0;
 		while (key.consumeClick()) n++;
@@ -71,6 +82,7 @@ public final class LabInput {
 		}
 
 		if (presses(LabKeys.power) % 2 == 1) PowerOverlay.toggle();
+		if (presses(LabKeys.settings) > 0 && mc.gui.screen() == null) mc.gui.setScreen(new LabSettingsScreen());
 
 		// Run controls work in free cam and in player mode.
 		if (presses(LabKeys.run) % 2 == 1) RunMode.toggle();
@@ -109,6 +121,18 @@ public final class LabInput {
 		mc.options.keyUse.setDown(false);
 		for (int i = 0; i < attacks; i++) Editor.primaryClick();
 		for (int i = 0; i < uses; i++) Editor.secondaryClick();
+
+		// Holding a button keeps placing or removing, like creative (every 4 ticks by default).
+		int delay = Math.max(1, LabConfig.REPEAT_DELAY.getInt());
+		boolean repeatable = Editor.tool == Editor.Tool.PLACE && !Editor.pasting;
+		useHeld = repeatable && uses == 0 && held(mc, mc.options.keyUse) ? useHeld + 1 : 0;
+		attackHeld = repeatable && attacks == 0 && held(mc, mc.options.keyAttack) ? attackHeld + 1 : 0;
+		if (useHeld >= delay && useHeld % delay == 0) Editor.secondaryClick();
+		if (attackHeld >= delay && attackHeld % delay == 0) Editor.primaryClick();
+
+		// Middle click: pick the block under the cursor, like creative's pick block.
+		if (presses(mc.options.keyPickItem) > 0) Editor.pickBlock();
+		mc.options.keyPickItem.setDown(false);
 
 		// Ctrl combos.
 		int flips = presses(LabKeys.flip);
@@ -158,7 +182,5 @@ public final class LabInput {
 		for (int i = presses(LabKeys.nudgeUp); i > 0; i--) Editor.nudge(Direction.UP);
 		for (int i = presses(LabKeys.nudgeDown); i > 0; i--) Editor.nudge(Direction.DOWN);
 
-		for (int i = presses(LabKeys.speedUp); i > 0; i--) FreeCam.changeSpeed(1);
-		for (int i = presses(LabKeys.speedDown); i > 0; i--) FreeCam.changeSpeed(-1);
 	}
 }

@@ -24,7 +24,63 @@ public final class WorldEdits {
 	private WorldEdits() {
 	}
 
-	private record Change(BlockPos pos, BlockState before, BlockState after, int flags) {
+	private record Change(BlockPos pos, BlockState before, BlockState after, int flags,
+			net.minecraft.nbt.CompoundTag beforeData, net.minecraft.nbt.CompoundTag afterData) {
+		Change(BlockPos pos, BlockState before, BlockState after, int flags) {
+			this(pos, before, after, flags, null, null);
+		}
+	}
+
+	/** Blocks and block entity contents in a box, taken on the server thread before a hand action. */
+	public static final class Snapshot {
+		final BlockPos min, max;
+		final Map<BlockPos, BlockState> states = new java.util.HashMap<>();
+		final Map<BlockPos, net.minecraft.nbt.CompoundTag> data = new java.util.HashMap<>();
+
+		Snapshot(BlockPos min, BlockPos max) {
+			this.min = min;
+			this.max = max;
+		}
+	}
+
+	/** Server thread: remember everything within {@code r} blocks of {@code center}. */
+	public static Snapshot snapshot(ServerLevel level, BlockPos center, int r) {
+		Snapshot s = new Snapshot(center.offset(-r, -r, -r), center.offset(r, r, r));
+		for (BlockPos p : BlockPos.betweenClosed(s.min, s.max)) {
+			BlockPos q = p.immutable();
+			s.states.put(q, level.getBlockState(q));
+			BlockEntity be = level.getBlockEntity(q);
+			if (be != null) s.data.put(q, be.saveWithoutMetadata(level.registryAccess()));
+		}
+		return s;
+	}
+
+	/**
+	 * Server thread: compares the box with the snapshot and records what changed as one undo step (blocks placed or
+	 * broken by hand, including the second half of doors and beds and the contents of a broken chest).
+	 * Returns the changed positions.
+	 */
+	public static List<BlockPos> recordSince(ServerLevel level, Snapshot before, String label) {
+		List<Change> changes = new ArrayList<>();
+		for (Map.Entry<BlockPos, BlockState> e : before.states.entrySet()) {
+			BlockState now = level.getBlockState(e.getKey());
+			if (now == e.getValue()) continue;
+			BlockEntity be = level.getBlockEntity(e.getKey());
+			changes.add(new Change(e.getKey(), e.getValue(), now, Block.UPDATE_ALL, before.data.get(e.getKey()),
+					be == null ? null : be.saveWithoutMetadata(level.registryAccess())));
+		}
+		List<BlockPos> out = new ArrayList<>();
+		for (Change c : changes) out.add(c.pos());
+		if (!changes.isEmpty()) {
+			Minecraft mc = Minecraft.getInstance();
+			mc.execute(() -> {
+				undo.push(changes);
+				while (undo.size() > MAX_UNDO) undo.removeLast();
+				redo.clear();
+				if (label != null) LabHud.toast(label);
+			});
+		}
+		return out;
 	}
 
 	private static final int MAX_UNDO = 100;
@@ -125,6 +181,14 @@ public final class WorldEdits {
 			if (level == null) return;
 			for (Change c : step) {
 				level.setBlock(c.pos(), useBefore ? c.before() : c.after(), c.flags());
+				net.minecraft.nbt.CompoundTag data = useBefore ? c.beforeData() : c.afterData();
+				BlockEntity be = data == null ? null : level.getBlockEntity(c.pos());
+				if (be != null) {
+					be.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), data));
+					be.setChanged();
+					BlockState st = level.getBlockState(c.pos());
+					level.sendBlockUpdated(c.pos(), st, st, Block.UPDATE_CLIENTS);
+				}
 			}
 		});
 		LabHud.toast((useBefore ? "Undo" : "Redo") + " (" + step.size() + " blocks)");

@@ -1,9 +1,4 @@
-com.mojang.blaze3d.platform.Window
-com.mojang.blaze3d.platform.InputConstants
-net.minecraft.client.Minecraft
-net.minecraft.client.KeyMapping
-net.minecraft.client.input.MouseButtonEvent
-net.minecraft.client.input.KeyEvent
-net.minecraft.client.gui.screens.Screen
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.client.gui.components.EditBox
+net.minecraft.server.level.ServerPlayerGameMode
+net.minecraft.world.item.context.BlockPlaceContext
+net.minecraft.world.entity.player.Inventory
+net.minecraft.client.gui.components.events.GuiEventListener

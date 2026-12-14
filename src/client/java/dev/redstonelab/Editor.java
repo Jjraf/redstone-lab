@@ -37,7 +37,10 @@ public final class Editor {
 		}
 	}
 
-	public static final double REACH = 256.0;
+	/** Use {@link LabConfig#REACH}. */
+	public static double reach() {
+		return LabConfig.REACH.get();
+	}
 
 	public static Tool tool = Tool.PLACE;
 	public static int planeY = Integer.MIN_VALUE;
@@ -90,13 +93,13 @@ public final class Editor {
 
 		Vec3 from = FreeCam.eyePos();
 		Vec3 look = FreeCam.camera().getLookAngle();
-		Vec3 to = from.add(look.scale(REACH));
+		Vec3 to = from.add(look.scale(reach()));
 		BlockHitResult hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, FreeCam.camera()));
 
 		double planeT = Double.MAX_VALUE;
 		if (Math.abs(look.y) > 1e-6) {
 			double t = (planeY - from.y) / look.y;
-			if (t > 0 && t < REACH) planeT = t;
+			if (t > 0 && t < reach()) planeT = t;
 		}
 
 		if (hit.getType() == HitResult.Type.BLOCK && from.distanceTo(hit.getLocation()) <= planeT) {
@@ -124,6 +127,16 @@ public final class Editor {
 
 	public static Direction cameraFacing() {
 		return FreeCam.isActive() ? Direction.fromYRot(FreeCam.camera().getYRot()) : Direction.NORTH;
+	}
+
+	/** True when you set this block's facing or half yourself (R / V); otherwise Minecraft decides, like by hand. */
+	public static boolean hasFacingOverride(Block block) {
+		return LabConfig.REMEMBER_FACING.get() && (facingMemory.containsKey(block) || topMemory.containsKey(block));
+	}
+
+	public static void clearFacingOverride(Block block) {
+		facingMemory.remove(block);
+		topMemory.remove(block);
 	}
 
 	public static Direction facingFor(Block block) {
@@ -254,11 +267,7 @@ public final class Editor {
 			}
 			return;
 		}
-		if (hitBlock != null) {
-			Map<BlockPos, BlockState> m = new LinkedHashMap<>();
-			m.put(hitBlock, Blocks.AIR.defaultBlockState());
-			WorldEdits.apply(m, "Removed", true);
-		}
+		if (hitBlock != null) Interact.leftClick(hitBlock);
 	}
 
 	public static void secondaryClick() {
@@ -280,21 +289,19 @@ public final class Editor {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		Block held = heldBlock();
-		BlockPos cell = placeCell;
-		Runnable place = () -> {
-			if (held != null && cell != null) {
-				Map<BlockPos, BlockState> m = new LinkedHashMap<>();
-				m.put(cell, placementState(held));
-				WorldEdits.apply(m, "Placed", true);
-			}
-		};
-		// Like creative: right click uses the block (chest, lever, repeater...) unless Ctrl is held, which always places.
-		if (lastHit != null && !LabInput.ctrl(mc)) {
-			Interact.useOrElse(lastHit, place);
-		} else {
-			place.run();
+		BlockHitResult hit = lastHit;
+		if (hit == null && placeCell != null) {
+			// Pointing at the work plane: click the empty cell itself, so the block goes right there.
+			hit = new BlockHitResult(Vec3.atBottomCenterOf(placeCell), Direction.UP, placeCell, false);
 		}
+		if (hit == null) return;
+		Block held = heldBlock();
+		boolean force = LabInput.ctrl(mc) || !LabConfig.RIGHT_CLICK_USES.get();
+		java.util.function.UnaryOperator<BlockState> facing = held != null && hasFacingOverride(held)
+				? st -> orient(st, facingFor(held), topFor(held)) : null;
+		Interact.rightClick(hit, force, facing, y -> {
+			if (LabConfig.PLANE_FOLLOWS.get()) planeY = y;
+		});
 	}
 
 	/** Probe tool: clicking a container adds or removes a probe on it. */
@@ -311,11 +318,10 @@ public final class Editor {
 		return (long) (b.getX() - a.getX() + 1) * (b.getY() - a.getY() + 1) * (b.getZ() - a.getZ() + 1);
 	}
 
-	private static final long MAX_VOLUME = 262_144;
-
 	private static boolean tooBig() {
-		if (selectionVolume() > MAX_VOLUME) {
-			LabHud.toast("Selection too big (max " + MAX_VOLUME + " blocks)");
+		long max = Math.round(LabConfig.MAX_EDIT.get());
+		if (selectionVolume() > max) {
+			LabHud.toast("Selection too big (max " + max + " blocks, see Settings → Building)");
 			return true;
 		}
 		return false;
@@ -393,12 +399,11 @@ public final class Editor {
 		if (pasting) {
 			grabbed = true;
 			pasteOrigin = pasteOrigin.relative(dir);
-		} else if (hasSelection()) {
+		} else if (tool == Tool.SELECT && hasSelection()) {
 			corner1 = corner1.relative(dir);
 			corner2 = corner2.relative(dir);
 		} else if (dir.getAxis() == Direction.Axis.Y) {
-			planeY += dir.getStepY();
-			LabHud.toast("Work plane Y " + planeY);
+			movePlane(dir.getStepY());
 		}
 	}
 
@@ -412,15 +417,30 @@ public final class Editor {
 	 * Alt + scroll, like Litematica: scrolling up moves the last corner you set (or the whole paste) one block toward
 	 * where you look; scrolling down moves it the other way.
 	 */
+	/** Moves the work plane up or down: where blocks go when the cursor points at nothing. */
+	public static void movePlane(int dy) {
+		if (planeY == Integer.MIN_VALUE) {
+			Minecraft mc = Minecraft.getInstance();
+			planeY = mc.player != null ? mc.player.blockPosition().getY() : 0;
+		}
+		planeY += dy;
+		LabHud.toast("Work plane Y " + planeY);
+	}
+
 	public static void scrollNudge(int steps) {
 		if (steps == 0) return;
+		// Place tool with nothing to move: Alt + scroll moves the work plane (scroll up = up).
+		if (!pasting && (tool != Tool.SELECT || !hasSelection())) {
+			if (tool == Tool.PLACE) movePlane(steps);
+			return;
+		}
 		Direction d = lookDirection();
 		if (steps < 0) d = d.getOpposite();
 		for (int i = 0; i < Math.abs(steps); i++) {
 			if (pasting) {
 				grabbed = true;
 				pasteOrigin = pasteOrigin.relative(d);
-			} else if (hasSelection()) {
+			} else if (tool == Tool.SELECT && hasSelection()) {
 				if (lastCorner == 1) corner1 = corner1.relative(d);
 				else corner2 = corner2.relative(d);
 			}

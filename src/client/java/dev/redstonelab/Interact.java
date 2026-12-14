@@ -50,4 +50,82 @@ public final class Interact {
 			});
 		});
 	}
+
+	/**
+	 * Right click exactly like your player would in creative, only from the camera: Minecraft's own code decides,
+	 * so torches stick to walls, stairs and slabs follow where you aim, doors and beds place both halves, and a block
+	 * that can be used (chest, lever, repeater) is used instead, unless {@code forcePlace} (Ctrl) is held.
+	 * The result is one undo step. {@code facing} is a facing you set with R for this block, applied afterwards.
+	 * {@code onPlaced} gets the Y of the placed block on the client.
+	 */
+	public static void rightClick(BlockHitResult hit, boolean forcePlace, java.util.function.@org.jspecify.annotations.Nullable UnaryOperator<BlockState> facing,
+			java.util.function.IntConsumer onPlaced) {
+		Minecraft mc = Minecraft.getInstance();
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null || mc.player == null || mc.level == null) return;
+		var uuid = mc.player.getUUID();
+		var dimension = mc.level.dimension();
+		BlockPos pos = hit.getBlockPos().immutable();
+		if (!forcePlace && mc.level.getBlockEntity(pos) instanceof net.minecraft.world.Container) InfiniteSources.noteOpened(pos);
+		server.execute(() -> {
+			ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
+			ServerLevel level = server.getLevel(dimension);
+			if (sp == null || level == null) return;
+			var stack = sp.getMainHandItem();
+			net.minecraft.world.level.block.Block held = stack.getItem() instanceof net.minecraft.world.item.BlockItem bi ? bi.getBlock() : null;
+			WorldEdits.Snapshot before = WorldEdits.snapshot(level, pos, 2);
+			boolean wasShift = sp.isShiftKeyDown();
+			// Sneaking makes vanilla skip using the block and go straight to placing, the same as shift + right click.
+			if (forcePlace) sp.setShiftKeyDown(true);
+			labUser = true;
+			try {
+				sp.gameMode.useItemOn(sp, level, stack, InteractionHand.MAIN_HAND, hit);
+			} finally {
+				labUser = false;
+				if (forcePlace) sp.setShiftKeyDown(wasShift);
+			}
+			// A facing chosen with R wins over the one Minecraft picked.
+			if (held != null && facing != null) {
+				for (BlockPos p : BlockPos.betweenClosed(before.min, before.max)) {
+					BlockState now = level.getBlockState(p);
+					if (now.is(held) && before.states.get(p.immutable()) != now) {
+						BlockState turned = facing.apply(now);
+						if (turned != now) level.setBlock(p.immutable(), turned, net.minecraft.world.level.block.Block.UPDATE_ALL);
+					}
+				}
+			}
+			java.util.List<BlockPos> changed = WorldEdits.recordSince(level, before, null);
+			int placedY = Integer.MIN_VALUE;
+			if (held != null) {
+				for (BlockPos p : changed) {
+					if (level.getBlockState(p).is(held)) {
+						placedY = placedY == Integer.MIN_VALUE ? p.getY() : Math.min(placedY, p.getY());
+					}
+				}
+			}
+			int y = placedY;
+			if (y != Integer.MIN_VALUE) mc.execute(() -> onPlaced.accept(y));
+		});
+	}
+
+	/** Left click: break the block like creative does (both halves of a door, a bed...), as one undo step. */
+	public static void leftClick(BlockPos target) {
+		Minecraft mc = Minecraft.getInstance();
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null || mc.player == null || mc.level == null) return;
+		var uuid = mc.player.getUUID();
+		var dimension = mc.level.dimension();
+		BlockPos pos = target.immutable();
+		server.execute(() -> {
+			ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
+			ServerLevel level = server.getLevel(dimension);
+			if (sp == null || level == null) return;
+			WorldEdits.Snapshot before = WorldEdits.snapshot(level, pos, 1);
+			if (!sp.gameMode.destroyBlock(pos)) {
+				// A sword in creative can't break blocks: remove it anyway, it's a design tool.
+				level.removeBlock(pos, false);
+			}
+			WorldEdits.recordSince(level, before, null);
+		});
+	}
 }

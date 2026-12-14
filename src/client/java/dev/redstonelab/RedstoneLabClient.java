@@ -32,7 +32,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), LabHud::extract);
 
-		// Mouse wheel in free cam scrolls the hotbar like normal; Ctrl + wheel changes camera speed.
+		// Mouse wheel in free cam scrolls the hotbar like normal; Alt + wheel moves the paste, corner or work plane.
 		ClientHotbarScrollEvents.ALLOW.register((inventory, currentSlot, newSlot, xOffset, yOffset) -> {
 			if (!FreeCam.isActive()) return true;
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -40,10 +40,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 				Editor.scrollNudge((int) Math.signum(yOffset));
 				return false;
 			}
-			if (!LabInput.ctrl(mc)) return true;
-			int dir = (int) Math.signum(yOffset);
-			if (dir != 0) FreeCam.changeSpeed(dir);
-			return false;
+			return true;
 		});
 
 		// Closing the world in the middle of a run: revert first, so the run's changes are never saved.

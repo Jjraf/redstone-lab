@@ -197,7 +197,7 @@ public final class LabHud {
 		if (cur != null) rows.add(new String[]{"Biome", BiomeZones.biomeAt(cur).replace("minecraft:", "")});
 		rows.add(new String[]{"Work plane", "Y " + (Editor.planeY == Integer.MIN_VALUE ? "-" : Editor.planeY)});
 		if (PowerOverlay.enabled) rows.add(new String[]{"Power", "overlay on (I)"});
-		rows.add(new String[]{"Cam speed", String.format("%.1f×", FreeCam.speed)});
+		rows.add(new String[]{"Fly speed", String.format(java.util.Locale.ROOT, "%.1f blocks/s", FreeCam.speed)});
 		if (Editor.hasSelection()) {
 			BlockPos a = Editor.selMin(), b = Editor.selMax();
 			rows.add(new String[]{"Selection", (b.getX() - a.getX() + 1) + " × " + (b.getY() - a.getY() + 1) + " × " + (b.getZ() - a.getZ() + 1)});

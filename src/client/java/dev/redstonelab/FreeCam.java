@@ -22,9 +22,10 @@ public final class FreeCam {
 	private static ClientInput savedInput;
 	private static long lastFrameNanos;
 
-	/** Blocks per second at speed 1. */
-	private static final double BASE_SPEED = 10.0;
-	public static double speed = 1.0;
+	/** Last speed used, in blocks per second (shown in the status panel). */
+	public static double speed = 10.0;
+	private static @org.jspecify.annotations.Nullable Vec3 lastPos;
+	private static float lastYaw, lastPitch;
 
 	public static boolean isActive() {
 		return camera != null;
@@ -49,8 +50,14 @@ public final class FreeCam {
 
 		Marker cam = new Marker(EntityTypes.MARKER, mc.level);
 		Vec3 eye = player.getEyePosition();
-		cam.setPos(eye.x, eye.y, eye.z);
+		boolean resume = !LabConfig.START_AT_PLAYER.get() && lastPos != null;
+		Vec3 start = resume ? lastPos : eye;
+		cam.setPos(start.x, start.y, start.z);
 		syncOld(cam);
+		if (resume) {
+			player.setYRot(lastYaw);
+			player.setXRot(lastPitch);
+		}
 		cam.setYRot(player.getYRot());
 		cam.setXRot(player.getXRot());
 		cam.yRotO = cam.getYRot();
@@ -69,6 +76,11 @@ public final class FreeCam {
 		if (mc.player != null) {
 			if (savedInput != null) mc.player.input = savedInput;
 			mc.setCameraEntity(mc.player);
+		}
+		if (camera != null) {
+			lastPos = camera.position();
+			lastYaw = camera.getYRot();
+			lastPitch = camera.getXRot();
 		}
 		savedInput = null;
 		camera = null;
@@ -104,7 +116,10 @@ public final class FreeCam {
 			if (mc.options.keyJump.isDown()) vertical += 1;
 			if (mc.options.keyShift.isDown()) vertical -= 1;
 
-			double mul = BASE_SPEED * speed * (mc.options.keySprint.isDown() ? 4.0 : 1.0) * dt;
+			// Three speeds, set in Settings → Free cam: normal, fast (Sprint) and slow (Slow fly key).
+			speed = mc.options.keySprint.isDown() ? LabConfig.FLY_SPEED_FAST.get()
+					: LabKeys.slowFly.isDown() ? LabConfig.FLY_SPEED_SLOW.get() : LabConfig.FLY_SPEED.get();
+			double mul = speed * dt;
 			float yawRad = camera.getYRot() * Mth.DEG_TO_RAD;
 			double sin = Math.sin(yawRad);
 			double cos = Math.cos(yawRad);
@@ -117,10 +132,6 @@ public final class FreeCam {
 			}
 		}
 		syncOld(camera);
-	}
-
-	public static void changeSpeed(int steps) {
-		speed = Mth.clamp(speed * Math.pow(1.25, steps), 0.1, 20.0);
 	}
 
 	public static Vec3 eyePos() {
