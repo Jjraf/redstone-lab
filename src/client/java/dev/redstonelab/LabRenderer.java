@@ -43,6 +43,33 @@ public final class LabRenderer {
 		return ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
 	}
 
+	private static java.lang.reflect.Method cameraPos;
+	private static boolean cameraPosLooked;
+
+	/** Position of Minecraft's main camera, found once by name so it survives small renames. */
+	private static Vec3 liveCamera(Minecraft mc) {
+		Object camera = mc.gameRenderer.getMainCamera();
+		if (!cameraPosLooked) {
+			cameraPosLooked = true;
+			for (String name : new String[]{"position", "getPosition"}) {
+				try {
+					java.lang.reflect.Method m = camera.getClass().getMethod(name);
+					if (m.getReturnType() == Vec3.class) {
+						cameraPos = m;
+						break;
+					}
+				} catch (NoSuchMethodException ignored) {
+				}
+			}
+		}
+		if (cameraPos == null) return null;
+		try {
+			return (Vec3) cameraPos.invoke(camera);
+		} catch (ReflectiveOperationException e) {
+			return null;
+		}
+	}
+
 	/** Tests: log this many frames' camera positions. */
 	public static int debugFrames;
 
@@ -52,11 +79,14 @@ public final class LabRenderer {
 		boolean labVisible = FreeCam.isActive() || RunMode.isRunning();
 		if (!labVisible && !PowerOverlay.enabled && InfiniteSources.all().isEmpty()) return;
 
-		Vec3 cam = context.levelState().cameraRenderState.pos;
+		// The live camera Minecraft draws the terrain from this frame. The render state's copy can be a frame old,
+		// which made overlays slide off their blocks while moving.
+		Vec3 stateCam = context.levelState().cameraRenderState.pos;
+		Vec3 live = liveCamera(mc);
+		Vec3 cam = live != null ? live : stateCam;
 		if (debugFrames > 0) {
 			debugFrames--;
-			Vec3 marker = FreeCam.isActive() ? FreeCam.camera().position() : null;
-			System.out.println("[RL-TEST] frame cam " + cam + " marker " + marker + " player eye " + mc.player.getEyePosition());
+			System.out.println("[RL-TEST] frame state cam " + stateCam + " live cam " + live);
 		}
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();

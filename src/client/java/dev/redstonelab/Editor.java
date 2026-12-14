@@ -464,7 +464,8 @@ public final class Editor {
 		// scrolling up moves it toward where you look (looking down: down, looking up or ahead: up).
 		if (!pasting && (tool != Tool.SELECT || !hasSelection())) {
 			if (tool == Tool.PLACE) {
-				Vec3 look = FreeCam.isActive() ? FreeCam.camera().getLookAngle() : Minecraft.getInstance().player.getLookAngle();
+				// The mouse turns the player, and the camera copies it each frame: the player's look is the freshest.
+				Vec3 look = Minecraft.getInstance().player.getLookAngle();
 				movePlane(look.y < -0.15 ? -steps : steps);
 			}
 			return;
