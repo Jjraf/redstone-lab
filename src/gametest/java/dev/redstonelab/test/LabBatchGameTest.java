@@ -89,9 +89,7 @@ public class LabBatchGameTest implements FabricClientGameTest {
 
 			// 1. Right click uses blocks, Ctrl + right click places.
 			lookDownAt(context, lever);
-			log("before lever click: tool " + context.computeOnClient(mc -> Editor.tool) + ", pasting " + context.computeOnClient(mc -> Editor.pasting)
-					+ ", hit " + context.computeOnClient(mc -> Editor.hitBlock) + " (lever at " + lever + "), screen " + context.computeOnClient(mc -> String.valueOf(mc.gui.screen()))
-					+ ", free cam " + context.computeOnClient(mc -> FreeCam.isActive()) + ", pitch " + context.computeOnClient(mc -> mc.player.getXRot()));
+			context.runOnClient(mc -> Editor.tool = Editor.Tool.PLACE); // the earlier biome step left the Select tool on
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
 			context.waitTicks(4);
 			check(state(sp, lever).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED), "right click flips a lever from free cam (holding stone)");

@@ -56,6 +56,34 @@ public class LabRunGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("item replace block " + chest.getX() + " " + chest.getY() + " " + chest.getZ() + " container.0 with minecraft:diamond 5");
 			context.waitTicks(5);
 
+			// Litematica-style Alt + scroll: moves the last corner set toward where you look.
+			context.runOnClient(mc -> {
+				Editor.corner1 = new BlockPos(0, 0, 0);
+				Editor.corner2 = new BlockPos(3, 0, 3);
+				Editor.lastCorner = 1;
+				mc.player.setXRot(-90f);
+				Editor.scrollNudge(1);
+			});
+			check(context.computeOnClient(mc -> Editor.corner1.equals(new BlockPos(0, 1, 0)) && Editor.corner2.equals(new BlockPos(3, 0, 3))),
+					"looking up, Alt + scroll up moves corner 1 up one block");
+			context.runOnClient(mc -> {
+				Editor.lastCorner = 2;
+				mc.player.setXRot(0f);
+				mc.player.setYRot(180f);
+				Editor.scrollNudge(1);
+				Editor.scrollNudge(1);
+				Editor.scrollNudge(-1);
+			});
+			check(context.computeOnClient(mc -> Editor.corner2.equals(new BlockPos(3, 0, 2)) && Editor.corner1.equals(new BlockPos(0, 1, 0))),
+					"after setting corner 2, looking north, scrolling moves corner 2 north (up twice, down once = 1 block)");
+			context.runOnClient(mc -> mc.player.setYRot(0f));
+
+			// A lamp and lever far outside the run area: the time save must cover them too.
+			BlockPos lever = new BlockPos(x - 20, y, z), lamp = new BlockPos(x - 20, y, z + 1);
+			sp.getServer().runCommand("setblock " + lamp.getX() + " " + lamp.getY() + " " + lamp.getZ() + " minecraft:redstone_lamp");
+			sp.getServer().runCommand("setblock " + lever.getX() + " " + lever.getY() + " " + lever.getZ() + " minecraft:lever[face=floor]");
+			context.waitTicks(3);
+
 			// Edit: free cam freezes time, so floating sand stays put.
 			context.getInput().pressKey(LabKeys.freeCam);
 			context.waitTicks(3);
@@ -82,7 +110,17 @@ public class LabRunGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("item replace block " + chest.getX() + " " + chest.getY() + " " + chest.getZ() + " container.0 with minecraft:dirt 1");
 			sp.getServer().runCommand("setblock " + marked.getX() + " " + marked.getY() + " " + marked.getZ() + " minecraft:gold_block");
 			context.runOnClient(mc -> RunMode.markKeep(marked));
+			// Flick the far lever and drop an item next to it, like testing a machine by hand.
+			sp.getServer().runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				BlockState l = level.getBlockState(lever);
+				level.setBlock(lever, l.setValue(net.minecraft.world.level.block.LeverBlock.POWERED, true), 3);
+				level.updateNeighborsAt(lever, l.getBlock());
+				level.updateNeighborsAt(lever.below(), l.getBlock());
+			});
+			sp.getServer().runCommand("summon minecraft:item " + lever.getX() + " " + (y + 1) + " " + (lever.getZ() - 1) + " {Item:{id:\"minecraft:bone_meal\",count:2}}");
 			context.waitTicks(6);
+			check(at(sp, lamp).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT), "the far lever lights its lamp during Run");
 			check(at(sp, piston).getValue(PistonBaseBlock.EXTENDED), "a redstone block placed during Run pushes the piston out");
 
 			// Pause, step, speed.
@@ -114,6 +152,11 @@ public class LabRunGameTest implements FabricClientGameTest {
 				return level.getEntities((Entity) null, new AABB(x - 2, y - 2, z - 2, x + 6, y + 6, z + 4), e -> e instanceof ItemEntity).size();
 			});
 			check(items == 0, "items that appeared during Run are removed");
+			check(!at(sp, lever).getValue(net.minecraft.world.level.block.LeverBlock.POWERED) && !at(sp, lamp).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT),
+					"a lever flicked during Run far outside the area is off again, and its lamp is dark");
+			int farItems = sp.getServer().computeOnServer(s -> s.overworld().getEntities((Entity) null,
+					new AABB(lever).inflate(4), e -> e instanceof ItemEntity).size());
+			check(farItems == 0, "an item dropped far outside the area during Run is removed too");
 			ItemStack slot = sp.getServer().computeOnServer(s -> ((Container) s.overworld().getBlockEntity(chest)).getItem(0).copy());
 			log("chest slot 0 after revert: " + slot);
 			check(slot.is(Items.DIAMOND) && slot.getCount() == 5, "chest contents are restored (5 diamonds)");
