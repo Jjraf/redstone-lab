@@ -255,8 +255,10 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			log("drop counter saw " + petals + " pink petals");
 			check(petals == 8, "the drop counter counts 4 drops of 2 pink petals");
 
-			context.getInput().pressKey(LabKeys.runPause);
+			if (!context.computeOnClient(mc -> RunMode.isPaused())) context.getInput().pressKey(LabKeys.runPause);
 			context.waitTicks(3);
+			log("before sand: running " + context.computeOnClient(mc -> RunMode.isRunning()) + ", paused " + context.computeOnClient(mc -> RunMode.isPaused())
+					+ ", frozen " + srv.computeOnServer(s -> s.tickRateManager().isFrozen()));
 			BlockPos sand = new BlockPos(x + 1, y + 4, z + 23);
 			srv.runCommand("setblock " + at(sand) + " minecraft:sand");
 			context.waitTicks(3);
