@@ -18,7 +18,10 @@ import dev.redstonelab.FreeCam;
 public abstract class MinecraftMixin {
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true, require = 0)
 	private void redstonelab$use(CallbackInfo ci) {
-		if (FreeCam.isActive()) ci.cancel();
+		if (FreeCam.isActive()) {
+			dev.redstonelab.LabInput.vanillaClicksBlocked++;
+			ci.cancel();
+		}
 	}
 
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true, require = 0)

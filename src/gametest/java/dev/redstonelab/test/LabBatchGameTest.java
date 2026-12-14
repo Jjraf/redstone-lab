@@ -92,6 +92,8 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			context.runOnClient(mc -> Editor.tool = Editor.Tool.PLACE); // the earlier biome step left the Select tool on
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
 			context.waitTicks(4);
+			log("after lever click: " + state(sp, lever) + ", above " + state(sp, lever.above()) + ", vanilla clicks blocked " + context.computeOnClient(mc -> dev.redstonelab.LabInput.vanillaClicksBlocked)
+					+ ", hit " + context.computeOnClient(mc -> Editor.hitBlock) + ", body " + context.computeOnClient(mc -> mc.player.blockPosition()));
 			check(state(sp, lever).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED), "right click flips a lever from free cam (holding stone)");
 			check(state(sp, lever.above()).isAir(), "and does not place the stone");
 

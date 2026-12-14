@@ -29,6 +29,8 @@ public final class LabInput {
 	}
 
 	private static int useHeld, attackHeld;
+	/** Counts vanilla clicks the free cam stopped (for tests: shows the mixin is in place). */
+	public static int vanillaClicksBlocked;
 
 	/** Whether a mapping's key or mouse button is held (vanilla's own click handling is switched off in free cam). */
 	static boolean held(Minecraft mc, KeyMapping mapping) {
