@@ -145,7 +145,7 @@ public final class LabHud {
 		if (!held.isEmpty()) {
 			String name = held.getHoverName().getString();
 			net.minecraft.world.level.block.Block block = Editor.heldBlock();
-			if (block != null) name += "  ·  facing " + Editor.facingFor(block).getSerializedName() + (Editor.topFor(block) ? ", top" : "");
+			if (block != null) name += Editor.hasFacingOverride(block) ? "  ·  facing " + Editor.facingFor(block).getSerializedName() + (Editor.topFor(block) ? ", top" : "") : "  ·  auto facing";
 			int nw = font.width(name);
 			g.text(font, name, (screenW - nw) / 2, y - 11, LabConfig.C_TEXT.get());
 		}

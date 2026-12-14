@@ -99,6 +99,16 @@ With a selection, press **O** while not looking at a container: the selection be
 
 **⚙** in the top row: **Panel size** makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`).
 
+## Building in free cam
+
+Placing works like by hand: Minecraft's own placement decides, so torches stick to walls, stairs and slabs follow where you aim and doors place both halves. Right click uses chests, levers and repeaters; Ctrl + right click always places. Hold a mouse button to keep placing or removing (every 4 ticks, like creative). Middle click picks the block under the cursor. Press R to choose a facing yourself; click "Facing" in the Place row to go back to auto.
+
+**The work plane** is where blocks go when the cursor points at empty air, so you can build mid-air on superflat. A real block under the cursor always wins when it is about as close as the plane. The plane follows the last block you placed; move it with Plane ▲ / ▼, PgUp / PgDn or Alt + scroll (Place tool), or "Plane to feet".
+
+## Settings
+
+The gear button opens the settings, in pages like Litematica's: General, Free cam (normal, fast with Sprint, slow with Tab), Building, Run & tools, Colors (every outline and overlay, as hex AARRGGBB), Panels (size and colours of the bar and panels) and Hotkeys (click to rebind, right click to unbind, red = clash). Every row has a reset button; the search box looks through all pages.
+
 ## Familiar from other mods
 
 Where a feature already exists in a popular mod, Redstone Lab copies how it behaves so it feels the same:
