@@ -371,10 +371,9 @@ public class LabSchematicBrowser extends Screen {
 					String d = date.format(new Date(e.modified()));
 					g.text(font, d, lx1 - 6 - font.width(d), y + 3, muted);
 				}
-				if (visible) {
-					SchematicFiles.Entry target = e;
-					hits.add(new Hit(lx0, Math.max(y, top), ax, Math.min(y + ROW, bottom), name, () -> select(target), e));
-				}
+				// Clickable wherever the row shows, clipped to the list.
+				SchematicFiles.Entry target = e;
+				hits.add(new Hit(lx0, Math.max(y, top), ax, Math.min(y + ROW, bottom), name, () -> select(target), e));
 			}
 			y += ROW;
 		}
