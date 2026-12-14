@@ -38,7 +38,7 @@ public final class LabHud {
 	}
 
 	private static int top() {
-		return FreeCam.isActive() ? LabToolbar.HEIGHT + 4 : 8;
+		return FreeCam.isActive() ? LabToolbar.totalHeight() + 4 : 8;
 	}
 
 	private static String toastText = "";

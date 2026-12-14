@@ -32,18 +32,24 @@ public final class LabToolbar {
 
 	private static List<Placed> placed = new ArrayList<>();
 
-	private static List<Button> buttons() {
+	private static void open(net.minecraft.client.gui.screens.Screen screen) {
+		Minecraft.getInstance().gui.setScreen(screen);
+	}
+
+	/** Top row: tools, files and editing, Run, view. */
+	private static List<Button> mainRow() {
 		List<Button> b = new ArrayList<>();
 		b.add(new Button("Place", "Place tool: right click places, left click removes · N", () -> Editor.tool == Editor.Tool.PLACE && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.PLACE), false));
 		b.add(new Button("Select", "Select tool: left click corner 1, right click corner 2 · B", () -> Editor.tool == Editor.Tool.SELECT && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.SELECT), false));
-		b.add(new Button("Probe", "Probe tool: click a chest or hopper to count its items in Run · O", () -> Editor.tool == Editor.Tool.PROBE && !Editor.pasting, ALWAYS,
+		b.add(new Button("Probe", "Probe tool: click a chest or hopper to count its items during Run · O", () -> Editor.tool == Editor.Tool.PROBE && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.PROBE), false));
 
-		b.add(new Button("Copy", "Copy the selection · Ctrl+C", NEVER, Editor::hasSelection, () -> Editor.copy(false), true));
-		b.add(new Button("Cut", "Cut the selection · Ctrl+X", NEVER, Editor::hasSelection, () -> Editor.copy(true), false));
-		b.add(new Button("Paste", "Paste with a preview · Ctrl+V", () -> Editor.pasting, () -> Editor.clipboard != null, Editor::startPaste, false));
+		b.add(new Button("Import…", "Load a .litematic file into a paste", NEVER, ALWAYS,
+				() -> open(new LabListScreen("Import a .litematic", SchematicFiles::list, LabActions::importFile,
+						"No .litematic files in .minecraft/schematics yet")), true));
+		b.add(new Button("Paste", "Paste the clipboard with a preview · Ctrl+V", () -> Editor.pasting, () -> Editor.clipboard != null, Editor::startPaste, false));
 		b.add(new Button("Undo", "Undo · Ctrl+Z", NEVER, ALWAYS, WorldEdits::undo, false));
 		b.add(new Button("Redo", "Redo · Ctrl+Y", NEVER, ALWAYS, WorldEdits::redo, false));
 
@@ -58,11 +64,75 @@ public final class LabToolbar {
 		b.add(new Button("+", "Faster · ]", NEVER, RunMode::isRunning, RunMode::faster, false));
 
 		b.add(new Button("Power", "Power overlay: redstone signal strength · I", () -> PowerOverlay.enabled, ALWAYS, PowerOverlay::toggle, true));
+		b.add(new Button("⚙", "Settings: panel size", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));
 		b.add(new Button("Exit", "Leave free cam · C", NEVER, ALWAYS, () -> {
 			FreeCam.disable();
 			RunMode.syncFreeze();
 		}, false));
 		return b;
+	}
+
+	/** Second row: what the current tool (or the paste) can do. */
+	private static List<Button> contextRow() {
+		List<Button> b = new ArrayList<>();
+		BooleanSupplier sel = Editor::hasSelection;
+		if (Editor.pasting) {
+			b.add(new Button("Place here", "Place the paste · Enter or right click", NEVER, ALWAYS, Editor::placePaste, false));
+			b.add(new Button(Editor.grabbed ? "Follow cursor" : "Hold still", "Hold the paste in place, then nudge with arrows · G", () -> Editor.grabbed, ALWAYS,
+					() -> Editor.grabbed = !Editor.grabbed, false));
+			b.add(new Button("Rotate", "Turn the paste 90° · R", NEVER, ALWAYS, () -> Editor.rotate(false), false));
+			b.add(new Button("Mirror", "Mirror the paste · M", NEVER, ALWAYS, () -> {
+				if (Editor.clipboard != null) Editor.clipboard = Editor.clipboard.mirrorX();
+			}, false));
+			b.add(new Button("Materials…", "What you need to build this paste", NEVER, ALWAYS, LabToolbar::openMaterials, true));
+			b.add(new Button("Cancel", "Cancel the paste · Backspace", NEVER, ALWAYS, Editor::cancel, true));
+		} else if (Editor.tool == Editor.Tool.SELECT) {
+			b.add(new Button("Copy", "Copy the selection · Ctrl+C", NEVER, sel, () -> Editor.copy(false), false));
+			b.add(new Button("Cut", "Cut the selection · Ctrl+X", NEVER, sel, () -> Editor.copy(true), false));
+			b.add(new Button("Fill", "Fill with the held block · K", NEVER, sel, Editor::fillSelection, false));
+			b.add(new Button("Clear", "Remove every block in the selection · Delete", NEVER, sel, Editor::clearSelection, false));
+			b.add(new Button("Biome…", "Paint a biome on the selection (4×4×4 cells)", NEVER, sel,
+					() -> open(new LabListScreen("Biome for the selection", LabToolbar::biomeNames, LabActions::setBiome, "No biomes")), true));
+			b.add(new Button("Materials…", "What you need to build the selection", NEVER, sel, LabToolbar::openMaterials, false));
+			b.add(new Button("Export…", "Save the selection as a .litematic file", NEVER, sel, () -> open(new LabExportScreen()), false));
+			b.add(new Button("Deselect", "Clear the selection · Backspace", NEVER, sel, () -> {
+				Editor.corner1 = null;
+				Editor.corner2 = null;
+			}, true));
+		} else if (Editor.tool == Editor.Tool.PROBE) {
+			b.add(new Button("Drop counter", "Count items landing in the selection during Run", NEVER, sel,
+					() -> Probes.toggleZone(Editor.selMin(), Editor.selMax()), false));
+			b.add(new Button("Clear probes", "Remove every probe and drop counter", NEVER, () -> !Probes.all().isEmpty(), () -> {
+				Probes.clear();
+				LabHud.toast("All probes removed");
+			}, false));
+		} else {
+			net.minecraft.world.level.block.Block held = Editor.heldBlock();
+			BooleanSupplier hasBlock = () -> Editor.heldBlock() != null;
+			b.add(new Button("Rotate", "Turn the held block's facing · R (Shift+R back)", NEVER, hasBlock, () -> Editor.rotate(false), false));
+			b.add(new Button("Flip", "Top or bottom half (slabs, stairs, trapdoors) · V", NEVER, hasBlock, Editor::flip, false));
+			if (held != null) {
+				b.add(new Button("Facing " + Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : ""), "How the next block will be placed",
+						NEVER, NEVER, () -> {
+						}, true));
+			}
+		}
+		return b;
+	}
+
+	private static List<String> biomeNames() {
+		List<String> out = new ArrayList<>();
+		for (String id : BiomeZones.ids()) out.add(id.replace("minecraft:", ""));
+		return out;
+	}
+
+	private static void openMaterials() {
+		Clipboard c = LabActions.materialsSource();
+		if (c == null) {
+			LabHud.toast("Select an area or start a paste first");
+			return;
+		}
+		open(new LabMaterialsScreen(c));
 	}
 
 	private static void setTool(Editor.Tool tool) {
@@ -77,46 +147,64 @@ public final class LabToolbar {
 	private static final int TEXT = 0xFFE8E8EA;
 	private static final int DISABLED = 0xFF6A6E78;
 
-	/** Draws the bar across the top; mouse coordinates (in lab units) highlight the hovered button, or -1 when the cursor is hidden. */
+	public static final int ROW2 = 14;
+
+	/** Total height of both rows. */
+	public static int totalHeight() {
+		return HEIGHT + ROW2;
+	}
+
+	/** Draws both rows; mouse coordinates (in lab units) highlight the hovered button, or -1 when the cursor is hidden. */
 	static void draw(GuiGraphicsExtractor g, Font font, int screenW, double mouseX, double mouseY) {
-		g.fill(0, 0, screenW, HEIGHT, BAR);
+		List<Placed> out = new ArrayList<>();
+		g.fill(0, 0, screenW, HEIGHT + ROW2, BAR);
 		g.fill(0, HEIGHT - 1, screenW, HEIGHT, 0xFF2A2E36);
+		g.fill(0, HEIGHT + ROW2 - 1, screenW, HEIGHT + ROW2, 0xFF2A2E36);
 		String title = "Redstone Lab";
 		g.text(font, title, 5, 4, 0xFF8FB4FF);
-		int x = 5 + font.width(title) + 10;
-		List<Placed> out = new ArrayList<>();
-		Placed hovered = null;
-		for (Button b : buttons()) {
-			if (b.gapBefore()) {
-				g.fill(x + 2, 3, x + 3, HEIGHT - 3, 0xFF3A3F4A);
-				x += 7;
-			}
-			int w = font.width(b.label()) + 10;
-			Placed p = new Placed(b, x, 2, w, HEIGHT - 4);
-			boolean enabled = b.enabled().getAsBoolean();
-			boolean active = b.active().getAsBoolean();
-			boolean hover = enabled && p.contains(mouseX, mouseY);
-			if (hover) hovered = p;
-			int bg = active ? ACTIVE : hover ? BTN_HOVER : BTN;
-			if (b.enabled() != NEVER || active) g.fill(p.x(), p.y(), p.x() + w, p.y() + p.h(), bg);
-			g.text(font, b.label(), x + 5, 5, enabled || active || b.enabled() == NEVER ? TEXT : DISABLED);
-			out.add(p);
-			x += w + 2;
-		}
+		Placed hovered = row(g, font, mainRow(), 5 + font.width(title) + 10, 2, HEIGHT - 4, mouseX, mouseY, out);
+
+		String ctx = Editor.pasting ? "Paste" : Editor.tool.label;
+		g.text(font, ctx, 5, HEIGHT + 3, 0xFF8E96A3);
+		Placed h2 = row(g, font, contextRow(), 5 + font.width(title) + 10, HEIGHT + 1, ROW2 - 3, mouseX, mouseY, out);
+		if (h2 != null) hovered = h2;
+
 		String mode = RunMode.isRunning() ? "Run" : "Edit · frozen";
 		int mw = font.width(mode);
-		if (x + mw + 12 < screenW) g.text(font, mode, screenW - mw - 6, 4, RunMode.isRunning() ? 0xFFE5484D : 0xFF7FD39A);
+		g.text(font, mode, screenW - mw - 6, 4, RunMode.isRunning() ? 0xFFE5484D : 0xFF7FD39A);
 		placed = out;
 
 		if (hovered != null) {
 			String tip = hovered.button().tip();
 			int tw = font.width(tip) + 8;
 			int tx = Math.min(Math.max(2, hovered.x()), screenW - tw - 2);
-			int ty = HEIGHT + 2;
+			int ty = HEIGHT + ROW2 + 2;
 			g.fill(tx, ty, tx + tw, ty + 13, 0xF0101216);
 			g.outline(tx, ty, tw, 13, 0xFF3A3F4A);
 			g.text(font, tip, tx + 4, ty + 3, TEXT);
 		}
+	}
+
+	private static Placed row(GuiGraphicsExtractor g, Font font, List<Button> buttons, int x, int y, int h, double mouseX, double mouseY, List<Placed> out) {
+		Placed hovered = null;
+		for (Button b : buttons) {
+			if (b.gapBefore()) {
+				g.fill(x + 2, y + 1, x + 3, y + h - 1, 0xFF3A3F4A);
+				x += 7;
+			}
+			int w = font.width(b.label()) + 10;
+			Placed p = new Placed(b, x, y, w, h);
+			boolean enabled = b.enabled().getAsBoolean();
+			boolean active = b.active().getAsBoolean();
+			boolean label = b.enabled() == NEVER && !active;
+			boolean hover = enabled && p.contains(mouseX, mouseY);
+			if (hover) hovered = p;
+			if (!label) g.fill(p.x(), p.y(), p.x() + w, p.y() + h, active ? ACTIVE : hover ? BTN_HOVER : BTN);
+			g.text(font, b.label(), x + 5, y + (h - 8) / 2, enabled || active || label ? TEXT : DISABLED);
+			out.add(p);
+			x += w + 2;
+		}
+		return hovered;
 	}
 
 	/** A click from the Alt cursor screen, in lab units. Returns true when it hit a button. */
@@ -142,7 +230,7 @@ public final class LabToolbar {
 	}
 
 	static boolean isOver(double mx, double my) {
-		return my < HEIGHT;
+		return my < HEIGHT + ROW2;
 	}
 
 	/** Alt in free cam: show a mouse cursor for the lab's panels (camera stops turning until Alt is released). */

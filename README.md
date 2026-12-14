@@ -14,7 +14,7 @@ Milestone 2: save and load `.litematic` (Litematica) files.
 
 ## The header bar
 
-In free cam a bar runs across the top: tools (Place, Select, Probe), Copy / Cut / Paste / Undo / Redo, Run controls, the power overlay and Exit. **Hold Alt** to get a mouse cursor and click it; hovering a button says what it does and its key. Let go of Alt to fly again.
+In free cam two rows run across the top. Top row: tools (Place, Select, Probe), Import, Paste, Undo / Redo, Run controls, power overlay, settings, Exit. Second row: what the current tool can do (Select: Copy, Cut, Fill, Clear, Biome, Materials, Export; Paste: Place, Hold still, Rotate, Mirror, Materials, Cancel; Probe: Drop counter, Clear probes). There are no chat commands. **Hold Alt** to get a mouse cursor and click it; hovering a button says what it does and its key. Let go of Alt to fly again.
 
 ## Controls (all rebindable under Controls → Redstone Lab)
 
@@ -62,19 +62,12 @@ You can switch to player mode (C) during a run to walk around and flick levers. 
 ## Probes and Run stats
 
 Look at a chest, hopper, barrel or dispenser and press **O** to put a probe on it (orange marker). During a run, every probe counts what goes in and out, once per game tick.
-The **Run stats** panel shows, per probe: items in and out per hour (game time), how full it is, when it will be full, and how often it was completely full (backed up). The numbers stay after the run until the next one. `/lab stats` prints them in chat, `/lab probes clear` removes all probes.
+The **Run stats** panel shows, per probe: items in and out per hour (game time), how full it is, when it will be full, and how often it was completely full (backed up). The numbers stay after the run until the next one. **Clear probes** in the Probe row removes them all.
 
-## Files (chat commands)
+## Files
 
 Files go in `.minecraft/schematics`, the same folder Litematica uses, so both mods see each other's files.
-
-| Command | What it does |
-|---|---|
-| `/lab export <name>` | Save the selection as a `.litematic` file |
-| `/lab import <file>` | Load a `.litematic` file into the paste hologram (Tab completes file names) |
-| `/lab list` | List your `.litematic` files |
-
-Imports keep every block's facing and settings (repeater delay, stair halves, and so on). Chest contents and entities aren't saved yet.
+**Export…** (Select tool row, needs a selection) saves it as a `.litematic`; **Import…** (top row) picks a file and starts a paste.
 
 ## Using blocks in free cam
 
@@ -86,11 +79,11 @@ Open any container (chest, barrel, hopper, dispenser, dropper, shulker box...) h
 
 ## Biome zones
 
-Select an area and run `/lab biome cherry_grove` (Tab completes biome names). Minecraft keeps biomes in 4×4×4 cells, so the zone snaps outwards to that grid. The status panel shows the biome under the cursor.
+Select an area and click **Biome…** in the Select row, then pick a biome (type to search). Minecraft keeps biomes in 4×4×4 cells, so the zone snaps outwards to that grid. The status panel shows the biome under the cursor.
 
 ## Materials list
 
-`/lab materials` lists the items you need to build the selection (or the current paste), with stacks and shulker boxes.
+**Materials…** (Select row, or Paste row) lists the items you need to build the selection or the current paste, with stacks and shulker boxes.
 
 ## Power overlay and tick stepping
 
@@ -103,7 +96,7 @@ With a selection, press **O** while not looking at a container: the selection be
 
 ## Panel size
 
-`/lab hudscale <0.5 to 2>` makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`). For example, with GUI scale on auto at 1080p, `/lab hudscale 0.5` looks like GUI scale 2.
+**⚙** in the top row: **Panel size** makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`).
 
 ## Compatibility
 
