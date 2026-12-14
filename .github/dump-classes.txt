@@ -1,6 +1,2 @@
-net.minecraft.server.commands.FillBiomeCommand
-net.minecraft.world.level.chunk.ChunkAccess
-net.minecraft.server.level.ChunkMap
-net.minecraft.world.level.biome.BiomeResolver
-net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
-net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.Camera

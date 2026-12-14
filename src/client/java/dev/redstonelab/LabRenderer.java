@@ -43,29 +43,36 @@ public final class LabRenderer {
 		return ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
 	}
 
-	private static java.lang.reflect.Method cameraPos;
-	private static boolean cameraPosLooked;
+	private static java.lang.reflect.Method cameraGetter, cameraPos;
+	private static boolean cameraLooked;
 
-	/** Position of Minecraft's main camera, found once by name so it survives small renames. */
+	/** Position of Minecraft's main camera, looked up once by type so it doesn't depend on method names. */
 	private static Vec3 liveCamera(Minecraft mc) {
-		Object camera = mc.gameRenderer.getMainCamera();
-		if (!cameraPosLooked) {
-			cameraPosLooked = true;
-			for (String name : new String[]{"position", "getPosition"}) {
-				try {
-					java.lang.reflect.Method m = camera.getClass().getMethod(name);
-					if (m.getReturnType() == Vec3.class) {
-						cameraPos = m;
+		try {
+			if (!cameraLooked) {
+				cameraLooked = true;
+				for (java.lang.reflect.Method m : mc.gameRenderer.getClass().getMethods()) {
+					if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("Camera")) {
+						cameraGetter = m;
 						break;
 					}
-				} catch (NoSuchMethodException ignored) {
+				}
+				if (cameraGetter != null) {
+					for (String name : new String[]{"position", "getPosition"}) {
+						try {
+							java.lang.reflect.Method m = cameraGetter.getReturnType().getMethod(name);
+							if (m.getReturnType() == Vec3.class) {
+								cameraPos = m;
+								break;
+							}
+						} catch (NoSuchMethodException ignored) {
+						}
+					}
 				}
 			}
-		}
-		if (cameraPos == null) return null;
-		try {
-			return (Vec3) cameraPos.invoke(camera);
-		} catch (ReflectiveOperationException e) {
+			if (cameraGetter == null || cameraPos == null) return null;
+			return (Vec3) cameraPos.invoke(cameraGetter.invoke(mc.gameRenderer));
+		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
 		}
 	}
