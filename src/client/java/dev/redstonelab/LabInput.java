@@ -30,13 +30,9 @@ public final class LabInput {
 
 	private static int useHeld, attackHeld;
 
-	/** Whether the key or mouse button bound to a mapping is physically held right now. */
+	/** Whether a mapping's key or mouse button is held (vanilla's own click handling is switched off in free cam). */
 	static boolean held(Minecraft mc, KeyMapping mapping) {
-		InputConstants.Key key = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping);
-		if (key.getType() == InputConstants.Type.MOUSE) {
-			return org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-		}
-		return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0 && InputConstants.isKeyDown(mc.getWindow(), key.getValue());
+		return mapping.isDown();
 	}
 
 	private static int presses(KeyMapping key) {
@@ -117,8 +113,6 @@ public final class LabInput {
 		// Mouse: take the clicks before vanilla sees them.
 		int attacks = presses(mc.options.keyAttack);
 		int uses = presses(mc.options.keyUse);
-		mc.options.keyAttack.setDown(false);
-		mc.options.keyUse.setDown(false);
 		for (int i = 0; i < attacks; i++) Editor.primaryClick();
 		for (int i = 0; i < uses; i++) Editor.secondaryClick();
 
@@ -132,7 +126,6 @@ public final class LabInput {
 
 		// Middle click: pick the block under the cursor, like creative's pick block.
 		if (presses(mc.options.keyPickItem) > 0) Editor.pickBlock();
-		mc.options.keyPickItem.setDown(false);
 
 		// Ctrl combos.
 		int flips = presses(LabKeys.flip);

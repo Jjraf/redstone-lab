@@ -133,6 +133,17 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 			context.waitTicks(3);
 			check(!context.computeOnClient(mc -> InfiniteSources.isSource(left)), "with 2 bone meal (same item) the button refuses");
+			String refusal = context.computeOnClient(mc -> {
+				for (AbstractWidget w : Screens.getWidgets(lastScreen)) {
+					String m = w.getMessage().getString();
+					if (m.startsWith("Needs") || m.startsWith("Infinite") || m.startsWith("Put")) return m;
+				}
+				return "";
+			});
+			log("button after refusing: " + refusal);
+			check(refusal.startsWith("Needs exactly 1 item"), "the reason shows on the button itself, above the container (not hidden behind it)");
+			context.takeScreenshot("rl-07b-infinite-refused");
+			context.waitTicks(50);
 			srv.runCommand("item replace block " + at(left) + " container.0 with minecraft:bone_meal 1");
 			context.waitTicks(5);
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);

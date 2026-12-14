@@ -34,7 +34,7 @@ public final class TickDebug {
 	/** Called right before a step: remember every block in the area. */
 	public static void beforeStep() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || !RunMode.isRunning()) return;
+		if (mc.level == null || !RunMode.isRunning() || !LabConfig.STEP_OUTLINE.get()) return;
 		min = RunMode.areaMin();
 		max = RunMode.areaMax();
 		long volume = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);

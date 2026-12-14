@@ -99,7 +99,7 @@ public final class RunMode {
 
 	/** Keeps vanilla's freeze in line with the lab: frozen in Edit (free cam on, not running), otherwise left alone. */
 	public static void syncFreeze() {
-		boolean wantFrozen = FreeCam.isActive() && !running || running && paused;
+		boolean wantFrozen = LabConfig.FREEZE_IN_EDIT.get() && FreeCam.isActive() && !running || running && paused;
 		onServer(server -> {
 			ServerTickRateManager t = server.tickRateManager();
 			if (t.isFrozen() != wantFrozen) t.setFrozen(wantFrozen);
@@ -124,6 +124,7 @@ public final class RunMode {
 			areaMax = Editor.selMax().offset(SELECTION_MARGIN, SELECTION_MARGIN, SELECTION_MARGIN);
 		} else {
 			BlockPos c = FreeCam.isActive() ? BlockPos.containing(FreeCam.eyePos()) : mc.player.blockPosition();
+			int radius = LabConfig.RUN_RADIUS.getInt();
 			areaMin = c.offset(-radius, -radius, -radius);
 			areaMax = c.offset(radius, radius, radius);
 		}
@@ -174,7 +175,19 @@ public final class RunMode {
 		BlockPos min = areaMin, max = areaMax;
 		List<BlockPos> keepList = List.copyOf(keep.keySet());
 		keep.clear();
-		boolean refreeze = FreeCam.isActive();
+		boolean refreeze = FreeCam.isActive() && LabConfig.FREEZE_IN_EDIT.get();
+		if (!LabConfig.REVERT_ON_STOP.get()) {
+			onServer(server -> {
+				ServerTickRateManager rate = server.tickRateManager();
+				if (rate.isSprinting()) rate.stopSprinting();
+				rate.setTickRate(SPEEDS[0]);
+				rate.setFrozen(refreeze);
+				snapshot = null;
+				RunJournal.reset();
+			});
+			LabHud.toast("Run stopped: changes kept (Settings → Run & tools)");
+			return;
+		}
 		onServer(server -> revertOnServer(server, dimension, min, max, keepList, refreeze));
 		LabHud.toast("Reverted to the snapshot" + (keepList.isEmpty() ? "" : " (kept " + keepList.size() + " marked blocks)"));
 	}
@@ -207,6 +220,10 @@ public final class RunMode {
 	/** The world is closing while a run is going: revert right away so the run's changes are never saved. */
 	public static void onServerStopping(MinecraftServer server) {
 		if (!running || snapshot == null) return;
+		if (!LabConfig.REVERT_ON_STOP.get()) {
+			running = false;
+			return;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		var dimension = mc.level != null ? mc.level.dimension() : net.minecraft.world.level.Level.OVERWORLD;
 		running = false;

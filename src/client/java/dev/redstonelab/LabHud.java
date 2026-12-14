@@ -15,11 +15,7 @@ public final class LabHud {
 	private LabHud() {
 	}
 
-	private static final int PANEL = 0xE0181A1F;
 	private static final int TITLE = 0xFF2A2D35;
-	private static final int TEXT = 0xFFE8E8EA;
-	private static final int MUTED = 0xFFA0A0A8;
-	private static final int ACCENT = 0xFF3D7BF2;
 
 	/** Screen size in the lab's own scaled units (Minecraft's GUI size divided by the lab panel scale). */
 	private static int screenW, screenH;
@@ -45,6 +41,7 @@ public final class LabHud {
 	private static long toastUntil;
 
 	public static void toast(String text) {
+		if (!LabConfig.TOASTS.get()) return;
 		toastText = text;
 		toastUntil = System.currentTimeMillis() + 2500;
 	}
@@ -61,9 +58,9 @@ public final class LabHud {
 		int w = font.width(text) + 16;
 		int x = (screenW - w) / 2;
 		int y = screenH - 64;
-		g.fill(x, y, x + w, y + 16, PANEL);
+		g.fill(x, y, x + w, y + 16, LabConfig.C_PANEL.get());
 		g.fill(x, y, x + 3, y + 16, RUN);
-		g.text(font, text, x + 9, y + 4, TEXT);
+		g.text(font, text, x + 9, y + 4, LabConfig.C_TEXT.get());
 	}
 
 	/** Right side panel: every probe's numbers, live during a run and kept afterwards. */
@@ -76,13 +73,13 @@ public final class LabHud {
 		w = Math.min(w + 12, screenW / 2);
 		int x = screenW - w - 8, y = top(), rowH = 10;
 		int h = 14 + lines.size() * rowH + 4;
-		g.fill(x, y, x + w, y + h, PANEL);
+		g.fill(x, y, x + w, y + h, LabConfig.C_PANEL.get());
 		g.fill(x, y, x + w, y + 13, TITLE);
 		g.fill(x, y + 13, x + w, y + 14, 0xFFFF9926);
-		g.text(font, "Run stats" + (RunMode.isRunning() ? "  ·  live" : "  ·  last run"), x + 5, y + 3, TEXT);
+		g.text(font, "Run stats" + (RunMode.isRunning() ? "  ·  live" : "  ·  last run"), x + 5, y + 3, LabConfig.C_TEXT.get());
 		int ry = y + 17;
 		for (String l : lines) {
-			g.text(font, l, x + 5, ry, l.startsWith("  ") ? (l.contains("backed up") ? 0xFFF8D98A : MUTED) : TEXT);
+			g.text(font, l, x + 5, ry, l.startsWith("  ") ? (l.contains("backed up") ? 0xFFF8D98A : LabConfig.C_MUTED.get()) : LabConfig.C_TEXT.get());
 			ry += rowH;
 		}
 	}
@@ -131,12 +128,12 @@ public final class LabHud {
 		int selected = inv.getSelectedSlot();
 		int slot = 20, w = 9 * slot + 2;
 		int x = (screenW - w) / 2, y = screenH - slot - 4;
-		g.fill(x, y, x + w, y + slot + 2, PANEL);
+		g.fill(x, y, x + w, y + slot + 2, LabConfig.C_PANEL.get());
 		for (int i = 0; i < 9; i++) {
 			int sx = x + 1 + i * slot, sy = y + 1;
 			if (i == selected) {
 				g.fill(sx, sy, sx + slot, sy + slot, 0x553D7BF2);
-				g.outline(sx, sy, slot, slot, ACCENT);
+				g.outline(sx, sy, slot, slot, LabConfig.C_ACCENT.get());
 			}
 			var stack = inv.getItem(i);
 			if (!stack.isEmpty()) {
@@ -150,7 +147,7 @@ public final class LabHud {
 			net.minecraft.world.level.block.Block block = Editor.heldBlock();
 			if (block != null) name += "  ·  facing " + Editor.facingFor(block).getSerializedName() + (Editor.topFor(block) ? ", top" : "");
 			int nw = font.width(name);
-			g.text(font, name, (screenW - nw) / 2, y - 11, TEXT);
+			g.text(font, name, (screenW - nw) / 2, y - 11, LabConfig.C_TEXT.get());
 		}
 	}
 
@@ -175,8 +172,8 @@ public final class LabHud {
 			int w = font.width(toastText) + 12;
 			int x = (screenW - w) / 2;
 			int y = screenH / 2 + 24;
-			g.fill(x, y, x + w, y + 16, PANEL);
-			g.text(font, toastText, x + 6, y + 4, TEXT);
+			g.fill(x, y, x + w, y + 16, LabConfig.C_PANEL.get());
+			g.text(font, toastText, x + 6, y + 4, LabConfig.C_TEXT.get());
 		}
 
 		if (!FreeCam.isActive()) {
@@ -208,21 +205,23 @@ public final class LabHud {
 		}
 		Block held = Editor.heldBlock();
 		if (held != null) {
-			rows.add(new String[]{"Held", held.getName().getString() + "  ·  " + Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : "")});
+			rows.add(new String[]{"Held", held.getName().getString() + "  ·  " + (Editor.hasFacingOverride(held)
+					? Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : "") : "auto facing")});
 		}
 		if (!WorldEdits.available()) rows.add(new String[]{"Note", "edits need singleplayer"});
 
 		int x = 8, y = top(), w = 170, rowH = 11;
 		int h = rows.size() * rowH + 6;
-		g.fill(x, y, x + w, y + h, PANEL);
+		if (!LabConfig.SHOW_STATUS.get()) rows.clear();
+		if (!rows.isEmpty()) g.fill(x, y, x + w, y + h, LabConfig.C_PANEL.get());
 		int ry = y + 4;
 		for (String[] r : rows) {
-			g.text(font, r[0], x + 5, ry, MUTED);
-			g.text(font, r[1], x + 62, ry, TEXT);
+			g.text(font, r[0], x + 5, ry, LabConfig.C_MUTED.get());
+			g.text(font, r[1], x + 62, ry, LabConfig.C_TEXT.get());
 			ry += rowH;
 		}
 
-		hotbar(g, font, mc);
-		hints(g, font);
+		if (LabConfig.SHOW_HOTBAR.get()) hotbar(g, font, mc);
+		if (LabConfig.HINTS.get()) hints(g, font);
 	}
 }

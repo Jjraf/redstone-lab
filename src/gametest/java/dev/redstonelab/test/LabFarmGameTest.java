@@ -64,9 +64,21 @@ public class LabFarmGameTest implements FabricClientGameTest {
 		context.waitTicks(3);
 	}
 
-	/** Hold the hotbar slot and right click the cell above the block under it, like placing by hand. */
+	/** Hold the hotbar slot, choose its facing with R if given, and right click the cell above the block under it. */
 	private static void place(ClientGameTestContext context, TestSingleplayerContext sp, int slot, BlockPos cell, float yaw) {
+		place(context, sp, slot, cell, yaw, null);
+	}
+
+	private static void place(ClientGameTestContext context, TestSingleplayerContext sp, int slot, BlockPos cell, float yaw, Direction facing) {
 		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+		context.waitTicks(2);
+		if (facing != null) {
+			for (int i = 0; i < 7 && !context.computeOnClient(mc -> Editor.heldBlock() != null && Editor.hasFacingOverride(Editor.heldBlock())
+					&& Editor.facingFor(Editor.heldBlock()) == facing); i++) {
+				context.getInput().pressKey(LabKeys.rotate);
+				context.waitTicks(2);
+			}
+		}
 		lookDown(context, cell.below(), yaw);
 		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
 		context.waitTicks(4);
@@ -140,12 +152,13 @@ public class LabFarmGameTest implements FabricClientGameTest {
 			log("after placing petals: " + state(sp, petals) + ", tool " + context.computeOnClient(mc -> Editor.tool)
 					+ ", held " + context.computeOnClient(mc -> mc.player.getMainHandItem()) + ", hit " + context.computeOnClient(mc -> Editor.hitBlock)
 					+ ", cell " + context.computeOnClient(mc -> Editor.placeCell) + ", screen " + context.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
-			place(context, sp, 0, dispenser, 0);   // yaw 0 = looking south: the dispenser faces the petals
-			place(context, sp, 1, obs1, 180);      // looks north at the other observer, fires south into the dispenser
-			place(context, sp, 1, obs2, 0);        // looks south at the first: an observer clock
+			// Facing chosen with R (looking straight down, Minecraft would point them up, as it does by hand).
+			place(context, sp, 0, dispenser, 0, Direction.SOUTH); // faces the petals
+			place(context, sp, 1, obs1, 0, Direction.NORTH);      // looks north at the other observer, fires south into the dispenser
+			place(context, sp, 1, obs2, 0, Direction.SOUTH);      // looks south at the first: an observer clock
 			check(state(sp, petals).is(Blocks.PINK_PETALS), "petals placed");
 			check(state(sp, dispenser).is(Blocks.DISPENSER) && state(sp, dispenser).getValue(BlockStateProperties.FACING) == Direction.SOUTH,
-					"dispenser placed facing the petals (facing comes from where the camera looks)");
+					"dispenser placed facing the petals (facing chosen with R)");
 			check(state(sp, obs1).getValue(BlockStateProperties.FACING) == Direction.NORTH
 					&& state(sp, obs2).getValue(BlockStateProperties.FACING) == Direction.SOUTH, "observers face each other");
 			boolean armed = srv.computeOnServer(s -> s.overworld().getBlockTicks().hasScheduledTick(obs1, Blocks.OBSERVER)

@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "dev.redstonelab.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["GameRendererMixin"],
+	"client": ["GameRendererMixin", "MinecraftMixin"],
 	"mixins": ["ContainerMixin", "LevelChunkMixin"],
 	"injectors": {
 		"defaultRequire": 0

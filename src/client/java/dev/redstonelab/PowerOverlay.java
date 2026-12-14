@@ -25,8 +25,7 @@ public final class PowerOverlay {
 	}
 
 	public static boolean enabled;
-	public static final int RADIUS = 12;
-	public static final int RADIUS_Y = 8;
+
 
 	public record Label(double x, double y, double z, String text) {
 	}
@@ -59,6 +58,7 @@ public final class PowerOverlay {
 		List<Label> ls = new ArrayList<>();
 		List<AABB> pw = new ArrayList<>();
 		List<AABB> ac = new ArrayList<>();
+		int RADIUS = LabConfig.POWER_RADIUS.getInt(), RADIUS_Y = Math.max(4, RADIUS * 2 / 3);
 		for (BlockPos p : BlockPos.betweenClosed(center.offset(-RADIUS, -RADIUS_Y, -RADIUS), center.offset(RADIUS, RADIUS_Y, RADIUS))) {
 			BlockState s = mc.level.getBlockState(p);
 			if (s.isAir()) continue;
@@ -81,11 +81,9 @@ public final class PowerOverlay {
 		active = ac;
 	}
 
-	private static final int POWERED_FILL = 0x50E5484D;
-	private static final int ACTIVE_EDGE = 0xF0FF9A26;
 
 	static void drawBoxes(PoseStack.Pose pose, VertexConsumer buffer) {
-		for (AABB a : powered) LabRenderer.fill(pose, buffer, a, POWERED_FILL);
-		for (AABB a : active) LabRenderer.outline(pose, buffer, a, ACTIVE_EDGE);
+		for (AABB a : powered) LabRenderer.fill(pose, buffer, a, LabConfig.C_POWERED.get());
+		for (AABB a : active) LabRenderer.outline(pose, buffer, a, LabConfig.C_ACTIVE.get());
 	}
 }

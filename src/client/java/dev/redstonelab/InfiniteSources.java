@@ -79,7 +79,7 @@ public final class InfiniteSources {
 		Button[] holder = new Button[1];
 		BlockPos at = pos;
 		holder[0] = Button.builder(label(pos), b -> toggle(mc, acs, at, holder[0]))
-				.bounds(width / 2 - 65, Math.max(4, height / 2 - 111 - 24), 130, 20)
+				.bounds(width / 2 - 80, Math.max(4, height / 2 - 111 - 24), 160, 20)
 				.build();
 		Screens.getWidgets(screen).add(holder[0]);
 	}
@@ -105,7 +105,12 @@ public final class InfiniteSources {
 				item = s.getItem();
 			}
 			if (total != 1 || item == null) {
-				LabHud.toast(total == 0 ? "Put exactly 1 item in, then turn it on" : "Needs exactly 1 single item (it has " + total + ")");
+				// Said on the button itself: a message on the HUD would be hidden behind the container screen.
+				button.setMessage(Component.literal(total == 0 ? "Put 1 item in first" : "Needs exactly 1 item (has " + total + ")").withColor(0xFFFF8A80));
+				long until = System.currentTimeMillis() + 2000;
+				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterTick(screen).register(s -> {
+					if (until > 0 && System.currentTimeMillis() > until && !button.getMessage().getString().startsWith("Infinite")) button.setMessage(label(pos));
+				});
 				return;
 			}
 			set(pos, item);

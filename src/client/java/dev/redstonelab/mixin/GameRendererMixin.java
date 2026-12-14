@@ -18,6 +18,6 @@ import dev.redstonelab.FreeCam;
 public abstract class GameRendererMixin {
 	@Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true, require = 0)
 	private void redstonelab$hideHandInFreeCam(CallbackInfo ci) {
-		if (FreeCam.isActive()) ci.cancel();
+		if (FreeCam.isActive() && dev.redstonelab.LabConfig.HIDE_HAND.get()) ci.cancel();
 	}
 }

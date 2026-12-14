@@ -5,6 +5,6 @@
 	"name": "Redstone Lab tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.redstonelab.test.LabClientGameTest", "dev.redstonelab.test.LabFileGameTest", "dev.redstonelab.test.LabRunGameTest", "dev.redstonelab.test.LabProbeGameTest", "dev.redstonelab.test.LabBatchGameTest", "dev.redstonelab.test.LabToolbarGameTest", "dev.redstonelab.test.LabFarmGameTest"]
+		"fabric-client-gametest": ["dev.redstonelab.test.LabClientGameTest", "dev.redstonelab.test.LabFileGameTest", "dev.redstonelab.test.LabRunGameTest", "dev.redstonelab.test.LabProbeGameTest", "dev.redstonelab.test.LabBatchGameTest", "dev.redstonelab.test.LabToolbarGameTest", "dev.redstonelab.test.LabFarmGameTest", "dev.redstonelab.test.LabBuildGameTest"]
 	}
 }

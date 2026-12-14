@@ -64,7 +64,7 @@ public final class LabToolbar {
 		b.add(new Button("+", "Faster · ]", NEVER, RunMode::isRunning, RunMode::faster, false));
 
 		b.add(new Button("Power", "Power overlay: redstone signal strength · I", () -> PowerOverlay.enabled, ALWAYS, PowerOverlay::toggle, true));
-		b.add(new Button("⚙", "Settings: panel size", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));
+		b.add(new Button("⚙", "Settings: speeds, colours, keys, panels", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));
 		b.add(new Button("Exit", "Leave free cam · C", NEVER, ALWAYS, () -> {
 			FreeCam.disable();
 			RunMode.syncFreeze();
@@ -109,12 +109,19 @@ public final class LabToolbar {
 		} else {
 			net.minecraft.world.level.block.Block held = Editor.heldBlock();
 			BooleanSupplier hasBlock = () -> Editor.heldBlock() != null;
-			b.add(new Button("Rotate", "Turn the held block's facing · R (Shift+R back)", NEVER, hasBlock, () -> Editor.rotate(false), false));
+			b.add(new Button("Plane ▲", "Work plane up: where blocks go when you point at nothing · PgUp or Alt+scroll", NEVER, ALWAYS, () -> Editor.movePlane(1), false));
+			b.add(new Button("Plane ▼", "Work plane down · PgDn or Alt+scroll", NEVER, ALWAYS, () -> Editor.movePlane(-1), false));
+			b.add(new Button("Plane to feet", "Put the work plane back at your player's feet", NEVER, ALWAYS, () -> {
+				Editor.planeY = Integer.MIN_VALUE;
+				Editor.movePlane(0);
+			}, false));
+			b.add(new Button("Rotate", "Choose the held block's facing yourself · R (Shift+R back)", NEVER, hasBlock, () -> Editor.rotate(false), true));
 			b.add(new Button("Flip", "Top or bottom half (slabs, stairs, trapdoors) · V", NEVER, hasBlock, Editor::flip, false));
 			if (held != null) {
-				b.add(new Button("Facing " + Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : ""), "How the next block will be placed",
-						NEVER, NEVER, () -> {
-						}, true));
+				boolean custom = Editor.hasFacingOverride(held);
+				b.add(new Button(custom ? "Facing " + Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : "") + "  ✕" : "Facing: auto",
+						custom ? "Click to go back to auto facing (decided by where you aim, like by hand)" : "Faces the way it would by hand. Rotate to choose yourself",
+						NEVER, () -> custom, () -> Editor.clearFacingOverride(held), false));
 			}
 		}
 		return b;
@@ -140,11 +147,7 @@ public final class LabToolbar {
 		Editor.tool = tool;
 	}
 
-	private static final int BAR = 0xE0141619;
-	private static final int BTN = 0xFF24272E;
 	private static final int BTN_HOVER = 0xFF323743;
-	private static final int ACTIVE = 0xFF3D7BF2;
-	private static final int TEXT = 0xFFE8E8EA;
 	private static final int DISABLED = 0xFF6A6E78;
 
 	public static final int ROW2 = 14;
@@ -157,7 +160,7 @@ public final class LabToolbar {
 	/** Draws both rows; mouse coordinates (in lab units) highlight the hovered button, or -1 when the cursor is hidden. */
 	static void draw(GuiGraphicsExtractor g, Font font, int screenW, double mouseX, double mouseY) {
 		List<Placed> out = new ArrayList<>();
-		g.fill(0, 0, screenW, HEIGHT + ROW2, BAR);
+		g.fill(0, 0, screenW, HEIGHT + ROW2, LabConfig.C_BAR.get());
 		g.fill(0, HEIGHT - 1, screenW, HEIGHT, 0xFF2A2E36);
 		g.fill(0, HEIGHT + ROW2 - 1, screenW, HEIGHT + ROW2, 0xFF2A2E36);
 		String title = "Redstone Lab";
@@ -174,14 +177,14 @@ public final class LabToolbar {
 		g.text(font, mode, screenW - mw - 6, 4, RunMode.isRunning() ? 0xFFE5484D : 0xFF7FD39A);
 		placed = out;
 
-		if (hovered != null) {
+		if (hovered != null && LabConfig.TOOLTIPS.get()) {
 			String tip = hovered.button().tip();
 			int tw = font.width(tip) + 8;
 			int tx = Math.min(Math.max(2, hovered.x()), screenW - tw - 2);
 			int ty = HEIGHT + ROW2 + 2;
 			g.fill(tx, ty, tx + tw, ty + 13, 0xF0101216);
 			g.outline(tx, ty, tw, 13, 0xFF3A3F4A);
-			g.text(font, tip, tx + 4, ty + 3, TEXT);
+			g.text(font, tip, tx + 4, ty + 3, LabConfig.C_TEXT.get());
 		}
 	}
 
@@ -199,8 +202,8 @@ public final class LabToolbar {
 			boolean label = b.enabled() == NEVER && !active;
 			boolean hover = enabled && p.contains(mouseX, mouseY);
 			if (hover) hovered = p;
-			if (!label) g.fill(p.x(), p.y(), p.x() + w, p.y() + h, active ? ACTIVE : hover ? BTN_HOVER : BTN);
-			g.text(font, b.label(), x + 5, y + (h - 8) / 2, enabled || active || label ? TEXT : DISABLED);
+			if (!label) g.fill(p.x(), p.y(), p.x() + w, p.y() + h, active ? LabConfig.C_ACCENT.get() : hover ? BTN_HOVER : LabConfig.C_BUTTON.get());
+			g.text(font, b.label(), x + 5, y + (h - 8) / 2, enabled || active || label ? LabConfig.C_TEXT.get() : DISABLED);
 			out.add(p);
 			x += w + 2;
 		}

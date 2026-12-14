@@ -33,18 +33,6 @@ public final class LabRenderer {
 	private LabRenderer() {
 	}
 
-	private static final int CURSOR = argb(0.9f, 0.31f, 0.82f, 0.77f);
-	private static final int REMOVE = argb(0.9f, 0.9f, 0.3f, 0.3f);
-	private static final int SELECTION_EDGE = argb(0.85f, 1f, 1f, 1f);
-	private static final int SELECTION_FILL = argb(0.04f, 1f, 1f, 1f);
-	private static final int CORNER1 = argb(1f, 1f, 0.27f, 0.27f);
-	private static final int CORNER1_FILL = argb(0.12f, 1f, 0.27f, 0.27f);
-	private static final int CORNER1_FILL_ACTIVE = argb(0.25f, 1f, 0.27f, 0.27f);
-	private static final int CORNER2 = argb(1f, 0.3f, 0.55f, 1f);
-	private static final int CORNER2_FILL = argb(0.12f, 0.3f, 0.55f, 1f);
-	private static final int CORNER2_FILL_ACTIVE = argb(0.25f, 0.3f, 0.55f, 1f);
-	private static final int GRID = argb(0.22f, 1f, 1f, 1f);
-	private static final int HOLO_EDGE = argb(0.9f, 0.67f, 0.92f, 1f);
 	private static final int AXIS_X = argb(1f, 0.9f, 0.28f, 0.3f);
 	private static final int AXIS_Y = argb(1f, 0.25f, 0.73f, 0.31f);
 	private static final int AXIS_Z = argb(1f, 0.24f, 0.48f, 0.95f);
@@ -103,50 +91,47 @@ public final class LabRenderer {
 			drawProbes(pose, buffer);
 	}
 
-	private static final int RUN_EDGE = argb(0.85f, 0.9f, 0.28f, 0.3f);
-	private static final int KEEP = argb(0.9f, 0.96f, 0.75f, 0.29f);
 
 	private static void drawRun(PoseStack.Pose pose, VertexConsumer buffer) {
 		if (!RunMode.isRunning()) return;
 		BlockPos a = RunMode.areaMin(), b = RunMode.areaMax();
-		edges(pose, buffer, new AABB(a.getX(), a.getY(), a.getZ(), b.getX() + 1, b.getY() + 1, b.getZ() + 1), RUN_EDGE);
-		for (BlockPos p : RunMode.kept()) edges(pose, buffer, new AABB(p).inflate(0.01), KEEP);
+		edges(pose, buffer, new AABB(a.getX(), a.getY(), a.getZ(), b.getX() + 1, b.getY() + 1, b.getZ() + 1), LabConfig.C_RUN_AREA.get());
+		for (BlockPos p : RunMode.kept()) edges(pose, buffer, new AABB(p).inflate(0.01), LabConfig.C_KEEP.get());
 	}
 
-	private static final int PROBE = argb(0.95f, 1f, 0.6f, 0.15f);
 
 	private static void drawProbes(PoseStack.Pose pose, VertexConsumer buffer) {
 		for (Probes.Probe p : Probes.all()) {
-			edges(pose, buffer, new AABB(p.pos).inflate(0.02), PROBE);
+			edges(pose, buffer, new AABB(p.pos).inflate(0.02), LabConfig.C_PROBE.get());
 			double cx = p.pos.getX() + 0.5, cz = p.pos.getZ() + 0.5, top = p.pos.getY() + 1.02;
-			box(pose, buffer, new AABB(cx - 0.12, top, cz - 0.12, cx + 0.12, top + 0.4, cz + 0.12), PROBE);
+			box(pose, buffer, new AABB(cx - 0.12, top, cz - 0.12, cx + 0.12, top + 0.4, cz + 0.12), LabConfig.C_PROBE.get());
 		}
 	}
 
 	private static void drawGrid(PoseStack.Pose pose, VertexConsumer buffer) {
-		if (Editor.planeY == Integer.MIN_VALUE) return;
+		if (Editor.planeY == Integer.MIN_VALUE || !LabConfig.SHOW_GRID.get() || Editor.tool != Editor.Tool.PLACE) return;
 		BlockPos center = Editor.placeCell != null ? Editor.placeCell : BlockPos.containing(FreeCam.eyePos());
-		int r = 10;
+		int r = LabConfig.GRID_RADIUS.getInt();
 		double y = Editor.planeY + 0.001;
 		double t = 0.015;
 		for (int i = -r; i <= r + 1; i++) {
 			double x = center.getX() + i;
-			line(pose, buffer, x, y, center.getZ() - r, x, y, center.getZ() + r + 1, GRID, 1.0f);
+			line(pose, buffer, x, y, center.getZ() - r, x, y, center.getZ() + r + 1, LabConfig.C_GRID.get(), 1.0f);
 			double z = center.getZ() + i;
-			line(pose, buffer, center.getX() - r, y, z, center.getX() + r + 1, y, z, GRID, 1.0f);
+			line(pose, buffer, center.getX() - r, y, z, center.getX() + r + 1, y, z, LabConfig.C_GRID.get(), 1.0f);
 		}
 	}
 
 	private static void drawCursor(PoseStack.Pose pose, VertexConsumer buffer) {
 		if (Editor.pasting) return;
 		if (Editor.tool == Editor.Tool.PLACE) {
-			if (Editor.placeCell != null && Editor.heldBlock() != null) edges(pose, buffer, new AABB(Editor.placeCell), CURSOR);
-			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), REMOVE);
-		} else if (Editor.tool == Editor.Tool.PROBE) {
-			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), argb(0.95f, 1f, 0.6f, 0.15f));
+			if (Editor.placeCell != null && Editor.heldBlock() != null) edges(pose, buffer, new AABB(Editor.placeCell), LabConfig.C_CURSOR.get());
+			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), LabConfig.C_REMOVE.get());
+		} else if (Editor.tool == Editor.Tool.LabConfig.C_PROBE.get()) {
+			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), LabConfig.C_PROBE.get());
 		} else {
 			BlockPos p = Editor.hitBlock != null ? Editor.hitBlock : Editor.placeCell;
-			if (p != null) edges(pose, buffer, new AABB(p).inflate(0.004), CURSOR);
+			if (p != null) edges(pose, buffer, new AABB(p).inflate(0.004), LabConfig.C_CURSOR.get());
 		}
 	}
 
@@ -154,18 +139,16 @@ public final class LabRenderer {
 		if (!Editor.hasSelection()) return;
 		BlockPos min = Editor.selMin(), max = Editor.selMax();
 		AABB area = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(0.01);
-		box(pose, buffer, area, SELECTION_FILL);
-		edges(pose, buffer, area, SELECTION_EDGE);
+		box(pose, buffer, area, LabConfig.C_SELECTION.withAlpha(0.04f));
+		edges(pose, buffer, area, LabConfig.C_SELECTION.get());
 		// Corners like Litematica: corner 1 red, corner 2 blue; the one Alt + scroll moves is drawn brighter.
 		AABB c1 = new AABB(Editor.corner1).inflate(0.03), c2 = new AABB(Editor.corner2).inflate(0.03);
-		box(pose, buffer, c1, Editor.lastCorner == 1 ? CORNER1_FILL_ACTIVE : CORNER1_FILL);
-		edges(pose, buffer, c1, CORNER1, Editor.lastCorner == 1 ? 3f : 2f);
-		box(pose, buffer, c2, Editor.lastCorner == 2 ? CORNER2_FILL_ACTIVE : CORNER2_FILL);
-		edges(pose, buffer, c2, CORNER2, Editor.lastCorner == 2 ? 3f : 2f);
+		box(pose, buffer, c1, Editor.lastCorner == 1 ? LabConfig.C_CORNER1.withAlpha(0.25f) : LabConfig.C_CORNER1.withAlpha(0.12f));
+		edges(pose, buffer, c1, LabConfig.C_CORNER1.get(), Editor.lastCorner == 1 ? 3f : 2f);
+		box(pose, buffer, c2, Editor.lastCorner == 2 ? LabConfig.C_CORNER2.withAlpha(0.25f) : LabConfig.C_CORNER2.withAlpha(0.12f));
+		edges(pose, buffer, c2, LabConfig.C_CORNER2.get(), Editor.lastCorner == 2 ? 3f : 2f);
 	}
 
-	private static final int OVERLAY_FILL = argb(0.16f, 0.45f, 0.8f, 1f);
-	private static final int OVERLAY_EDGE = argb(0.55f, 0.55f, 0.85f, 1f);
 
 	/** Paste preview, like Litematica's missing-block overlay: a faint light-blue box and thin outline on every block. */
 	private static void drawPaste(PoseStack.Pose pose, VertexConsumer buffer, Minecraft mc) {
@@ -177,11 +160,11 @@ public final class LabRenderer {
 		for (Clipboard.Entry e : clip.entries()) {
 			BlockPos p = o.offset(e.offset());
 			AABB a = new AABB(p).inflate(0.002);
-			if (!linePass) faces(pose, buffer, a, OVERLAY_FILL, e.offset(), filled);
-			edges(pose, buffer, a, OVERLAY_EDGE, 1.0f);
+			if (!linePass) faces(pose, buffer, a, LabConfig.C_HOLOGRAM.withAlpha(LabConfig.C_HOLOGRAM.alpha() * 0.3f), e.offset(), filled);
+			edges(pose, buffer, a, LabConfig.C_HOLOGRAM.get(), 1.0f);
 		}
 		AABB bounds = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + clip.sizeX(), o.getY() + clip.sizeY(), o.getZ() + clip.sizeZ()).inflate(0.01);
-		edges(pose, buffer, bounds, HOLO_EDGE, 2.0f);
+		edges(pose, buffer, bounds, LabConfig.C_HOLOGRAM.withAlpha(0.9f), 2.0f);
 
 		// Small axis arrows floating just above the paste's corner, so blocks never hide them.
 		double x = o.getX(), y = o.getY() + clip.sizeY() + 0.25, z = o.getZ(), len = 0.8;
@@ -204,7 +187,6 @@ public final class LabRenderer {
 	private static final int MAX_MODEL_BLOCKS = 4096;
 	private static final int FULL_BRIGHT = 0xF000F0;
 
-	private static final int GHOST_ALPHA = 150;
 	private static final Direction[] FACES_AND_NULL = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
 
 	/** The paste preview as see-through real blocks (textures at about 60% opacity), like Litematica's ghost blocks. */
@@ -245,7 +227,7 @@ public final class LabRenderer {
 			org.joml.Vector3fc v = q.position(i);
 			long uv = q.packedUV(i);
 			b.addVertex(pose, p.getX() + v.x(), p.getY() + v.y(), p.getZ() + v.z())
-					.setColor(c, c, c, GHOST_ALPHA)
+					.setColor(c, c, c, (int) (LabConfig.HOLOGRAM_OPACITY.get() * 2.55))
 					.setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
 					.setOverlay(OverlayTexture.NO_OVERLAY)
 					.setLight(FULL_BRIGHT)
@@ -253,23 +235,20 @@ public final class LabRenderer {
 		}
 	}
 
-	private static final int ZONE = argb(0.9f, 0.93f, 0.58f, 0.69f);
-	private static final int SOURCE = argb(0.95f, 0.35f, 0.85f, 0.45f);
-	private static final int CHANGED = argb(1f, 1f, 0.84f, 0.1f);
 
 	private static void drawZones(PoseStack.Pose pose, VertexConsumer buffer) {
 		if (!FreeCam.isActive()) return;
 		for (BiomeZones.Zone z : BiomeZones.all()) {
-			edges(pose, buffer, new AABB(z.min().getX(), z.min().getY(), z.min().getZ(), z.max().getX() + 1, z.max().getY() + 1, z.max().getZ() + 1).inflate(0.02), ZONE);
+			edges(pose, buffer, new AABB(z.min().getX(), z.min().getY(), z.min().getZ(), z.max().getX() + 1, z.max().getY() + 1, z.max().getZ() + 1).inflate(0.02), LabConfig.C_DROP_COUNTER.get());
 		}
 	}
 
 	private static void drawSources(PoseStack.Pose pose, VertexConsumer buffer) {
-		for (BlockPos p : InfiniteSources.all().keySet()) edges(pose, buffer, new AABB(p).inflate(0.03), SOURCE);
+		for (BlockPos p : InfiniteSources.all().keySet()) edges(pose, buffer, new AABB(p).inflate(0.03), LabConfig.C_SOURCE.get());
 	}
 
 	private static void drawChanged(PoseStack.Pose pose, VertexConsumer buffer) {
-		for (BlockPos p : TickDebug.changed()) edges(pose, buffer, new AABB(p).inflate(0.015), CHANGED);
+		for (BlockPos p : TickDebug.changed()) edges(pose, buffer, new AABB(p).inflate(0.015), LabConfig.C_CHANGED.get());
 	}
 
 	/** Floating labels: biome zone names, infinite source items, and the power overlay's signal numbers. */

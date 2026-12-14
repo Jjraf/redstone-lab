@@ -304,6 +304,35 @@ public final class Editor {
 		});
 	}
 
+	/** Middle click: put the block under the cursor in your hand, like creative's pick block (works at any distance). */
+	public static void pickBlock() {
+		Minecraft mc = Minecraft.getInstance();
+		var server = mc.getSingleplayerServer();
+		if (hitBlock == null || server == null || mc.player == null || mc.level == null) return;
+		BlockPos pos = hitBlock;
+		var uuid = mc.player.getUUID();
+		var dimension = mc.level.dimension();
+		server.execute(() -> {
+			var sp = server.getPlayerList().getPlayer(uuid);
+			var level = server.getLevel(dimension);
+			if (sp == null || level == null) return;
+			ItemStack stack = level.getBlockState(pos).getCloneItemStack(level, pos, false);
+			if (stack.isEmpty()) return;
+			var inv = sp.getInventory();
+			int slot = inv.findSlotMatchingItem(stack);
+			if (slot != -1) {
+				if (net.minecraft.world.entity.player.Inventory.isHotbarSlot(slot)) inv.setSelectedSlot(slot);
+				else inv.pickSlot(slot);
+			} else if (sp.hasInfiniteMaterials()) {
+				inv.addAndPickItem(stack);
+			} else {
+				return;
+			}
+			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(inv.getSelectedSlot()));
+			sp.inventoryMenu.broadcastChanges();
+		});
+	}
+
 	/** Probe tool: clicking a container adds or removes a probe on it. */
 	private static void probeClick() {
 		Minecraft mc = Minecraft.getInstance();
