@@ -1,1 +1,3 @@
-net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+net.fabricmc.fabric.api.client.rendering.v1.level.AbstractLevelRenderContext
