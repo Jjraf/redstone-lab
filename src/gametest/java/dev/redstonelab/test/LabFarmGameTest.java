@@ -85,6 +85,8 @@ public class LabFarmGameTest implements FabricClientGameTest {
 
 	/** Open a dispenser from free cam and click its Infinite source button. */
 	private static void makeInfinite(ClientGameTestContext context, BlockPos dispenser) {
+		TestUi.toolbar(context, "Place"); // the Select tool's right click sets corner 2, like Litematica's stick
+		TestUi.centerCursor(context);
 		context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8)); // empty hand
 		lookDown(context, dispenser, 0);
 		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
@@ -200,7 +202,15 @@ public class LabFarmGameTest implements FabricClientGameTest {
 				Editor.corner2 = petals;
 				Editor.lastCorner = 2;
 			});
+			log("before copy: module 1 dispenser is a source: " + context.computeOnClient(mc -> InfiniteSources.isSource(dispenser))
+					+ ", sources " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
 			TestUi.toolbar(context, "Copy");
+			log("clipboard: " + context.computeOnClient(mc -> {
+				StringBuilder b = new StringBuilder();
+				for (var e : Editor.clipboard.entries()) b.append(e.offset().toShortString()).append(' ').append(e.state().getBlock()).append(" data=").append(e.data() != null)
+						.append(" armed=").append(e.armed()).append(" source=").append(e.source()).append("; ");
+				return b.toString();
+			}));
 			TestUi.toolbar(context, "Paste");
 			context.runOnClient(mc -> {
 				Editor.grabbed = true;
