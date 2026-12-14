@@ -70,6 +70,36 @@ public final class LabHud {
 		}
 	}
 
+	/** Minecraft hides its hotbar when the camera isn't your player, so the lab draws its own in free cam. */
+	private static void hotbar(GuiGraphicsExtractor g, Font font, Minecraft mc) {
+		if (mc.player == null) return;
+		var inv = mc.player.getInventory();
+		int selected = inv.getSelectedSlot();
+		int slot = 20, w = 9 * slot + 2;
+		int x = (screenW - w) / 2, y = screenH - slot - 4;
+		g.fill(x, y, x + w, y + slot + 2, PANEL);
+		for (int i = 0; i < 9; i++) {
+			int sx = x + 1 + i * slot, sy = y + 1;
+			if (i == selected) {
+				g.fill(sx, sy, sx + slot, sy + slot, 0x553D7BF2);
+				g.outline(sx, sy, slot, slot, ACCENT);
+			}
+			var stack = inv.getItem(i);
+			if (!stack.isEmpty()) {
+				g.item(stack, sx + 2, sy + 2);
+				g.itemDecorations(font, stack, sx + 2, sy + 2);
+			}
+		}
+		var held = inv.getItem(selected);
+		if (!held.isEmpty()) {
+			String name = held.getHoverName().getString();
+			net.minecraft.world.level.block.Block block = Editor.heldBlock();
+			if (block != null) name += "  ·  facing " + Editor.facingFor(block).getSerializedName() + (Editor.topFor(block) ? ", top" : "");
+			int nw = font.width(name);
+			g.text(font, name, (screenW - nw) / 2, y - 11, TEXT);
+		}
+	}
+
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		float scale = LabConfig.hudScale;
 		screenW = (int) (g.guiWidth() / scale);
@@ -147,9 +177,11 @@ public final class LabHud {
 				: Editor.tool == Editor.Tool.SELECT
 						? "LMB corner 1 · RMB corner 2 · Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · K fill · Del clear"
 						: "RMB place · LMB remove · R rotate · B select · O probe · U run · Ctrl+Z undo · C exit";
+		hotbar(g, font, mc);
+
 		int hw = font.width(hints) + 12;
 		int hx = screenW - hw - 6;
-		int hy = screenH - 22;
+		int hy = screenH - 22 - (hx < (screenW + 9 * 20) / 2 + 8 ? 30 : 0);
 		g.fill(hx, hy, hx + hw, hy + 16, PANEL);
 		g.text(font, hints, hx + 6, hy + 4, TEXT);
 	}

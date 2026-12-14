@@ -20,6 +20,10 @@ public final class LabInput {
 		return down(mc, GLFW.GLFW_KEY_LEFT_CONTROL) || down(mc, GLFW.GLFW_KEY_RIGHT_CONTROL);
 	}
 
+	public static boolean alt(Minecraft mc) {
+		return down(mc, GLFW.GLFW_KEY_LEFT_ALT) || down(mc, GLFW.GLFW_KEY_RIGHT_ALT);
+	}
+
 	public static boolean shift(Minecraft mc) {
 		return down(mc, GLFW.GLFW_KEY_LEFT_SHIFT) || down(mc, GLFW.GLFW_KEY_RIGHT_SHIFT);
 	}

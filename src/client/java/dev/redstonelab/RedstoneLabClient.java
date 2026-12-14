@@ -34,12 +34,13 @@ public final class RedstoneLabClient implements ClientModInitializer {
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), LabHud::extract);
 
-		// Mouse wheel in free cam: move along the view (Ctrl: change speed) instead of changing hotbar slot.
+		// Mouse wheel in free cam: move along the view (Ctrl: camera speed, Alt: hotbar slot as usual).
 		ClientHotbarScrollEvents.ALLOW.register((inventory, currentSlot, newSlot, xOffset, yOffset) -> {
 			if (!FreeCam.isActive()) return true;
 			int dir = (int) Math.signum(yOffset);
 			if (dir == 0) return true;
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			if (LabInput.alt(mc)) return true; // Alt + wheel: change hotbar slot like normal
 			if (LabInput.ctrl(mc)) {
 				FreeCam.changeSpeed(dir);
 			} else {

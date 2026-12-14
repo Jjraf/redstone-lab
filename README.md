@@ -20,6 +20,7 @@ Milestone 2: save and load `.litematic` (Litematica) files.
 | WASD, Space, Shift | Move camera (your normal movement keys) |
 | Ctrl (sprint key) | Move 4× faster |
 | Mouse wheel | Move forward / back along the view |
+| 1–9, Alt + wheel | Pick a hotbar slot (the lab shows its own hotbar in free cam) |
 | Ctrl + wheel, `=` / `-` | Camera speed |
 | PgUp / PgDn | Work plane up / down (or nudge a selection or paste) |
 | N | Place tool: right click places the held block, left click removes |
