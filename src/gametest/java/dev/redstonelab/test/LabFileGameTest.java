@@ -163,6 +163,7 @@ public class LabFileGameTest implements FabricClientGameTest {
 			TestUi.button(context, "rl_cmd.litematic");
 			context.waitTicks(3);
 			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "picking the file loads 4 blocks into the paste preview");
+			TestUi.centerCursor(context);
 
 			context.runOnClient(mc -> {
 				Editor.grabbed = true;

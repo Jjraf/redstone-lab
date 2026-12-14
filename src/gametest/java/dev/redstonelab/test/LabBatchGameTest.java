@@ -169,6 +169,7 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.takeScreenshot("rl-16-biome-window");
 			TestUi.button(context, "cherry_grove");
+			TestUi.centerCursor(context);
 			context.waitTicks(10);
 			context.runOnClient(mc -> Editor.tool = Editor.Tool.PLACE);
 			boolean cherry = srv.computeOnServer(s -> s.overworld().getBiome(new BlockPos(x + 2, y, z + 8)).is(Biomes.CHERRY_GROVE));

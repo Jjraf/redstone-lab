@@ -46,6 +46,8 @@ public class LabCursorScreen extends Screen {
 	@Override
 	public void removed() {
 		LabHud.setMouse(-1, -1);
+		// The cursor may have moved far while Alt was held: don't let that turn the camera when it locks again.
+		Minecraft.getInstance().mouseHandler.setIgnoreFirstMove();
 	}
 
 	private void close() {

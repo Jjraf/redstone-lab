@@ -45,6 +45,13 @@ final class TestUi {
 		context.waitTicks(3);
 	}
 
+	/** Put the cursor back in the middle, like a player's mouse at rest. */
+	static void centerCursor(ClientGameTestContext context) {
+		int[] size = context.computeOnClient(mc -> new int[]{mc.getWindow().getWidth(), mc.getWindow().getHeight()});
+		context.getInput().setCursorPos(size[0] / 2.0, size[1] / 2.0);
+		context.waitTicks(2);
+	}
+
 	/** Click a button in the open window whose label starts with the text. */
 	static void button(ClientGameTestContext context, String labelStart) {
 		int[] c = context.computeOnClient(mc -> {
