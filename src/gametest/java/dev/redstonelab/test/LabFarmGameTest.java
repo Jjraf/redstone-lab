@@ -205,6 +205,7 @@ public class LabFarmGameTest implements FabricClientGameTest {
 			log("before copy: module 1 dispenser is a source: " + context.computeOnClient(mc -> InfiniteSources.isSource(dispenser))
 					+ ", sources " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
 			TestUi.toolbar(context, "Copy");
+			context.waitTicks(3);
 			log("clipboard: " + context.computeOnClient(mc -> {
 				StringBuilder b = new StringBuilder();
 				for (var e : Editor.clipboard.entries()) b.append(e.offset().toShortString()).append(' ').append(e.state().getBlock()).append(" data=").append(e.data() != null)
@@ -225,6 +226,10 @@ public class LabFarmGameTest implements FabricClientGameTest {
 			log("pasted clock armed: " + armed2);
 			boolean copiedSource = context.computeOnClient(mc -> InfiniteSources.isSource(dispenser2));
 			log("pasted dispenser is an infinite source: " + copiedSource);
+			check(armed2, "the pasted clock is armed, like the one it was copied from");
+			check(copiedSource, "the pasted dispenser is an infinite source too");
+			check(srv.computeOnServer(s -> !((net.minecraft.world.Container) s.overworld().getBlockEntity(dispenser2)).isEmpty()),
+					"the pasted dispenser has the bone meal (container contents copy along)");
 			if (!copiedSource) {
 				srv.runCommand("item replace block " + at(dispenser2) + " container.0 with minecraft:bone_meal 1");
 				context.waitTicks(3);

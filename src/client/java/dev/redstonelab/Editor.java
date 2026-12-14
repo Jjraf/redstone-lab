@@ -341,27 +341,28 @@ public final class Editor {
 		}
 		if (tooBig()) return;
 		BlockPos min = selMin(), max = selMax();
-		clipboard = copyFromServer(mc, min, max);
-		LabHud.toast((cut ? "Cut " : "Copied ") + clipboard.blockCount() + " blocks");
-		if (cut) {
-			Map<BlockPos, BlockState> m = new LinkedHashMap<>();
-			for (Clipboard.Entry e : clipboard.entries()) m.put(min.offset(e.offset()), Blocks.AIR.defaultBlockState());
-			WorldEdits.apply(m, "Cut");
-		}
-	}
-
-	/** Copies on the server so container contents, clocks and infinite sources come along (like Litematica's saves). */
-	private static Clipboard copyFromServer(Minecraft mc, BlockPos min, BlockPos max) {
-		var server = mc.getSingleplayerServer();
-		if (server != null) {
-			var dimension = mc.level.dimension();
-			try {
-				return server.submit(() -> Clipboard.copy(server.getLevel(dimension), min, max)).get(5, java.util.concurrent.TimeUnit.SECONDS);
-			} catch (Exception e) {
-				// fall back to what the client sees
+		java.util.function.Consumer<Clipboard> done = clip -> {
+			clipboard = clip;
+			LabHud.toast((cut ? "Cut " : "Copied ") + clip.blockCount() + " blocks");
+			if (cut) {
+				Map<BlockPos, BlockState> m = new LinkedHashMap<>();
+				for (Clipboard.Entry e : clip.entries()) m.put(min.offset(e.offset()), Blocks.AIR.defaultBlockState());
+				WorldEdits.apply(m, "Cut");
 			}
+		};
+		// Copy on the server so container contents, running clocks and infinite sources come along, like Litematica.
+		var server = mc.getSingleplayerServer();
+		if (server == null) {
+			done.accept(Clipboard.copy(mc.level, min, max));
+			return;
 		}
-		return Clipboard.copy(mc.level, min, max);
+		var dimension = mc.level.dimension();
+		server.execute(() -> {
+			var level = server.getLevel(dimension);
+			if (level == null) return;
+			Clipboard clip = Clipboard.copy(level, min, max);
+			mc.execute(() -> done.accept(clip));
+		});
 	}
 
 	public static void startPaste() {
