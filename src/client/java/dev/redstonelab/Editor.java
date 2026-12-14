@@ -339,7 +339,6 @@ public final class Editor {
 		pasting = true;
 		grabbed = false;
 		if (placeCell != null) pasteOrigin = placeCell;
-		LabHud.toast("Paste: click or Enter to place, G to grab, arrows to nudge");
 	}
 
 	public static void placePaste() {
