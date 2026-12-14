@@ -32,15 +32,15 @@ public final class LabRenderer {
 
 	private static final int CURSOR = argb(0.9f, 0.31f, 0.82f, 0.77f);
 	private static final int REMOVE = argb(0.9f, 0.9f, 0.3f, 0.3f);
-	private static final int SELECTION_EDGE = argb(0.95f, 1f, 1f, 1f);
-	private static final int SELECTION_FILL = argb(0.08f, 1f, 1f, 1f);
+	private static final int SELECTION_EDGE = argb(0.85f, 1f, 1f, 1f);
+	private static final int SELECTION_FILL = argb(0.04f, 1f, 1f, 1f);
 	private static final int GRID = argb(0.22f, 1f, 1f, 1f);
 	private static final int HOLO_EDGE = argb(0.9f, 0.67f, 0.92f, 1f);
 	private static final int AXIS_X = argb(1f, 0.9f, 0.28f, 0.3f);
 	private static final int AXIS_Y = argb(1f, 0.25f, 0.73f, 0.31f);
 	private static final int AXIS_Z = argb(1f, 0.24f, 0.48f, 0.95f);
 
-	private static final double EDGE = 0.035;
+	private static final double EDGE = 0.012;
 
 	private static int argb(float a, float r, float g, float b) {
 		return ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
@@ -137,17 +137,19 @@ public final class LabRenderer {
 		if (!Editor.pasting || Editor.clipboard == null) return;
 		Clipboard clip = Editor.clipboard;
 		BlockPos o = Editor.pasteOrigin;
-		for (Clipboard.Entry e : clip.entries()) {
-			BlockPos p = o.offset(e.offset());
-			BlockState s = e.state();
-			int rgb = s.getMapColor(mc.level, p).col;
-			int tinted = mix(rgb, 0x6ECDFF, 0.35f);
-			box(pose, buffer, new AABB(p).deflate(0.02), (0x38 << 24) | tinted);
+		// Big pastes skip the real block models (too heavy), so they get tinted see-through cubes instead.
+		if (clip.blockCount() > MAX_MODEL_BLOCKS) {
+			for (Clipboard.Entry e : clip.entries()) {
+				BlockPos p = o.offset(e.offset());
+				int tinted = mix(e.state().getMapColor(mc.level, p).col, 0x6ECDFF, 0.35f);
+				box(pose, buffer, new AABB(p).deflate(0.02), (0x60 << 24) | tinted);
+			}
 		}
-		AABB bounds = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + clip.sizeX(), o.getY() + clip.sizeY(), o.getZ() + clip.sizeZ());
+		AABB bounds = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + clip.sizeX(), o.getY() + clip.sizeY(), o.getZ() + clip.sizeZ()).inflate(0.01);
 		edges(pose, buffer, bounds, HOLO_EDGE);
 
-		double x = o.getX(), y = o.getY(), z = o.getZ(), len = 2.5, w = 0.07;
+		// Small axis arrows floating just above the paste's corner, so blocks never hide them.
+		double x = o.getX(), y = o.getY() + clip.sizeY() + 0.25, z = o.getZ(), len = 0.8, w = 0.02;
 		box(pose, buffer, new AABB(x, y - w, z - w, x + len, y + w, z + w), AXIS_X);
 		box(pose, buffer, new AABB(x - w, y, z - w, x + w, y + len, z + w), AXIS_Y);
 		box(pose, buffer, new AABB(x - w, y - w, z, x + w, y + w, z + len), AXIS_Z);
@@ -157,7 +159,7 @@ public final class LabRenderer {
 	private static final int FULL_BRIGHT = 0xF000F0;
 	private static final int[] WHITE_TINTS = {-1, -1, -1, -1, -1, -1, -1, -1};
 
-	/** The paste preview as real block models (shrunk a little), inside the blue glass boxes. */
+	/** The paste preview as real block models at their real size, inside one thin blue box. */
 	private static void drawHologramModels(LevelRenderContext context, PoseStack poseStack) {
 		Clipboard clip = Editor.clipboard;
 		if (clip.blockCount() > MAX_MODEL_BLOCKS) return;
@@ -174,8 +176,7 @@ public final class LabRenderer {
 			if (parts.isEmpty()) continue;
 			BlockPos p = o.offset(e.offset());
 			poseStack.pushPose();
-			poseStack.translate(p.getX() + 0.06, p.getY() + 0.06, p.getZ() + 0.06);
-			poseStack.scale(0.88f, 0.88f, 0.88f);
+			poseStack.translate(p.getX(), p.getY(), p.getZ());
 			context.submitNodeCollector().submitBlockModel(poseStack, Sheets.translucentBlockItemSheet(), new ArrayList<>(parts), WHITE_TINTS, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 			poseStack.popPose();
 		}
