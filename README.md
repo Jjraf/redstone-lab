@@ -12,6 +12,10 @@ Milestone 2: save and load `.litematic` (Litematica) files.
 2. Download the latest jar from this repo's **Actions** tab (newest green run → `redstone-lab-jar`), unzip it, and put `redstone-lab-x.y.z.jar` in your `mods` folder.
 3. Open a singleplayer creative world.
 
+## The header bar
+
+In free cam a bar runs across the top: tools (Place, Select, Probe), Copy / Cut / Paste / Undo / Redo, Run controls, the power overlay and Exit. **Hold Alt** to get a mouse cursor and click it; hovering a button says what it does and its key. Let go of Alt to fly again.
+
 ## Controls (all rebindable under Controls → Redstone Lab)
 
 | Key | Action |

@@ -28,7 +28,7 @@ public final class Editor {
 	}
 
 	public enum Tool {
-		PLACE("Place"), SELECT("Select");
+		PLACE("Place"), SELECT("Select"), PROBE("Probe");
 
 		public final String label;
 
@@ -239,6 +239,10 @@ public final class Editor {
 
 	public static void primaryClick() {
 		if (pasting) return;
+		if (tool == Tool.PROBE) {
+			probeClick();
+			return;
+		}
 		if (tool == Tool.SELECT) {
 			BlockPos p = hitBlock != null ? hitBlock : placeCell;
 			if (p != null) {
@@ -257,6 +261,10 @@ public final class Editor {
 	public static void secondaryClick() {
 		if (pasting) {
 			placePaste();
+			return;
+		}
+		if (tool == Tool.PROBE) {
+			probeClick();
 			return;
 		}
 		if (tool == Tool.SELECT) {
@@ -283,6 +291,13 @@ public final class Editor {
 		} else {
 			place.run();
 		}
+	}
+
+	/** Probe tool: clicking a container adds or removes a probe on it. */
+	private static void probeClick() {
+		Minecraft mc = Minecraft.getInstance();
+		if (hitBlock == null || mc.level == null) return;
+		Probes.toggle(hitBlock, mc.level.getBlockEntity(hitBlock));
 	}
 
 	// ---------------------------------------------------------------- selection, clipboard, paste

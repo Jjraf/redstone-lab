@@ -136,6 +136,8 @@ public final class LabRenderer {
 		if (Editor.tool == Editor.Tool.PLACE) {
 			if (Editor.placeCell != null && Editor.heldBlock() != null) edges(pose, buffer, new AABB(Editor.placeCell), CURSOR);
 			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), REMOVE);
+		} else if (Editor.tool == Editor.Tool.PROBE) {
+			if (Editor.hitBlock != null) edges(pose, buffer, new AABB(Editor.hitBlock).inflate(0.004), argb(0.95f, 1f, 0.6f, 0.15f));
 		} else {
 			BlockPos p = Editor.hitBlock != null ? Editor.hitBlock : Editor.placeCell;
 			if (p != null) edges(pose, buffer, new AABB(p).inflate(0.004), CURSOR);

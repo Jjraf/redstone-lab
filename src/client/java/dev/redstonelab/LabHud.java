@@ -24,6 +24,23 @@ public final class LabHud {
 	/** Screen size in the lab's own scaled units (Minecraft's GUI size divided by the lab panel scale). */
 	private static int screenW, screenH;
 
+	/** Mouse position in lab units while Alt frees the cursor; -1 when there is no cursor. */
+	private static double mouseX = -1, mouseY = -1;
+
+	static void setMouse(int guiX, int guiY) {
+		if (guiX < 0) {
+			mouseX = -1;
+			mouseY = -1;
+		} else {
+			mouseX = guiX / LabConfig.hudScale;
+			mouseY = guiY / LabConfig.hudScale;
+		}
+	}
+
+	private static int top() {
+		return FreeCam.isActive() ? LabToolbar.HEIGHT + 4 : 8;
+	}
+
 	private static String toastText = "";
 	private static long toastUntil;
 
@@ -57,7 +74,7 @@ public final class LabHud {
 		int w = 0;
 		for (String l : lines) w = Math.max(w, font.width(l));
 		w = Math.min(w + 12, screenW / 2);
-		int x = screenW - w - 8, y = 8, rowH = 10;
+		int x = screenW - w - 8, y = top(), rowH = 10;
 		int h = 14 + lines.size() * rowH + 4;
 		g.fill(x, y, x + w, y + h, PANEL);
 		g.fill(x, y, x + w, y + 13, TITLE);
@@ -68,6 +85,43 @@ public final class LabHud {
 			g.text(font, l, x + 5, ry, l.startsWith("  ") ? (l.contains("backed up") ? 0xFFF8D98A : MUTED) : TEXT);
 			ry += rowH;
 		}
+	}
+
+	/** Key chips for the current tool only: [key] what it does. Small, bottom right. */
+	private static void hints(GuiGraphicsExtractor g, Font font) {
+		String[][] chips;
+		if (Editor.pasting) {
+			chips = new String[][]{{"RMB", "place"}, {"G", "hold still"}, {"Arrows", "nudge"}, {"R", "rotate"}, {"M", "mirror"}, {"Bksp", "cancel"}};
+		} else if (RunMode.isRunning()) {
+			chips = new String[][]{{"U", "stop"}, {",", "pause"}, {".", "step"}, {"[ ]", "speed"}, {"Y", "keep block"}};
+		} else if (Editor.tool == Editor.Tool.SELECT) {
+			chips = new String[][]{{"LMB", "corner 1"}, {"RMB", "corner 2"}, {"Ctrl+C", "copy"}, {"K", "fill"}, {"Del", "clear"}};
+		} else if (Editor.tool == Editor.Tool.PROBE) {
+			chips = new String[][]{{"Click", "chest/hopper"}, {"O", "drop counter on selection"}};
+		} else {
+			chips = new String[][]{{"RMB", "place"}, {"LMB", "remove"}, {"R", "rotate"}, {"Ctrl+RMB", "place on chest"}};
+		}
+		float s = 0.8f;
+		int total = 0;
+		for (String[] c : chips) total += font.width(c[0]) + 6 + 3 + font.width(c[1]) + 8;
+		String alt = "hold Alt for mouse";
+		total += font.width(alt);
+		g.pose().pushMatrix();
+		int startX = (int) ((screenW - 6) / s - total);
+		int y = (int) ((screenH - 6) / s) - 11;
+		g.pose().scale(s);
+		int x = startX;
+		for (String[] c : chips) {
+			int kw = font.width(c[0]) + 6;
+			g.fill(x, y, x + kw, y + 11, 0xFF2A2E36);
+			g.outline(x, y, kw, 11, 0xFF4A505C);
+			g.text(font, c[0], x + 3, y + 2, 0xFFFFFFFF);
+			x += kw + 3;
+			g.text(font, c[1], x, y + 2, 0xFFC8CCD4);
+			x += font.width(c[1]) + 8;
+		}
+		g.text(font, alt, x, y + 2, 0xFF8FB4FF);
+		g.pose().popMatrix();
 	}
 
 	/** Minecraft hides its hotbar when the camera isn't your player, so the lab draws its own in free cam. */
@@ -132,6 +186,7 @@ public final class LabHud {
 			}
 			return;
 		}
+		LabToolbar.draw(g, font, screenW, mouseX, mouseY);
 		if (RunMode.isRunning()) runBar(g, font);
 		stats(g, font);
 
@@ -157,32 +212,17 @@ public final class LabHud {
 		}
 		if (!WorldEdits.available()) rows.add(new String[]{"Note", "edits need singleplayer"});
 
-		int x = 8, y = 8, w = 210, rowH = 11;
-		int h = 14 + rows.size() * rowH + 4;
+		int x = 8, y = top(), w = 170, rowH = 11;
+		int h = rows.size() * rowH + 6;
 		g.fill(x, y, x + w, y + h, PANEL);
-		g.fill(x, y, x + w, y + 13, TITLE);
-		g.fill(x, y + 13, x + w, y + 14, ACCENT);
-		g.text(font, "Redstone Lab  ·  " + (RunMode.isRunning() ? "Run" : "Edit · frozen") + "  ·  Free cam", x + 5, y + 3, TEXT);
-		int ry = y + 17;
+		int ry = y + 4;
 		for (String[] r : rows) {
 			g.text(font, r[0], x + 5, ry, MUTED);
-			g.text(font, r[1], x + 72, ry, TEXT);
+			g.text(font, r[1], x + 62, ry, TEXT);
 			ry += rowH;
 		}
 
-		String hints = RunMode.isRunning()
-				? "U stop + revert · , pause · . step · [ ] speed · Y keep · O probe · C player"
-				: Editor.pasting
-				? "Click/Enter place · G grab · Arrows nudge · R rotate · M mirror · Backspace cancel"
-				: Editor.tool == Editor.Tool.SELECT
-						? "LMB corner 1 · RMB corner 2 · Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · K fill · Del clear"
-						: "RMB place · LMB remove · R rotate · B select · O probe · U run · Ctrl+Z undo · C exit";
 		hotbar(g, font, mc);
-
-		int hw = font.width(hints) + 12;
-		int hx = screenW - hw - 6;
-		int hy = screenH - 22 - (hx < (screenW + 9 * 20) / 2 + 8 ? 30 : 0);
-		g.fill(hx, hy, hx + hw, hy + 16, PANEL);
-		g.text(font, hints, hx + 6, hy + 4, TEXT);
+		hints(g, font);
 	}
 }
