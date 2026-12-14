@@ -78,7 +78,7 @@ Right click works like creative: on a chest, lever, button, repeater, trapdoor o
 
 ## Infinite sources
 
-Open a chest, barrel, hopper or dispenser holding exactly **one kind of item** and click **Infinite source** (just above the chest window). Every slot then stays full of that item, double chests included: infinite bone meal, fuel, anything. Click again to turn it off. Sources have a green outline and an ∞ label.
+Open any container (chest, barrel, hopper, dispenser, dropper, shulker box...) holding exactly **one single item** and click **Infinite source** (just above the container window). Two items, even of the same kind, won't work. Every slot then stays full of that item, double chests included: infinite bone meal, fuel, anything. Click again to turn it off. Sources have a green outline and an ∞ label.
 
 ## Biome zones
 

@@ -113,7 +113,7 @@ public class LabBatchGameTest implements FabricClientGameTest {
 				level.setBlock(left, l, 3);
 				right[0] = left.relative(d);
 				level.setBlock(right[0], l.setValue(ChestBlock.TYPE, ChestType.RIGHT), 3);
-				((Container) level.getBlockEntity(left)).setItem(0, new ItemStack(Items.BONE_MEAL, 1));
+				((Container) level.getBlockEntity(left)).setItem(0, new ItemStack(Items.BONE_MEAL, 2));
 			});
 			lookDownAt(context, left);
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
@@ -131,7 +131,12 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			context.getInput().setCursorPos(button[0] * guiScale, button[1] * guiScale);
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> InfiniteSources.isSource(left)), "clicking it makes an infinite source");
+			check(!context.computeOnClient(mc -> InfiniteSources.isSource(left)), "with 2 bone meal (same item) the button refuses");
+			srv.runCommand("item replace block " + at(left) + " container.0 with minecraft:bone_meal 1");
+			context.waitTicks(5);
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.waitTicks(3);
+			check(context.computeOnClient(mc -> InfiniteSources.isSource(left)), "with exactly 1 bone meal, clicking it makes an infinite source");
 			context.takeScreenshot("rl-08-infinite-source-screen");
 			context.setScreen(() -> null);
 			context.waitTicks(5);

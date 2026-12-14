@@ -1,9 +1,7 @@
 package dev.redstonelab;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.jspecify.annotations.Nullable;
@@ -31,7 +29,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 
 /**
- * Infinite source containers: open a chest (or barrel, hopper, dispenser...) holding exactly one kind of item,
+ * Infinite source containers: open any container (chest, barrel, hopper, dispenser, dropper, shulker box...) holding exactly one single item,
  * click "Infinite source", and from then on every slot stays full of that item. Double chests fill both halves.
  */
 public final class InfiniteSources {
@@ -72,12 +70,15 @@ public final class InfiniteSources {
 	/** Adds the "Infinite source" button to container screens opened from a block. */
 	public static void onScreenInit(Minecraft mc, Screen screen, int width, int height) {
 		if (!(screen instanceof AbstractContainerScreen<?> acs) || mc.level == null) return;
-		if (lastOpened == null || System.currentTimeMillis() - lastOpenedAt > 3000) return;
-		BlockPos pos = lastOpened;
-		if (!(mc.level.getBlockEntity(pos) instanceof Container)) return;
+		BlockPos pos = null;
+		if (lastOpened != null && System.currentTimeMillis() - lastOpenedAt < 3000) pos = lastOpened;
+		// Fallback: the container block under the crosshair (player mode), for anything opened without us seeing the click.
+		if (pos == null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr) pos = bhr.getBlockPos();
+		if (pos == null || !(mc.level.getBlockEntity(pos) instanceof Container)) return;
 
 		Button[] holder = new Button[1];
-		holder[0] = Button.builder(label(pos), b -> toggle(mc, acs, pos, holder[0]))
+		BlockPos at = pos;
+		holder[0] = Button.builder(label(pos), b -> toggle(mc, acs, at, holder[0]))
 				.bounds(width / 2 - 65, Math.max(4, height / 2 - 111 - 24), 130, 20)
 				.build();
 		Screens.getWidgets(screen).add(holder[0]);
@@ -92,18 +93,21 @@ public final class InfiniteSources {
 			remove(pos);
 			LabHud.toast("Infinite source off");
 		} else {
-			Set<Item> kinds = new HashSet<>();
+			// Exactly one single item in the whole container: not two, not a stack, nothing else.
+			int total = 0;
+			Item item = null;
 			List<Slot> slots = screen.getMenu().slots;
 			for (Slot slot : slots) {
 				if (slot.container instanceof Inventory) continue;
 				ItemStack s = slot.getItem();
-				if (!s.isEmpty()) kinds.add(s.getItem());
+				if (s.isEmpty()) continue;
+				total += s.getCount();
+				item = s.getItem();
 			}
-			if (kinds.size() != 1) {
-				LabHud.toast(kinds.isEmpty() ? "Put one item in first, then turn it on" : "Only one kind of item allowed for an infinite source");
+			if (total != 1 || item == null) {
+				LabHud.toast(total == 0 ? "Put exactly 1 item in, then turn it on" : "Needs exactly 1 single item (it has " + total + ")");
 				return;
 			}
-			Item item = kinds.iterator().next();
 			set(pos, item);
 			LabHud.toast("Infinite " + new ItemStack(item).getHoverName().getString());
 		}
