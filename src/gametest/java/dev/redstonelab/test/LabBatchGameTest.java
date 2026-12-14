@@ -158,14 +158,21 @@ public class LabBatchGameTest implements FabricClientGameTest {
 
 			// 3. Biome zone.
 			BlockPos b1 = new BlockPos(x, y - 2, z + 6), b2 = new BlockPos(x + 5, y + 3, z + 11);
+			TestUi.init();
 			context.runOnClient(mc -> {
+				Editor.tool = Editor.Tool.SELECT;
 				Editor.corner1 = b1;
 				Editor.corner2 = b2;
-				mc.player.connection.sendCommand("lab biome cherry_grove");
 			});
+			TestUi.toolbar(context, "Biome…");
+			context.getInput().typeChars("cherry");
+			context.waitTicks(2);
+			context.takeScreenshot("rl-16-biome-window");
+			TestUi.button(context, "cherry_grove");
 			context.waitTicks(10);
+			context.runOnClient(mc -> Editor.tool = Editor.Tool.PLACE);
 			boolean cherry = srv.computeOnServer(s -> s.overworld().getBiome(new BlockPos(x + 2, y, z + 8)).is(Biomes.CHERRY_GROVE));
-			check(cherry, "/lab biome paints cherry grove on the selection");
+			check(cherry, "Biome… then picking cherry_grove paints it on the selection");
 			check(context.computeOnClient(mc -> BiomeZones.biomeAt(new BlockPos(x + 2, y, z + 8)).equals("minecraft:cherry_grove")), "the client sees the new biome (for the status panel)");
 
 			// 4. Materials.

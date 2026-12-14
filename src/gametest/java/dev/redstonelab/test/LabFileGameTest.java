@@ -137,18 +137,32 @@ public class LabFileGameTest implements FabricClientGameTest {
 			sp.getServer().runCommand("setblock " + x + " " + (y + 1) + " " + z + " minecraft:repeater[delay=4,facing=south]");
 			context.waitTicks(5);
 
+			TestUi.init();
+			context.getInput().pressKey(LabKeys.freeCam);
+			context.waitTicks(3);
 			context.runOnClient(mc -> {
+				Editor.tool = Editor.Tool.SELECT;
 				Editor.corner1 = new BlockPos(x, y, z);
 				Editor.corner2 = new BlockPos(x + 2, y + 1, z);
-				mc.player.connection.sendCommand("lab export rl_cmd");
 			});
+			TestUi.toolbar(context, "Export…");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.redstonelab.LabExportScreen), "Export… in the Select row opens the export window");
+			context.getInput().typeChars("rl_cmd");
+			context.waitTicks(2);
+			context.takeScreenshot("rl-14-export-window");
+			TestUi.button(context, "Save");
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.litematic"))), "/lab export writes the .litematic file");
-			check(context.computeOnClient(mc -> SchematicFiles.list().contains("rl_cmd.litematic")), "/lab list sees the file");
+			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.litematic"))), "typing a name and clicking Save writes the .litematic file");
+			check(context.computeOnClient(mc -> mc.gui.screen() == null), "the export window closes after saving");
 
-			context.runOnClient(mc -> mc.player.connection.sendCommand("lab import rl_cmd"));
+			TestUi.toolbar(context, "Import…");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.redstonelab.LabListScreen), "Import… opens the file list");
+			context.getInput().typeChars("rl_cmd");
+			context.waitTicks(2);
+			context.takeScreenshot("rl-15-import-window");
+			TestUi.button(context, "rl_cmd.litematic");
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "/lab import loads 4 blocks into the paste hologram");
+			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "picking the file loads 4 blocks into the paste preview");
 
 			context.runOnClient(mc -> {
 				Editor.grabbed = true;

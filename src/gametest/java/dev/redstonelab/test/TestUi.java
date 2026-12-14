@@ -1,0 +1,59 @@
+package dev.redstonelab.test;
+
+import org.lwjgl.glfw.GLFW;
+
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.Screen;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+
+import dev.redstonelab.LabToolbar;
+
+/** Clicks the lab's header bar (holding Alt, like a player) and buttons in its windows. */
+@SuppressWarnings("UnstableApiUsage")
+final class TestUi {
+	private TestUi() {
+	}
+
+	private static volatile Screen last;
+	private static boolean registered;
+
+	static void init() {
+		if (registered) return;
+		registered = true;
+		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> last = screen);
+	}
+
+	private static void clickAt(ClientGameTestContext context, double guiX, double guiY) {
+		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(guiX * scale, guiY * scale);
+		context.waitTick();
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+	}
+
+	/** Hold Alt, click a header bar button, let go of Alt (a window the button opens stays open). */
+	static void toolbar(ClientGameTestContext context, String label) {
+		context.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+		context.waitTicks(3);
+		double[] c = context.computeOnClient(mc -> LabToolbar.center(label));
+		if (c == null) throw new AssertionError("no toolbar button " + label);
+		clickAt(context, c[0], c[1]);
+		context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+		context.waitTicks(3);
+	}
+
+	/** Click a button in the open window whose label starts with the text. */
+	static void button(ClientGameTestContext context, String labelStart) {
+		int[] c = context.computeOnClient(mc -> {
+			for (AbstractWidget w : Screens.getWidgets(last)) {
+				if (w.getMessage().getString().startsWith(labelStart)) return new int[]{w.getX() + w.getWidth() / 2, w.getY() + w.getHeight() / 2};
+			}
+			return null;
+		});
+		if (c == null) throw new AssertionError("no button " + labelStart + " in the open window");
+		clickAt(context, c[0], c[1]);
+	}
+}

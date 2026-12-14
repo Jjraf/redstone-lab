@@ -99,8 +99,6 @@ public class LabProbeGameTest implements FabricClientGameTest {
 			long after = context.computeOnClient(mc -> probe(dest).in.getOrDefault(Items.COBBLESTONE, 0L));
 			check(!context.computeOnClient(mc -> RunMode.isRunning()) && after == in && context.computeOnClient(mc -> RunMode.hasStats()),
 					"after the run stops and reverts, the stats stay as the last run's");
-			context.runOnClient(mc -> mc.player.connection.sendCommand("lab stats"));
-			context.waitTicks(2);
 			context.getInput().pressKey(LabKeys.freeCam);
 			context.waitTicks(2);
 			log("ALL PROBE CHECKS PASSED");
