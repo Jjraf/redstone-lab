@@ -130,6 +130,17 @@ public final class LabToolbar {
 		return false;
 	}
 
+	/** Center of the button whose label starts with the given text, in GUI units (for tests). Null when not shown. */
+	public static double[] center(String labelStart) {
+		for (Placed p : placed) {
+			if (p.button().label().startsWith(labelStart)) {
+				float s = LabConfig.hudScale;
+				return new double[]{(p.x() + p.w() / 2.0) * s, (p.y() + p.h() / 2.0) * s};
+			}
+		}
+		return null;
+	}
+
 	static boolean isOver(double mx, double my) {
 		return my < HEIGHT;
 	}
