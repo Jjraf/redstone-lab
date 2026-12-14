@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 
 /**
  * Draws the lab's overlays in the world: work plane grid, cursor, selection box,
@@ -46,7 +46,7 @@ public final class LabRenderer {
 	/** Tests: log this many frames' camera positions. */
 	public static int debugFrames;
 
-	public static void render(LevelSubmitContext context) {
+	public static void render(LevelRenderContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		boolean labVisible = FreeCam.isActive() || RunMode.isRunning();
@@ -196,7 +196,7 @@ public final class LabRenderer {
 	private static final Direction[] FACES_AND_NULL = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
 
 	/** The paste preview as see-through real blocks (textures at about 60% opacity), like Litematica's ghost blocks. */
-	private static void drawHologramModels(LevelSubmitContext context, PoseStack poseStack) {
+	private static void drawHologramModels(LevelRenderContext context, PoseStack poseStack) {
 		Clipboard clip = Editor.clipboard;
 		if (clip.blockCount() > MAX_MODEL_BLOCKS) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -251,7 +251,7 @@ public final class LabRenderer {
 	}
 
 	/** Floating labels: infinite source items, and the power overlay's signal numbers. */
-	private static void drawLabels(LevelSubmitContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
+	private static void drawLabels(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
 		for (var e : InfiniteSources.all().entrySet()) {
 			BlockPos p = e.getKey();
 			label(context, poseStack, cam, p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5, "∞ " + Materials.name(e.getValue()));
@@ -261,7 +261,7 @@ public final class LabRenderer {
 		}
 	}
 
-	private static void label(LevelSubmitContext context, PoseStack poseStack, CameraRenderState cam, double x, double y, double z, String text) {
+	private static void label(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, double x, double y, double z, String text) {
 		poseStack.pushPose();
 		poseStack.translate(x, y, z);
 		context.submitNodeCollector().submitNameTag(poseStack, Vec3.ZERO, 0, Component.literal(text), true, FULL_BRIGHT, cam);
