@@ -1,4 +1,6 @@
-net.minecraft.server.level.ServerPlayerGameMode
-net.minecraft.world.item.context.BlockPlaceContext
-net.minecraft.world.entity.player.Inventory
-net.minecraft.client.gui.components.events.GuiEventListener
+net.minecraft.server.commands.FillBiomeCommand
+net.minecraft.world.level.chunk.ChunkAccess
+net.minecraft.server.level.ChunkMap
+net.minecraft.world.level.biome.BiomeResolver
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
