@@ -25,7 +25,8 @@ public final class PowerOverlay {
 	}
 
 	public static boolean enabled;
-	public static final int RADIUS = 10;
+	public static final int RADIUS = 12;
+	public static final int RADIUS_Y = 8;
 
 	public record Label(double x, double y, double z, String text) {
 	}
@@ -43,19 +44,22 @@ public final class PowerOverlay {
 		LabHud.toast(enabled ? "Power overlay on: numbers are signal strength" : "Power overlay off");
 	}
 
-	/** Recomputed every client tick around the cursor (free cam) or the player. */
+	/**
+	 * Recomputed every client tick around the camera (free cam) or the player. Centred on where you are, not where the
+	 * cursor points, so it doesn't jump around (and flicker) as you look across far and near blocks.
+	 */
 	public static void clientTick() {
 		if (!enabled) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;
 		BlockPos center;
-		if (FreeCam.isActive()) center = Editor.hitBlock != null ? Editor.hitBlock : BlockPos.containing(FreeCam.eyePos());
+		if (FreeCam.isActive()) center = BlockPos.containing(FreeCam.eyePos());
 		else center = mc.player.blockPosition();
 
 		List<Label> ls = new ArrayList<>();
 		List<AABB> pw = new ArrayList<>();
 		List<AABB> ac = new ArrayList<>();
-		for (BlockPos p : BlockPos.betweenClosed(center.offset(-RADIUS, -RADIUS, -RADIUS), center.offset(RADIUS, RADIUS, RADIUS))) {
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-RADIUS, -RADIUS_Y, -RADIUS), center.offset(RADIUS, RADIUS_Y, RADIUS))) {
 			BlockState s = mc.level.getBlockState(p);
 			if (s.isAir()) continue;
 			if (s.getBlock() instanceof RedStoneWireBlock) {

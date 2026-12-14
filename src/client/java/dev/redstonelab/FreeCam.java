@@ -119,14 +119,6 @@ public final class FreeCam {
 		syncOld(camera);
 	}
 
-	/** Move along the look direction (mouse wheel). */
-	public static void dolly(double blocks) {
-		if (!isActive()) return;
-		Vec3 look = camera.getLookAngle();
-		camera.setPos(camera.getX() + look.x * blocks, camera.getY() + look.y * blocks, camera.getZ() + look.z * blocks);
-		syncOld(camera);
-	}
-
 	public static void changeSpeed(int steps) {
 		speed = Mth.clamp(speed * Math.pow(1.25, steps), 0.1, 20.0);
 	}

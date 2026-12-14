@@ -23,8 +23,7 @@ In free cam a bar runs across the top: tools (Place, Select, Probe), Copy / Cut 
 | C | Free cam on / off |
 | WASD, Space, Shift | Move camera (your normal movement keys) |
 | Ctrl (sprint key) | Move 4× faster |
-| Mouse wheel | Move forward / back along the view |
-| 1–9, Alt + wheel | Pick a hotbar slot (the lab shows its own hotbar in free cam) |
+| Mouse wheel, 1–9 | Pick a hotbar slot (the lab shows its own hotbar in free cam) |
 | Ctrl + wheel, `=` / `-` | Camera speed |
 | PgUp / PgDn | Work plane up / down (or nudge a selection or paste) |
 | N | Place tool: right click places the held block, left click removes |
@@ -95,7 +94,7 @@ Select an area and run `/lab biome cherry_grove` (Tab completes biome names). Mi
 
 ## Power overlay and tick stepping
 
-**I** toggles the power overlay around where you look: redstone dust shows its signal strength, powered blocks are tinted red, and switched-on parts (repeaters, comparators, lamps, pistons, trapdoors, observers) get an orange outline.
+**I** toggles the power overlay around you (12 blocks sideways, 8 up and down): redstone dust shows its signal strength, powered blocks are tinted red, and switched-on parts (repeaters, comparators, lamps, pistons, trapdoors, observers) get an orange outline.
 When you step a paused run (period), every block that changed during that step gets a **yellow outline** until the next step.
 
 ## Drop counter
