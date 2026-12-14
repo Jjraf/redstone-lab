@@ -78,7 +78,7 @@ public final class InfiniteSources {
 
 		Button[] holder = new Button[1];
 		holder[0] = Button.builder(label(pos), b -> toggle(mc, acs, pos, holder[0]))
-				.bounds(4, 4, 130, 20)
+				.bounds(width / 2 - 65, Math.max(4, height / 2 - 111 - 24), 130, 20)
 				.build();
 		Screens.getWidgets(screen).add(holder[0]);
 	}

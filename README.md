@@ -78,7 +78,7 @@ Right click works like creative: on a chest, lever, button, repeater, trapdoor o
 
 ## Infinite sources
 
-Open a chest, barrel, hopper or dispenser holding exactly **one kind of item** and click **Infinite source** (top left of the screen). Every slot then stays full of that item, double chests included: infinite bone meal, fuel, anything. Click again to turn it off. Sources have a green outline and an ∞ label.
+Open a chest, barrel, hopper or dispenser holding exactly **one kind of item** and click **Infinite source** (just above the chest window). Every slot then stays full of that item, double chests included: infinite bone meal, fuel, anything. Click again to turn it off. Sources have a green outline and an ∞ label.
 
 ## Biome zones
 
@@ -90,7 +90,7 @@ Select an area and run `/lab biome cherry_grove` (Tab completes biome names). Mi
 
 ## Power overlay and tick stepping
 
-**I** toggles the power overlay around where you look: redstone dust shows its signal strength, powered blocks are tinted red with the strongest signal reaching them, and switched-on parts (repeaters, comparators, lamps, pistons, trapdoors, observers) get an orange outline.
+**I** toggles the power overlay around where you look: redstone dust shows its signal strength, powered blocks are tinted red, and switched-on parts (repeaters, comparators, lamps, pistons, trapdoors, observers) get an orange outline.
 When you step a paused run (period), every block that changed during that step gets a **yellow outline** until the next step.
 
 ## Drop counter

@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Power overlay (I): around where you look, shows redstone signal strength.
  *  - redstone dust: its power level as a number
- *  - solid blocks that are powered: red tint and the strongest signal reaching them
+ *  - solid blocks that are powered: red tint
  *  - components that are switched on (repeaters, comparators, lamps, pistons, trapdoors, doors, observers...): orange outline
  */
 public final class PowerOverlay {
@@ -69,10 +69,7 @@ public final class PowerOverlay {
 			if (on) ac.add(new AABB(p).inflate(0.025));
 			if (s.isRedstoneConductor(mc.level, p)) {
 				int signal = mc.level.getBestNeighborSignal(p);
-				if (signal > 0) {
-					pw.add(new AABB(p).inflate(0.01));
-					ls.add(new Label(p.getX() + 0.5, p.getY() + 1.15, p.getZ() + 0.5, Integer.toString(signal)));
-				}
+				if (signal > 0) pw.add(new AABB(p).inflate(0.01));
 			}
 		}
 		labels = ls;
