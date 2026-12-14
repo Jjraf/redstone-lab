@@ -28,7 +28,9 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(LabInput::startTick);
 
 		LevelRenderEvents.START_MAIN.register(context -> FreeCam.onFrame());
-		LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(LabRenderer::render);
+		// Overlays are added while Minecraft collects this frame's things to draw. Adding them later (after the
+		// terrain) put them into the next frame, so they trailed a frame behind the blocks while moving.
+		LevelRenderEvents.COLLECT_SUBMITS.register(LabRenderer::render);
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), LabHud::extract);
 

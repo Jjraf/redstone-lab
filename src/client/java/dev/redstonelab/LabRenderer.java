@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 
 /**
  * Draws the lab's overlays in the world: work plane grid, cursor, selection box,
@@ -43,57 +43,19 @@ public final class LabRenderer {
 		return ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
 	}
 
-	private static java.lang.reflect.Method cameraGetter, cameraPos;
-	private static boolean cameraLooked;
-
-	/** Position of Minecraft's main camera, looked up once by type so it doesn't depend on method names. */
-	private static Vec3 liveCamera(Minecraft mc) {
-		try {
-			if (!cameraLooked) {
-				cameraLooked = true;
-				for (java.lang.reflect.Method m : mc.gameRenderer.getClass().getMethods()) {
-					if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("Camera")) {
-						cameraGetter = m;
-						break;
-					}
-				}
-				if (cameraGetter != null) {
-					for (String name : new String[]{"position", "getPosition"}) {
-						try {
-							java.lang.reflect.Method m = cameraGetter.getReturnType().getMethod(name);
-							if (m.getReturnType() == Vec3.class) {
-								cameraPos = m;
-								break;
-							}
-						} catch (NoSuchMethodException ignored) {
-						}
-					}
-				}
-			}
-			if (cameraGetter == null || cameraPos == null) return null;
-			return (Vec3) cameraPos.invoke(cameraGetter.invoke(mc.gameRenderer));
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
-
 	/** Tests: log this many frames' camera positions. */
 	public static int debugFrames;
 
-	public static void render(LevelRenderContext context) {
+	public static void render(LevelSubmitContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		boolean labVisible = FreeCam.isActive() || RunMode.isRunning();
 		if (!labVisible && !PowerOverlay.enabled && InfiniteSources.all().isEmpty()) return;
 
-		// The live camera Minecraft draws the terrain from this frame. The render state's copy can be a frame old,
-		// which made overlays slide off their blocks while moving.
-		Vec3 stateCam = context.levelState().cameraRenderState.pos;
-		Vec3 live = liveCamera(mc);
-		Vec3 cam = live != null ? live : stateCam;
+		Vec3 cam = context.levelState().cameraRenderState.pos;
 		if (debugFrames > 0) {
 			debugFrames--;
-			System.out.println("[RL-TEST] frame state cam " + stateCam + " live cam " + live);
+			System.out.println("[RL-TEST] frame cam " + cam);
 		}
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
@@ -234,7 +196,7 @@ public final class LabRenderer {
 	private static final Direction[] FACES_AND_NULL = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
 
 	/** The paste preview as see-through real blocks (textures at about 60% opacity), like Litematica's ghost blocks. */
-	private static void drawHologramModels(LevelRenderContext context, PoseStack poseStack) {
+	private static void drawHologramModels(LevelSubmitContext context, PoseStack poseStack) {
 		Clipboard clip = Editor.clipboard;
 		if (clip.blockCount() > MAX_MODEL_BLOCKS) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -289,7 +251,7 @@ public final class LabRenderer {
 	}
 
 	/** Floating labels: infinite source items, and the power overlay's signal numbers. */
-	private static void drawLabels(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
+	private static void drawLabels(LevelSubmitContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
 		for (var e : InfiniteSources.all().entrySet()) {
 			BlockPos p = e.getKey();
 			label(context, poseStack, cam, p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5, "∞ " + Materials.name(e.getValue()));
@@ -299,7 +261,7 @@ public final class LabRenderer {
 		}
 	}
 
-	private static void label(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, double x, double y, double z, String text) {
+	private static void label(LevelSubmitContext context, PoseStack poseStack, CameraRenderState cam, double x, double y, double z, String text) {
 		poseStack.pushPose();
 		poseStack.translate(x, y, z);
 		context.submitNodeCollector().submitNameTag(poseStack, Vec3.ZERO, 0, Component.literal(text), true, FULL_BRIGHT, cam);
