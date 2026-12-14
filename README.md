@@ -27,7 +27,8 @@ In free cam two rows run across the top. Top row: tools (Place, Select, Probe), 
 | Ctrl + wheel, `=` / `-` | Camera speed |
 | PgUp / PgDn | Work plane up / down (or nudge a selection or paste) |
 | N | Place tool: right click places the held block, left click removes |
-| B | Select tool: left click sets corner 1, right click corner 2 |
+| B | Select tool: left click sets corner 1 (red), right click corner 2 (blue), like Litematica |
+| Alt + scroll | Move the last corner you set (or the paste) one block toward where you look, up/down included; scroll down moves it back |
 | R / Shift+R | Rotate the held block's facing, the block under the cursor, or the paste |
 | V | Flip top / bottom half (slabs, stairs, trapdoors) |
 | Ctrl+C / Ctrl+X | Copy / cut the selection |
@@ -56,7 +57,7 @@ Free cam on = **Edit**: the world's time is frozen (vanilla tick freeze), so not
 | Y | Keep in design: the block you look at keeps its new state after the run |
 
 The lab area is your selection plus 4 blocks around it, or 32 blocks around you when nothing is selected (red outline).
-Stopping restores blocks, chest and hopper contents, and removes items and mobs that appeared during the run.
+Run is a time save: stopping puts back every block that changed anywhere during the run (levers, lamps, pistons, crops, water), every container's contents, and removes every item and mob that appeared during it. Only blocks you marked "keep" stay as they are.
 You can switch to player mode (C) during a run to walk around and flick levers. Closing the world mid-run reverts first.
 
 ## Probes and Run stats
@@ -97,6 +98,23 @@ With a selection, press **O** while not looking at a container: the selection be
 ## Panel size
 
 **⚙** in the top row: **Panel size** makes the lab's panels and text smaller or bigger without touching Minecraft's GUI scale (saved in `config/redstonelab.properties`).
+
+## Familiar from other mods
+
+Where a feature already exists in a popular mod, Redstone Lab copies how it behaves so it feels the same:
+
+| Feature | Works like |
+|---|---|
+| Free cam (fly the camera, body stays put) | Freecam mod / Tweakeroo free camera |
+| Selection box, red/blue corners, Alt + scroll to move a corner or the paste | Litematica area selection |
+| Paste ghost (translucent blocks, blue overlay), material list, `.litematic` files | Litematica schematic placement |
+| Copy, cut, paste, fill, clear, undo/redo, rotate/mirror the clipboard | WorldEdit / Axiom |
+| Rotate a block before placing it | Axiom / Tweakeroo flexible placement |
+| Freeze, step one tick, speed up | Vanilla `/tick freeze`, `/tick step`, `/tick rate`, `/tick sprint` |
+| Probes and the drop counter (items per hour) | Carpet hopper counters |
+| Biome zones | Vanilla `/fillbiome` |
+
+Redstone Lab's own: Run with full revert, infinite sources, power overlay, step outline, the header bar.
 
 ## Compatibility
 
