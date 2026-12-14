@@ -117,7 +117,10 @@ public class LabBuildGameTest implements FabricClientGameTest {
 			});
 
 			// 6. Holding right click keeps placing (every 4 ticks), building a column toward the camera.
-			context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
+			context.runOnClient(mc -> {
+				mc.player.getInventory().setSelectedSlot(1);
+				Editor.planeY = feet.getY(); // back on the ground (the previous step moved it up)
+			});
 			BlockPos base = new BlockPos(x + 3, y - 1, z);
 			aim(context, base.getX() + 0.5, y + 12, base.getZ() + 0.5, 0, 90);
 			context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
