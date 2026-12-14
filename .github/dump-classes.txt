@@ -1,4 +1,2 @@
+net.minecraft.client.gui.components.EditBox
 net.minecraft.client.gui.screens.Screen
-net.minecraft.client.Minecraft
-net.minecraft.client.input.MouseButtonEvent
-net.minecraft.client.MouseHandler
