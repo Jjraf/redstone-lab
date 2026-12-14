@@ -43,6 +43,14 @@ public class LabCursorScreen extends Screen {
 		return true;
 	}
 
+	/** Alt + scroll: move the last corner (or the paste) toward where you look, like Litematica. */
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		int steps = (int) Math.signum(scrollY);
+		Editor.scrollNudge(steps);
+		return true;
+	}
+
 	@Override
 	public void removed() {
 		LabHud.setMouse(-1, -1);

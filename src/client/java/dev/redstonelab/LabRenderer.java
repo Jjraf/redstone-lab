@@ -37,6 +37,12 @@ public final class LabRenderer {
 	private static final int REMOVE = argb(0.9f, 0.9f, 0.3f, 0.3f);
 	private static final int SELECTION_EDGE = argb(0.85f, 1f, 1f, 1f);
 	private static final int SELECTION_FILL = argb(0.04f, 1f, 1f, 1f);
+	private static final int CORNER1 = argb(1f, 1f, 0.27f, 0.27f);
+	private static final int CORNER1_FILL = argb(0.12f, 1f, 0.27f, 0.27f);
+	private static final int CORNER1_FILL_ACTIVE = argb(0.25f, 1f, 0.27f, 0.27f);
+	private static final int CORNER2 = argb(1f, 0.3f, 0.55f, 1f);
+	private static final int CORNER2_FILL = argb(0.12f, 0.3f, 0.55f, 1f);
+	private static final int CORNER2_FILL_ACTIVE = argb(0.25f, 0.3f, 0.55f, 1f);
 	private static final int GRID = argb(0.22f, 1f, 1f, 1f);
 	private static final int HOLO_EDGE = argb(0.9f, 0.67f, 0.92f, 1f);
 	private static final int AXIS_X = argb(1f, 0.9f, 0.28f, 0.3f);
@@ -150,6 +156,12 @@ public final class LabRenderer {
 		AABB area = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(0.01);
 		box(pose, buffer, area, SELECTION_FILL);
 		edges(pose, buffer, area, SELECTION_EDGE);
+		// Corners like Litematica: corner 1 red, corner 2 blue; the one Alt + scroll moves is drawn brighter.
+		AABB c1 = new AABB(Editor.corner1).inflate(0.03), c2 = new AABB(Editor.corner2).inflate(0.03);
+		box(pose, buffer, c1, Editor.lastCorner == 1 ? CORNER1_FILL_ACTIVE : CORNER1_FILL);
+		edges(pose, buffer, c1, CORNER1, Editor.lastCorner == 1 ? 3f : 2f);
+		box(pose, buffer, c2, Editor.lastCorner == 2 ? CORNER2_FILL_ACTIVE : CORNER2_FILL);
+		edges(pose, buffer, c2, CORNER2, Editor.lastCorner == 2 ? 3f : 2f);
 	}
 
 	private static final int OVERLAY_FILL = argb(0.16f, 0.45f, 0.8f, 1f);

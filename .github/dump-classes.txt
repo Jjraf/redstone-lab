@@ -1,2 +1,4 @@
-net.minecraft.client.gui.components.EditBox
-net.minecraft.client.gui.screens.Screen
+net.minecraft.world.level.chunk.LevelChunk
+net.minecraft.world.level.block.entity.BlockEntity
+net.minecraft.world.ticks.LevelTicks
+net.minecraft.server.level.ServerLevel

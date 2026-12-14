@@ -36,6 +36,10 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		ClientHotbarScrollEvents.ALLOW.register((inventory, currentSlot, newSlot, xOffset, yOffset) -> {
 			if (!FreeCam.isActive()) return true;
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+			if (LabInput.alt(mc)) {
+				Editor.scrollNudge((int) Math.signum(yOffset));
+				return false;
+			}
 			if (!LabInput.ctrl(mc)) return true;
 			int dir = (int) Math.signum(yOffset);
 			if (dir != 0) FreeCam.changeSpeed(dir);
@@ -48,6 +52,14 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		// Probes count items, and infinite sources refill, on the singleplayer server's own thread every game tick.
 		ServerTickEvents.END_SERVER_TICK.register(Probes::serverTick);
 		ServerTickEvents.END_SERVER_TICK.register(InfiniteSources::serverTick);
+
+		// Run's time save: entities spawned during a run (not loaded from disk) are removed when it stops.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (RunJournal.isRecording() && !(entity instanceof net.minecraft.world.entity.player.Player)
+					&& !((net.fabricmc.fabric.api.event.lifecycle.v1.EntityLoadData) entity).isLoadedFromDisk()) {
+				RunJournal.onEntitySpawned(entity, level);
+			}
+		});
 
 		// Infinite source button in container screens; remember which container block was opened.
 		ScreenEvents.AFTER_INIT.register(InfiniteSources::onScreenInit);

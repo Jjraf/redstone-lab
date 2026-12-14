@@ -51,6 +51,8 @@ public final class Editor {
 
 	public static @Nullable BlockPos corner1;
 	public static @Nullable BlockPos corner2;
+	/** Which corner was set last (1 or 2): Alt + scroll moves that one, like Litematica. */
+	public static int lastCorner = 2;
 
 	public static @Nullable Clipboard clipboard;
 	public static boolean pasting;
@@ -248,6 +250,7 @@ public final class Editor {
 			if (p != null) {
 				corner1 = p;
 				if (corner2 == null) corner2 = p;
+				lastCorner = 1;
 			}
 			return;
 		}
@@ -272,6 +275,7 @@ public final class Editor {
 			if (p != null) {
 				corner2 = p;
 				if (corner1 == null) corner1 = p;
+				lastCorner = 2;
 			}
 			return;
 		}
@@ -375,6 +379,31 @@ public final class Editor {
 		} else if (dir.getAxis() == Direction.Axis.Y) {
 			planeY += dir.getStepY();
 			LabHud.toast("Work plane Y " + planeY);
+		}
+	}
+
+	/** The axis direction closest to where the camera looks, up and down included (as Litematica does). */
+	public static Direction lookDirection() {
+		Vec3 look = FreeCam.isActive() ? FreeCam.camera().getLookAngle() : Minecraft.getInstance().player.getLookAngle();
+		return Direction.getApproximateNearest(look.x, look.y, look.z);
+	}
+
+	/**
+	 * Alt + scroll, like Litematica: scrolling up moves the last corner you set (or the whole paste) one block toward
+	 * where you look; scrolling down moves it the other way.
+	 */
+	public static void scrollNudge(int steps) {
+		if (steps == 0) return;
+		Direction d = lookDirection();
+		if (steps < 0) d = d.getOpposite();
+		for (int i = 0; i < Math.abs(steps); i++) {
+			if (pasting) {
+				grabbed = true;
+				pasteOrigin = pasteOrigin.relative(d);
+			} else if (hasSelection()) {
+				if (lastCorner == 1) corner1 = corner1.relative(d);
+				else corner2 = corner2.relative(d);
+			}
 		}
 	}
 

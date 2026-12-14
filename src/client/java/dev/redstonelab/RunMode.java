@@ -144,6 +144,7 @@ public final class RunMode {
 
 		var dimension = mc.level.dimension();
 		BlockPos min = areaMin;
+		BlockPos journalCenter = FreeCam.isActive() ? BlockPos.containing(FreeCam.eyePos()) : mc.player.blockPosition();
 		Vec3i size = new Vec3i(areaMax.getX() - areaMin.getX() + 1, areaMax.getY() - areaMin.getY() + 1, areaMax.getZ() - areaMin.getZ() + 1);
 		onServer(server -> {
 			ServerLevel level = server.getLevel(dimension);
@@ -151,6 +152,9 @@ public final class RunMode {
 			StructureTemplate t = new StructureTemplate();
 			t.fillFromWorld(level, min, size, true, List.of());
 			snapshot = t;
+			// The time save: every block changed anywhere, every container's contents, every entity spawned.
+			int chunkRadius = Math.max(2, server.getPlayerList().getViewDistance());
+			RunJournal.start(level, journalCenter, chunkRadius);
 			ServerTickRateManager rate = server.tickRateManager();
 			rate.setTickRate(SPEEDS[0]);
 			rate.setFrozen(false);
@@ -194,6 +198,7 @@ public final class RunMode {
 			for (Entity e : level.getEntities((Entity) null, box, e -> !(e instanceof Player))) e.discard();
 
 			t.placeInWorld(level, min, min, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
+			RunJournal.revert();
 			for (Map.Entry<BlockPos, BlockState> k : kept.entrySet()) level.setBlock(k.getKey(), k.getValue(), Block.UPDATE_CLIENTS);
 		}
 		rate.setFrozen(refreeze);
@@ -284,5 +289,6 @@ public final class RunMode {
 		snapshot = null;
 		hasStats = false;
 		keep.clear();
+		RunJournal.reset();
 	}
 }
