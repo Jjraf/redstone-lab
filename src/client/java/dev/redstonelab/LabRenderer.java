@@ -7,7 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -61,7 +64,24 @@ public final class LabRenderer {
 		if (labVisible && Editor.pasting && Editor.clipboard != null) drawHologramModels(context, poseStack);
 		drawLabels(context, poseStack, camState, mc, labVisible);
 
+		// Two passes over the same drawing code: filled shapes, then crisp lines for every outline (like Litematica).
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugFilledBox(), (pose, buffer) -> {
+			linePass = false;
+			drawAll(pose, buffer, mc, labVisible);
+		});
+		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+			linePass = true;
+			drawAll(pose, buffer, mc, labVisible);
+			linePass = false;
+		});
+
+		poseStack.popPose();
+	}
+
+	/** True while the lines pass runs: outlines draw only then, fills only in the other pass. */
+	private static boolean linePass;
+
+	private static void drawAll(PoseStack.Pose pose, VertexConsumer buffer, Minecraft mc, boolean labVisible) {
 			drawSources(pose, buffer);
 			if (PowerOverlay.enabled) PowerOverlay.drawBoxes(pose, buffer);
 			if (!labVisible) return;
@@ -75,9 +95,6 @@ public final class LabRenderer {
 			}
 			drawRun(pose, buffer);
 			drawProbes(pose, buffer);
-		});
-
-		poseStack.popPose();
 	}
 
 	private static final int RUN_EDGE = argb(0.85f, 0.9f, 0.28f, 0.3f);
@@ -108,9 +125,9 @@ public final class LabRenderer {
 		double t = 0.015;
 		for (int i = -r; i <= r + 1; i++) {
 			double x = center.getX() + i;
-			box(pose, buffer, new AABB(x - t, y, center.getZ() - r, x + t, y + t, center.getZ() + r + 1), GRID);
+			line(pose, buffer, x, y, center.getZ() - r, x, y, center.getZ() + r + 1, GRID, 1.0f);
 			double z = center.getZ() + i;
-			box(pose, buffer, new AABB(center.getX() - r, y, z - t, center.getX() + r + 1, y + t, z + t), GRID);
+			line(pose, buffer, center.getX() - r, y, z, center.getX() + r + 1, y, z, GRID, 1.0f);
 		}
 	}
 
@@ -133,52 +150,92 @@ public final class LabRenderer {
 		edges(pose, buffer, area, SELECTION_EDGE);
 	}
 
+	private static final int OVERLAY_FILL = argb(0.16f, 0.45f, 0.8f, 1f);
+	private static final int OVERLAY_EDGE = argb(0.55f, 0.55f, 0.85f, 1f);
+
+	/** Paste preview, like Litematica's missing-block overlay: a faint light-blue box and thin outline on every block. */
 	private static void drawPaste(PoseStack.Pose pose, VertexConsumer buffer, Minecraft mc) {
 		if (!Editor.pasting || Editor.clipboard == null) return;
 		Clipboard clip = Editor.clipboard;
 		BlockPos o = Editor.pasteOrigin;
-		// Big pastes skip the real block models (too heavy), so they get tinted see-through cubes instead.
-		if (clip.blockCount() > MAX_MODEL_BLOCKS) {
-			for (Clipboard.Entry e : clip.entries()) {
-				BlockPos p = o.offset(e.offset());
-				int tinted = mix(e.state().getMapColor(mc.level, p).col, 0x6ECDFF, 0.35f);
-				box(pose, buffer, new AABB(p).deflate(0.02), (0x60 << 24) | tinted);
-			}
+		java.util.Set<BlockPos> filled = new java.util.HashSet<>();
+		for (Clipboard.Entry e : clip.entries()) filled.add(e.offset());
+		for (Clipboard.Entry e : clip.entries()) {
+			BlockPos p = o.offset(e.offset());
+			AABB a = new AABB(p).inflate(0.002);
+			if (!linePass) faces(pose, buffer, a, OVERLAY_FILL, e.offset(), filled);
+			edges(pose, buffer, a, OVERLAY_EDGE, 1.0f);
 		}
 		AABB bounds = new AABB(o.getX(), o.getY(), o.getZ(), o.getX() + clip.sizeX(), o.getY() + clip.sizeY(), o.getZ() + clip.sizeZ()).inflate(0.01);
-		edges(pose, buffer, bounds, HOLO_EDGE);
+		edges(pose, buffer, bounds, HOLO_EDGE, 2.0f);
 
 		// Small axis arrows floating just above the paste's corner, so blocks never hide them.
-		double x = o.getX(), y = o.getY() + clip.sizeY() + 0.25, z = o.getZ(), len = 0.8, w = 0.02;
-		box(pose, buffer, new AABB(x, y - w, z - w, x + len, y + w, z + w), AXIS_X);
-		box(pose, buffer, new AABB(x - w, y, z - w, x + w, y + len, z + w), AXIS_Y);
-		box(pose, buffer, new AABB(x - w, y - w, z, x + w, y + w, z + len), AXIS_Z);
+		double x = o.getX(), y = o.getY() + clip.sizeY() + 0.25, z = o.getZ(), len = 0.8;
+		line(pose, buffer, x, y, z, x + len, y, z, AXIS_X, 4f);
+		line(pose, buffer, x, y, z, x, y + len, z, AXIS_Y, 4f);
+		line(pose, buffer, x, y, z, x, y, z + len, AXIS_Z, 4f);
+	}
+
+	/** Only the faces that don't touch another block of the paste, so the overlay reads as one shape. */
+	private static void faces(PoseStack.Pose pose, VertexConsumer b, AABB a, int c, BlockPos rel, java.util.Set<BlockPos> filled) {
+		double x0 = a.minX, y0 = a.minY, z0 = a.minZ, x1 = a.maxX, y1 = a.maxY, z1 = a.maxZ;
+		if (!filled.contains(rel.north())) { v(pose, b, x0, y0, z0, c); v(pose, b, x1, y0, z0, c); v(pose, b, x1, y1, z0, c); v(pose, b, x0, y1, z0, c); }
+		if (!filled.contains(rel.south())) { v(pose, b, x1, y0, z1, c); v(pose, b, x0, y0, z1, c); v(pose, b, x0, y1, z1, c); v(pose, b, x1, y1, z1, c); }
+		if (!filled.contains(rel.west())) { v(pose, b, x0, y0, z1, c); v(pose, b, x0, y0, z0, c); v(pose, b, x0, y1, z0, c); v(pose, b, x0, y1, z1, c); }
+		if (!filled.contains(rel.east())) { v(pose, b, x1, y0, z0, c); v(pose, b, x1, y0, z1, c); v(pose, b, x1, y1, z1, c); v(pose, b, x1, y1, z0, c); }
+		if (!filled.contains(rel.above())) { v(pose, b, x0, y1, z0, c); v(pose, b, x1, y1, z0, c); v(pose, b, x1, y1, z1, c); v(pose, b, x0, y1, z1, c); }
+		if (!filled.contains(rel.below())) { v(pose, b, x0, y0, z1, c); v(pose, b, x1, y0, z1, c); v(pose, b, x1, y0, z0, c); v(pose, b, x0, y0, z0, c); }
 	}
 
 	private static final int MAX_MODEL_BLOCKS = 4096;
 	private static final int FULL_BRIGHT = 0xF000F0;
-	private static final int[] WHITE_TINTS = {-1, -1, -1, -1, -1, -1, -1, -1};
 
-	/** The paste preview as real block models at their real size, inside one thin blue box. */
+	private static final int GHOST_ALPHA = 150;
+	private static final Direction[] FACES_AND_NULL = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
+
+	/** The paste preview as see-through real blocks (textures at about 60% opacity), like Litematica's ghost blocks. */
 	private static void drawHologramModels(LevelRenderContext context, PoseStack poseStack) {
 		Clipboard clip = Editor.clipboard;
 		if (clip.blockCount() > MAX_MODEL_BLOCKS) return;
 		Minecraft mc = Minecraft.getInstance();
-		RandomSource random = RandomSource.create(42L);
-		List<BlockStateModelPart> parts = new ArrayList<>();
 		BlockPos o = Editor.pasteOrigin;
-		for (Clipboard.Entry e : clip.entries()) {
-			BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(e.state());
-			if (model == null) continue;
-			parts.clear();
-			random.setSeed(42L);
-			model.collectParts(random, parts);
-			if (parts.isEmpty()) continue;
-			BlockPos p = o.offset(e.offset());
-			poseStack.pushPose();
-			poseStack.translate(p.getX(), p.getY(), p.getZ());
-			context.submitNodeCollector().submitBlockModel(poseStack, Sheets.translucentBlockItemSheet(), new ArrayList<>(parts), WHITE_TINTS, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-			poseStack.popPose();
+		context.submitNodeCollector().submitCustomGeometry(poseStack, Sheets.translucentBlockItemSheet(), (pose, buffer) -> {
+			RandomSource random = RandomSource.create(42L);
+			List<BlockStateModelPart> parts = new ArrayList<>();
+			for (Clipboard.Entry e : clip.entries()) {
+				BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(e.state());
+				if (model == null) continue;
+				parts.clear();
+				random.setSeed(42L);
+				model.collectParts(random, parts);
+				BlockPos p = o.offset(e.offset());
+				for (BlockStateModelPart part : parts) {
+					for (Direction d : FACES_AND_NULL) {
+						for (BakedQuad q : part.getQuads(d)) quad(pose, buffer, q, p);
+					}
+				}
+			}
+		});
+	}
+
+	private static void quad(PoseStack.Pose pose, VertexConsumer b, BakedQuad q, BlockPos p) {
+		Direction d = q.direction();
+		float shade = switch (d) {
+			case UP -> 1.0f;
+			case DOWN -> 0.5f;
+			case NORTH, SOUTH -> 0.8f;
+			default -> 0.6f;
+		};
+		int c = (int) (255 * shade);
+		for (int i = 0; i < 4; i++) {
+			org.joml.Vector3fc v = q.position(i);
+			long uv = q.packedUV(i);
+			b.addVertex(pose, p.getX() + v.x(), p.getY() + v.y(), p.getZ() + v.z())
+					.setColor(c, c, c, GHOST_ALPHA)
+					.setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
+					.setOverlay(OverlayTexture.NO_OVERLAY)
+					.setLight(FULL_BRIGHT)
+					.setNormal(pose, d.getStepX(), d.getStepY(), d.getStepZ());
 		}
 	}
 
@@ -240,21 +297,38 @@ public final class LabRenderer {
 		edges(pose, buffer, a, color);
 	}
 
-	/** The twelve edges of a box, each drawn as a thin bar. */
+	/** The twelve edges of a box as real lines (only in the lines pass). */
 	private static void edges(PoseStack.Pose pose, VertexConsumer buffer, AABB a, int color) {
-		double e = EDGE;
+		edges(pose, buffer, a, color, 2.0f);
+	}
+
+	private static void edges(PoseStack.Pose pose, VertexConsumer buffer, AABB a, int color, float width) {
+		if (!linePass) return;
 		double[] xs = {a.minX, a.maxX}, ys = {a.minY, a.maxY}, zs = {a.minZ, a.maxZ};
-		for (double y : ys) for (double z : zs) box(pose, buffer, new AABB(a.minX, y - e, z - e, a.maxX, y + e, z + e), color);
-		for (double x : xs) for (double z : zs) box(pose, buffer, new AABB(x - e, a.minY, z - e, x + e, a.maxY, z + e), color);
-		for (double x : xs) for (double y : ys) box(pose, buffer, new AABB(x - e, y - e, a.minZ, x + e, y + e, a.maxZ), color);
+		for (double y : ys) for (double z : zs) line(pose, buffer, a.minX, y, z, a.maxX, y, z, color, width);
+		for (double x : xs) for (double z : zs) line(pose, buffer, x, a.minY, z, x, a.maxY, z, color, width);
+		for (double x : xs) for (double y : ys) line(pose, buffer, x, y, a.minZ, x, y, a.maxZ, color, width);
+	}
+
+	private static void line(PoseStack.Pose pose, VertexConsumer b, double x0, double y0, double z0, double x1, double y1, double z1, int color, float width) {
+		if (!linePass) return;
+		float dx = (float) (x1 - x0), dy = (float) (y1 - y0), dz = (float) (z1 - z0);
+		float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (len == 0) return;
+		dx /= len;
+		dy /= len;
+		dz /= len;
+		b.addVertex(pose, (float) x0, (float) y0, (float) z0).setColor(color).setNormal(pose, dx, dy, dz).setLineWidth(width);
+		b.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(color).setNormal(pose, dx, dy, dz).setLineWidth(width);
 	}
 
 	private static void v(PoseStack.Pose pose, VertexConsumer buffer, double x, double y, double z, int color) {
 		buffer.addVertex(pose, (float) x, (float) y, (float) z).setColor(color);
 	}
 
-	/** A filled box as six quads. */
+	/** A filled box as six quads (only in the fill pass). */
 	private static void box(PoseStack.Pose pose, VertexConsumer b, AABB a, int c) {
+		if (linePass) return;
 		double x0 = a.minX, y0 = a.minY, z0 = a.minZ, x1 = a.maxX, y1 = a.maxY, z1 = a.maxZ;
 		v(pose, b, x0, y0, z0, c); v(pose, b, x1, y0, z0, c); v(pose, b, x1, y1, z0, c); v(pose, b, x0, y1, z0, c);
 		v(pose, b, x1, y0, z1, c); v(pose, b, x0, y0, z1, c); v(pose, b, x0, y1, z1, c); v(pose, b, x1, y1, z1, c);
