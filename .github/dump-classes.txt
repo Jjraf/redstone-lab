@@ -1,2 +1,4 @@
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.world.entity.player.Inventory
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.gui.screens.ChatScreen
+net.minecraft.client.Minecraft
+net.minecraft.client.input.KeyEvent
