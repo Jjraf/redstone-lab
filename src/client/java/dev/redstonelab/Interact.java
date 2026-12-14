@@ -74,15 +74,22 @@ public final class Interact {
 			var stack = sp.getMainHandItem();
 			net.minecraft.world.level.block.Block held = stack.getItem() instanceof net.minecraft.world.item.BlockItem bi ? bi.getBlock() : null;
 			WorldEdits.Snapshot before = WorldEdits.snapshot(level, pos, 2);
-			boolean wasShift = sp.isShiftKeyDown();
-			// Sneaking makes vanilla skip using the block and go straight to placing, the same as shift + right click.
-			if (forcePlace) sp.setShiftKeyDown(true);
 			labUser = true;
 			try {
-				sp.gameMode.useItemOn(sp, level, stack, InteractionHand.MAIN_HAND, hit);
+				boolean used = false;
+				if (!forcePlace) {
+					// First the block's own use (chest, lever, repeater), like a right click by hand.
+					BlockState clicked = level.getBlockState(pos);
+					InteractionResult r = clicked.useItemOn(stack, level, sp, InteractionHand.MAIN_HAND, hit);
+					if (!r.consumesAction()) r = clicked.useWithoutItem(level, sp, hit);
+					used = r.consumesAction();
+				}
+				// Otherwise the held item's own placing code: wall torches, stair halves, both halves of a door.
+				if (!used && !stack.isEmpty()) {
+					stack.useOn(new net.minecraft.world.item.context.UseOnContext(sp, InteractionHand.MAIN_HAND, hit));
+				}
 			} finally {
 				labUser = false;
-				if (forcePlace) sp.setShiftKeyDown(wasShift);
 			}
 			// A facing chosen with R wins over the one Minecraft picked.
 			if (held != null && facing != null) {
