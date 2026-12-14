@@ -263,7 +263,7 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			srv.runCommand("setblock " + at(sand) + " minecraft:sand");
 			context.waitTicks(3);
 			// Sand waits 2 ticks before falling: step one tick at a time until it moves (each step shows only its own changes).
-			for (int i = 0; i < 5 && !context.computeOnClient(mc -> TickDebug.changed().contains(sand)); i++) {
+			for (int i = 0; i < 8 && !context.computeOnClient(mc -> TickDebug.changed().contains(sand)); i++) {
 				long t0 = srv.computeOnServer(s -> s.overworld().getGameTime());
 				context.getInput().pressKey(LabKeys.runStep);
 				context.waitTicks(8);

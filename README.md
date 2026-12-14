@@ -103,7 +103,9 @@ With a selection, press **O** while not looking at a container: the selection be
 
 Placing works like by hand: Minecraft's own placement decides, so torches stick to walls, stairs and slabs follow where you aim and doors place both halves. Right click uses chests, levers and repeaters; Ctrl + right click always places. Hold a mouse button to keep placing or removing (every 4 ticks, like creative). Middle click picks the block under the cursor. Press R to choose a facing yourself; click "Facing" in the Place row to go back to auto.
 
-**The work plane** is where blocks go when the cursor points at empty air, so you can build mid-air on superflat. A real block under the cursor always wins when it is about as close as the plane. The plane follows the last block you placed; move it with Plane ▲ / ▼, PgUp / PgDn or Alt + scroll (Place tool), or "Plane to feet".
+**The work plane** is where blocks go when the cursor points at empty air, so you can build mid-air on superflat. A real block under the cursor always wins when it is about as close as the plane. The plane follows the last block you placed. Alt + scroll moves it like Litematica's mover: toward where you look (looking down, scroll up moves it down). Plane ▲ / ▼ and PgUp / PgDn always move it straight up or down; "Plane to feet" resets it.
+
+**Biomes**: select an area, Biome…, pick one: it is painted (snapped to Minecraft's 4×4×4 biome cells) with no box left behind. Ctrl+Z puts the old biomes back, Ctrl+Y paints again.
 
 ## Settings
 
