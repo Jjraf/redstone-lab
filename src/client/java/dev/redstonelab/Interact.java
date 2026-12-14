@@ -32,6 +32,8 @@ public final class Interact {
 		var uuid = mc.player.getUUID();
 		var dimension = mc.level.dimension();
 		BlockPos pos = hit.getBlockPos().immutable();
+		// Record the container before the server opens it: its screen can arrive before anything we queue afterwards.
+		if (mc.level.getBlockEntity(pos) instanceof net.minecraft.world.Container) InfiniteSources.noteOpened(pos);
 		server.execute(() -> {
 			ServerPlayer sp = server.getPlayerList().getPlayer(uuid);
 			ServerLevel level = server.getLevel(dimension);
@@ -44,11 +46,7 @@ public final class Interact {
 			}
 			boolean wasUsed = used;
 			mc.execute(() -> {
-				if (wasUsed) {
-					InfiniteSources.noteOpened(pos);
-				} else {
-					otherwise.run();
-				}
+				if (!wasUsed) otherwise.run();
 			});
 		});
 	}
