@@ -73,6 +73,9 @@ public final class RedstoneLabClient implements ClientModInitializer {
 			LabToolbar.clientTick(client);
 		});
 
+		// A new world starts clean: Place tool, work plane at your feet, no selection.
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(Editor::reset));
+
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			FreeCam.disable();
 			Editor.reset();

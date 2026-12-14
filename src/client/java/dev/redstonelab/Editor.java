@@ -102,7 +102,9 @@ public final class Editor {
 			if (t > 0 && t < reach()) planeT = t;
 		}
 
-		if (hit.getType() == HitResult.Type.BLOCK && from.distanceTo(hit.getLocation()) <= planeT) {
+		// A real block wins unless the plane is clearly in front of it: a plane lying just above your blocks
+		// must not hide them (you could not flick a lever or open a chest under it).
+		if (hit.getType() == HitResult.Type.BLOCK && from.distanceTo(hit.getLocation()) <= planeT + 1.5) {
 			hitBlock = hit.getBlockPos().immutable();
 			placeCell = hitBlock.relative(hit.getDirection());
 			lastHit = hit;

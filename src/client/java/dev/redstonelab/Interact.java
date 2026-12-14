@@ -85,9 +85,6 @@ public final class Interact {
 					used = r.consumesAction();
 				}
 				// Otherwise the held item's own placing code: wall torches, stair halves, both halves of a door.
-				if (Boolean.getBoolean("redstonelab.debug") || System.getenv("CI") != null) {
-					System.out.println("[RL-TEST] rightClick at " + pos + " face " + hit.getDirection() + " force " + forcePlace + " used " + used + " block " + level.getBlockState(pos) + " item " + stack);
-				}
 				if (!used && !stack.isEmpty()) {
 					stack.useOn(new net.minecraft.world.item.context.UseOnContext(sp, InteractionHand.MAIN_HAND, hit));
 				}
