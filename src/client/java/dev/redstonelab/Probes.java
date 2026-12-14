@@ -150,8 +150,12 @@ public final class Probes {
 	}
 
 	/** Server tick: sample every probe once per game tick while a run is going and not paused. */
+	/** Server ticks seen while running (for tests and debugging). */
+	public static volatile long serverTicksSeen;
+
 	public static void serverTick(MinecraftServer server) {
 		if (!RunMode.isRunning() || probes.isEmpty()) return;
+		serverTicksSeen++;
 		ServerLevel level = server.getLevel(RunMode.dimension());
 		if (level == null) return;
 		long now = level.getGameTime();

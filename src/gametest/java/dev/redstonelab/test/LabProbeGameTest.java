@@ -72,7 +72,11 @@ public class LabProbeGameTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			log("running " + context.computeOnClient(mc -> RunMode.isRunning()) + ", frozen " + srv.computeOnServer(s -> s.tickRateManager().isFrozen())
 					+ ", tick rate " + srv.computeOnServer(s -> s.tickRateManager().tickrate()) + ", probes " + context.computeOnClient(mc -> Probes.all().size()));
+			long gt0 = srv.computeOnServer(s -> s.overworld().getGameTime());
+			long seen0 = Probes.serverTicksSeen;
 			context.waitTicks(200);
+			log("game time " + gt0 + " -> " + srv.computeOnServer(s -> s.overworld().getGameTime()) + ", server ticks seen by probes " + seen0 + " -> " + Probes.serverTicksSeen
+					+ ", running " + context.computeOnClient(mc -> RunMode.isRunning()) + ", frozen " + srv.computeOnServer(s -> s.tickRateManager().isFrozen()));
 
 			Probes.Probe d = context.computeOnClient(mc -> probe(dest));
 			Probes.Probe s = context.computeOnClient(mc -> probe(source));
