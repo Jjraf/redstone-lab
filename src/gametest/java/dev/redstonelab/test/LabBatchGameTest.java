@@ -237,11 +237,11 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			BlockPos sand = new BlockPos(x + 1, y + 4, z + 23);
 			srv.runCommand("setblock " + at(sand) + " minecraft:sand");
 			context.waitTicks(3);
-			// Sand waits 2 ticks before falling, so step 3 ticks in one go (three quick presses).
-			context.getInput().pressKey(LabKeys.runStep);
-			context.getInput().pressKey(LabKeys.runStep);
-			context.getInput().pressKey(LabKeys.runStep);
-			context.waitTicks(8);
+			// Sand waits 2 ticks before falling: step one tick at a time until it moves (each step shows only its own changes).
+			for (int i = 0; i < 5 && !context.computeOnClient(mc -> TickDebug.changed().contains(sand)); i++) {
+				context.getInput().pressKey(LabKeys.runStep);
+				context.waitTicks(8);
+			}
 			log("changed after stepping: " + context.computeOnClient(mc -> TickDebug.changed().size()) + " blocks");
 			check(context.computeOnClient(mc -> TickDebug.changed().contains(sand)), "after stepping, the sand that started falling is outlined as changed");
 			context.runOnClient(mc -> {
