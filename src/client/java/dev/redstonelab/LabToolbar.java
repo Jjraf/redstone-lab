@@ -46,9 +46,8 @@ public final class LabToolbar {
 		b.add(new Button("Probe", "Probe tool: click a chest or hopper to count its items during Run · O", () -> Editor.tool == Editor.Tool.PROBE && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.PROBE), false));
 
-		b.add(new Button("Import…", "Load a .litematic file into a paste", NEVER, ALWAYS,
-				() -> open(new LabListScreen("Import a .litematic", SchematicFiles::list, LabActions::importFile,
-						"No .litematic files in .minecraft/schematics yet")), true));
+		b.add(new Button("Import…", "Load a .litematic from the schematics folder into a paste", NEVER, ALWAYS,
+				() -> open(new LabSchematicBrowser(LabSchematicBrowser.Mode.LOAD)), true));
 		b.add(new Button("Paste", "Paste the clipboard with a preview · Ctrl+V", () -> Editor.pasting, () -> Editor.clipboard != null, Editor::startPaste, false));
 		b.add(new Button("Undo", "Undo · Ctrl+Z", NEVER, ALWAYS, WorldEdits::undo, false));
 		b.add(new Button("Redo", "Redo · Ctrl+Y", NEVER, ALWAYS, WorldEdits::redo, false));
@@ -94,7 +93,7 @@ public final class LabToolbar {
 			b.add(new Button("Biome…", "Paint a biome on the selection (4×4×4 cells)", NEVER, sel,
 					() -> open(new LabListScreen("Biome for the selection", LabToolbar::biomeNames, LabActions::setBiome, "No biomes")), true));
 			b.add(new Button("Materials…", "What you need to build the selection", NEVER, sel, LabToolbar::openMaterials, false));
-			b.add(new Button("Export…", "Save the selection as a .litematic file", NEVER, sel, () -> open(new LabExportScreen()), false));
+			b.add(new Button("Export…", "Save the selection as a .litematic file", NEVER, sel, () -> open(new LabSchematicBrowser(LabSchematicBrowser.Mode.SAVE)), false));
 			b.add(new Button("Deselect", "Clear the selection · Backspace", NEVER, sel, () -> {
 				Editor.corner1 = null;
 				Editor.corner2 = null;

@@ -1,5 +1,7 @@
 package dev.redstonelab.test;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,6 +32,7 @@ import fi.dy.masa.litematica.selection.Box;
 import dev.redstonelab.Clipboard;
 import dev.redstonelab.Editor;
 import dev.redstonelab.LabKeys;
+import dev.redstonelab.LabSchematicBrowser;
 import dev.redstonelab.SchematicFiles;
 
 /**
@@ -69,6 +72,11 @@ public class LabFileGameTest implements FabricClientGameTest {
 		boolean ok = a.sizeX() == b.sizeX() && a.sizeY() == b.sizeY() && a.sizeZ() == b.sizeZ() && asMap(a).equals(asMap(b));
 		if (!ok) log("  expected " + a.sizeX() + "x" + a.sizeY() + "x" + a.sizeZ() + " " + asMap(a) + "\n  got " + b.sizeX() + "x" + b.sizeY() + "x" + b.sizeZ() + " " + asMap(b));
 		return ok;
+	}
+
+	private static LabSchematicBrowser browser(net.minecraft.client.Minecraft mc) {
+		if (mc.gui.screen() instanceof LabSchematicBrowser b) return b;
+		throw new AssertionError("the schematic browser isn't open");
 	}
 
 	@Override
@@ -146,23 +154,50 @@ public class LabFileGameTest implements FabricClientGameTest {
 				Editor.corner2 = new BlockPos(x + 2, y + 1, z);
 			});
 			TestUi.toolbar(context, "Export…");
-			check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.redstonelab.LabExportScreen), "Export… in the Select row opens the export window");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof LabSchematicBrowser), "Export… opens the schematic browser in save mode");
+			context.waitTicks(2);
+			// Create a folder, like Litematica's "Create directory".
+			check(context.computeOnClient(mc -> browser(mc).click("+ Folder")), "the browser has + Folder");
+			context.waitTicks(2);
+			context.getInput().typeChars("rl_farms");
+			context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+			context.waitTicks(3);
+			Path farms = context.computeOnClient(mc -> SchematicFiles.folder().resolve("rl_farms"));
+			check(Files.isDirectory(farms), "typing a name and Enter creates schematics/rl_farms");
+			check(context.computeOnClient(mc -> browser(mc).doubleClick("rl_farms")), "the new folder is listed");
+			context.waitTicks(3);
+			check(context.computeOnClient(mc -> browser(mc).currentDir().equals(farms)), "double clicking the folder opens it");
 			context.getInput().typeChars("rl_cmd");
 			context.waitTicks(2);
-			context.takeScreenshot("rl-14-export-window");
-			TestUi.button(context, "Save");
+			context.takeScreenshot("rl-14-save-browser");
+			context.runOnClient(mc -> browser(mc).click("Save"));
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> Files.exists(SchematicFiles.folder().resolve("rl_cmd.litematic"))), "typing a name and clicking Save writes the .litematic file");
-			check(context.computeOnClient(mc -> mc.gui.screen() == null), "the export window closes after saving");
+			check(Files.exists(farms.resolve("rl_cmd.litematic")), "Save writes the file into the folder you are in");
+			check(context.computeOnClient(mc -> mc.gui.screen() == null), "the browser closes after saving");
+
+			// Saving the same name again is refused unless Shift is held, like Litematica.
+			TestUi.toolbar(context, "Export…");
+			context.waitTicks(2);
+			check(context.computeOnClient(mc -> browser(mc).currentDir().equals(farms)), "the browser remembers the last folder");
+			context.getInput().typeChars("rl_cmd");
+			context.runOnClient(mc -> browser(mc).click("Save"));
+			context.waitTicks(2);
+			String refusal = context.computeOnClient(mc -> mc.gui.screen() instanceof LabSchematicBrowser b ? b.message() : "closed");
+			log("saving over an existing file: " + refusal);
+			check(refusal.contains("hold Shift to overwrite"), "an existing file is not overwritten without Shift");
+			context.setScreen(() -> null);
+			context.waitTicks(2);
 
 			TestUi.toolbar(context, "Import…");
-			check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.redstonelab.LabListScreen), "Import… opens the file list");
-			context.getInput().typeChars("rl_cmd");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof LabSchematicBrowser), "Import… opens the schematic browser");
 			context.waitTicks(2);
-			context.takeScreenshot("rl-15-import-window");
-			TestUi.button(context, "rl_cmd.litematic");
+			check(context.computeOnClient(mc -> browser(mc).currentDir().equals(farms)), "it opens in the same folder");
+			check(context.computeOnClient(mc -> browser(mc).click("rl_cmd")), "the saved schematic is listed");
+			context.waitTicks(2);
+			context.takeScreenshot("rl-15-load-browser");
+			context.runOnClient(mc -> browser(mc).click("Load"));
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "picking the file loads 4 blocks into the paste preview");
+			check(context.computeOnClient(mc -> Editor.pasting && Editor.clipboard != null && Editor.clipboard.blockCount() == 4), "Load puts its 4 blocks into the paste preview");
 			TestUi.centerCursor(context);
 
 			context.runOnClient(mc -> {

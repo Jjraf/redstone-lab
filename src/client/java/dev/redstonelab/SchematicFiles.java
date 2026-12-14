@@ -57,6 +57,110 @@ public final class SchematicFiles {
 		return out;
 	}
 
+	// ================================================================ folders, like Litematica's file browser
+
+	/** A folder or a .litematic file in the browser. */
+	public record Entry(Path path, boolean folder, String name, long size, long modified) {
+	}
+
+	/** True when {@code p} is the schematics folder or inside it (nothing outside is ever touched). */
+	public static boolean inside(Path p) {
+		try {
+			Path root = folder().toAbsolutePath().normalize();
+			return p.toAbsolutePath().normalize().startsWith(root);
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/** Folders first, then .litematic files, each sorted by name (case ignored), like Litematica. */
+	public static List<Entry> listDir(Path dir) {
+		List<Entry> folders = new ArrayList<>(), files = new ArrayList<>();
+		if (!inside(dir) || !Files.isDirectory(dir)) return folders;
+		try (Stream<Path> s = Files.list(dir)) {
+			s.forEach(p -> {
+				String n = p.getFileName().toString();
+				if (n.startsWith(".")) return;
+				try {
+					if (Files.isDirectory(p)) {
+						folders.add(new Entry(p, true, n, 0, Files.getLastModifiedTime(p).toMillis()));
+					} else if (n.toLowerCase(Locale.ROOT).endsWith(EXT)) {
+						files.add(new Entry(p, false, n, Files.size(p), Files.getLastModifiedTime(p).toMillis()));
+					}
+				} catch (IOException ignored) {
+				}
+			});
+		} catch (IOException ignored) {
+		}
+		folders.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
+		files.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
+		folders.addAll(files);
+		return folders;
+	}
+
+	/** What the browser's side panel shows about a schematic, read from its Metadata. */
+	public record Info(String name, String author, String description, int sx, int sy, int sz, int blocks, int regions, long modified) {
+	}
+
+	public static Info info(Path file) {
+		try {
+			CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+			CompoundTag meta = root.getCompoundOrEmpty("Metadata");
+			CompoundTag size = meta.getCompoundOrEmpty("EnclosingSize");
+			return new Info(meta.getStringOr("Name", file.getFileName().toString()), meta.getStringOr("Author", "?"), meta.getStringOr("Description", ""),
+					Math.abs(size.getIntOr("x", 0)), Math.abs(size.getIntOr("y", 0)), Math.abs(size.getIntOr("z", 0)),
+					meta.getIntOr("TotalBlocks", 0), meta.getIntOr("RegionCount", 1), meta.getLongOr("TimeModified", 0L));
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** Creates a folder (Litematica's "Create directory"). Returns an error, or null when it worked. */
+	public static String createFolder(Path parent, String name) {
+		String n = safeName(name);
+		Path dir = parent.resolve(n);
+		if (!inside(dir)) return "Not allowed there";
+		if (Files.exists(dir)) return "\"" + n + "\" already exists";
+		try {
+			Files.createDirectories(dir);
+			return null;
+		} catch (IOException e) {
+			return "Couldn't create it: " + e.getMessage();
+		}
+	}
+
+	/** Renames a file (keeping .litematic) or folder. Returns an error, or null. */
+	public static String rename(Path p, String newName) {
+		boolean file = Files.isRegularFile(p);
+		String n = safeName(newName);
+		if (file && n.toLowerCase(Locale.ROOT).endsWith(EXT)) n = n.substring(0, n.length() - EXT.length());
+		Path target = p.resolveSibling(file ? n + EXT : n);
+		if (!inside(p) || !inside(target)) return "Not allowed there";
+		if (Files.exists(target)) return "\"" + target.getFileName() + "\" already exists";
+		try {
+			Files.move(p, target);
+			return null;
+		} catch (IOException e) {
+			return "Couldn't rename: " + e.getMessage();
+		}
+	}
+
+	/** Deletes a schematic file, or a folder only when it's empty (nothing is lost by accident). */
+	public static String delete(Path p) {
+		if (!inside(p)) return "Not allowed there";
+		try {
+			if (Files.isDirectory(p)) {
+				try (Stream<Path> s = Files.list(p)) {
+					if (s.findAny().isPresent()) return "The folder isn't empty";
+				}
+			}
+			Files.deleteIfExists(p);
+			return null;
+		} catch (IOException e) {
+			return "Couldn't delete: " + e.getMessage();
+		}
+	}
+
 	public static String safeName(String name) {
 		String s = name.trim().replaceAll("[^A-Za-z0-9 _.\\-]", "_");
 		if (s.isEmpty()) s = "untitled";
@@ -77,9 +181,22 @@ public final class SchematicFiles {
 	public static final String EXT = ".litematic";
 
 	public static Path save(Clipboard clip, String name) throws IOException {
+		return save(clip, folder(), name);
+	}
+
+	/** The file a save with this name in this folder would write. */
+	public static Path target(Path dir, String name) {
 		String base = safeName(name);
 		if (base.toLowerCase(Locale.ROOT).endsWith(EXT)) base = base.substring(0, base.length() - EXT.length());
-		Path file = folder().resolve(base + EXT);
+		return dir.resolve(base + EXT);
+	}
+
+	public static Path save(Clipboard clip, Path dir, String name) throws IOException {
+		if (!inside(dir)) throw new IOException("not inside the schematics folder");
+		Files.createDirectories(dir);
+		String base = safeName(name);
+		if (base.toLowerCase(Locale.ROOT).endsWith(EXT)) base = base.substring(0, base.length() - EXT.length());
+		Path file = dir.resolve(base + EXT);
 		CompoundTag root = writeLitematic(clip, base);
 		NbtIo.writeCompressed(root, file);
 		return file;
@@ -169,6 +286,12 @@ public final class SchematicFiles {
 	}
 
 	// ================================================================ load
+
+	public static Clipboard load(Path file) throws IOException {
+		if (!inside(file)) throw new IOException("That file is outside the schematics folder");
+		if (!Files.isRegularFile(file)) throw new IOException("No file " + file.getFileName());
+		return readLitematic(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()));
+	}
 
 	public static Clipboard load(String relativeName) throws IOException {
 		if (!relativeName.toLowerCase(Locale.ROOT).endsWith(EXT)) relativeName = relativeName + EXT;

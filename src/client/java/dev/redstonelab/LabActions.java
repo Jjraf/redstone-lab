@@ -1,6 +1,7 @@
 package dev.redstonelab;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import net.minecraft.client.Minecraft;
@@ -10,44 +11,67 @@ public final class LabActions {
 	private LabActions() {
 	}
 
-	public static boolean exportSelection(String name) {
+	/**
+	 * Saves the selection as dir/name.litematic. Returns an error message, or null when saved. An existing file is
+	 * only replaced when {@code overwrite} (Shift held), like Litematica.
+	 */
+	public static String exportSelection(Path dir, String name, boolean overwrite) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!Editor.hasSelection() || mc.level == null) {
-			LabHud.toast("Select an area first");
-			return false;
-		}
-		if (Editor.selectionVolume() > 262_144) {
-			LabHud.toast("Selection too big to export (max 262144 blocks)");
-			return false;
-		}
+		if (!Editor.hasSelection() || mc.level == null) return "Select an area first";
+		long max = Math.round(LabConfig.MAX_EDIT.get());
+		if (Editor.selectionVolume() > max) return "Selection too big to save (max " + max + " blocks)";
+		if (name.isBlank()) return "Type a file name first";
+		Path target = SchematicFiles.target(dir, name);
+		if (Files.exists(target) && !overwrite) return target.getFileName() + " already exists: hold Shift to overwrite";
 		Clipboard clip = Clipboard.copy(mc.level, Editor.selMin(), Editor.selMax());
 		try {
-			Path file = SchematicFiles.save(clip, name);
-			LabHud.toast("Saved " + clip.blockCount() + " blocks to schematics/" + file.getFileName());
-			return true;
+			Path file = SchematicFiles.save(clip, dir, name);
+			LabHud.toast("Saved " + clip.blockCount() + " blocks to " + SchematicFiles.folder().getParent().relativize(file).toString().replace('\\', '/'));
+			return null;
 		} catch (IOException | RuntimeException e) {
-			LabHud.toast("Couldn't save: " + e.getMessage());
+			return "Couldn't save: " + e.getMessage();
+		}
+	}
+
+	public static boolean exportSelection(String name) {
+		try {
+			String error = exportSelection(SchematicFiles.folder(), name, true);
+			if (error != null) LabHud.toast(error);
+			return error == null;
+		} catch (IOException e) {
 			return false;
 		}
 	}
 
 	/** Loads a .litematic into the clipboard and starts the paste preview (turning free cam on if needed). */
+	public static boolean importFile(Path file) {
+		try {
+			return startPaste(SchematicFiles.load(file), file.getFileName().toString());
+		} catch (IOException | RuntimeException e) {
+			LabHud.toast("Couldn't load " + file.getFileName() + ": " + e.getMessage());
+			return false;
+		}
+	}
+
 	public static boolean importFile(String file) {
 		try {
-			Clipboard clip = SchematicFiles.load(file);
-			Editor.clipboard = clip;
-			if (!FreeCam.isActive()) {
-				FreeCam.enable();
-				RunMode.syncFreeze();
-			}
-			Editor.updateCursor();
-			Editor.startPaste();
-			LabHud.toast("Loaded " + file + " · " + clip.sizeX() + " × " + clip.sizeY() + " × " + clip.sizeZ() + " · click to place");
-			return true;
+			return startPaste(SchematicFiles.load(file), file);
 		} catch (IOException | RuntimeException e) {
 			LabHud.toast("Couldn't load " + file + ": " + e.getMessage());
 			return false;
 		}
+	}
+
+	private static boolean startPaste(Clipboard clip, String label) {
+		Editor.clipboard = clip;
+		if (!FreeCam.isActive()) {
+			FreeCam.enable();
+			RunMode.syncFreeze();
+		}
+		Editor.updateCursor();
+		Editor.startPaste();
+		LabHud.toast("Loaded " + label + " · " + clip.sizeX() + " × " + clip.sizeY() + " × " + clip.sizeZ() + " · click to place");
+		return true;
 	}
 
 	public static boolean setBiome(String biome) {
