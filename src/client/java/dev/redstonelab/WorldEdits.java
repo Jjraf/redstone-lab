@@ -25,10 +25,24 @@ public final class WorldEdits {
 	}
 
 	private record Change(BlockPos pos, BlockState before, BlockState after, int flags,
-			net.minecraft.nbt.CompoundTag beforeData, net.minecraft.nbt.CompoundTag afterData) {
+			net.minecraft.nbt.CompoundTag beforeData, net.minecraft.nbt.CompoundTag afterData, BiomeZones.Edit biome) {
 		Change(BlockPos pos, BlockState before, BlockState after, int flags) {
-			this(pos, before, after, flags, null, null);
+			this(pos, before, after, flags, null, null, null);
 		}
+
+		Change(BlockPos pos, BlockState before, BlockState after, int flags, net.minecraft.nbt.CompoundTag beforeData, net.minecraft.nbt.CompoundTag afterData) {
+			this(pos, before, after, flags, beforeData, afterData, null);
+		}
+	}
+
+	/** Server thread: a biome paint becomes one undo step. */
+	static void pushBiome(BiomeZones.Edit edit) {
+		List<Change> step = List.of(new Change(null, null, null, 0, null, null, edit));
+		Minecraft.getInstance().execute(() -> {
+			undo.push(step);
+			while (undo.size() > MAX_UNDO) undo.removeLast();
+			redo.clear();
+		});
 	}
 
 	/** Blocks and block entity contents in a box, taken on the server thread before a hand action. */
@@ -180,6 +194,10 @@ public final class WorldEdits {
 			ServerLevel level = server.getLevel(dimension);
 			if (level == null) return;
 			for (Change c : step) {
+				if (c.biome() != null) {
+					c.biome().run(level, useBefore);
+					continue;
+				}
 				level.setBlock(c.pos(), useBefore ? c.before() : c.after(), c.flags());
 				net.minecraft.nbt.CompoundTag data = useBefore ? c.beforeData() : c.afterData();
 				BlockEntity be = data == null ? null : level.getBlockEntity(c.pos());
@@ -191,7 +209,8 @@ public final class WorldEdits {
 				}
 			}
 		});
-		LabHud.toast((useBefore ? "Undo" : "Redo") + " (" + step.size() + " blocks)");
+		boolean biome = !step.isEmpty() && step.get(0).biome() != null;
+		LabHud.toast((useBefore ? "Undo" : "Redo") + (biome ? " biome paint" : " (" + step.size() + " blocks)"));
 	}
 
 	public static void reset() {

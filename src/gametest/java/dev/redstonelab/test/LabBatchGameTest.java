@@ -189,6 +189,16 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			boolean cherry = srv.computeOnServer(s -> s.overworld().getBiome(new BlockPos(x + 2, y, z + 8)).is(Biomes.CHERRY_GROVE));
 			check(cherry, "Biome… then picking cherry_grove paints it on the selection");
 			check(context.computeOnClient(mc -> BiomeZones.biomeAt(new BlockPos(x + 2, y, z + 8)).equals("minecraft:cherry_grove")), "the client sees the new biome (for the status panel)");
+			context.getInput().holdKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+			context.getInput().pressKey(GLFW.GLFW_KEY_Z);
+			context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+			context.waitTicks(10);
+			check(srv.computeOnServer(s -> s.overworld().getBiome(new BlockPos(x + 2, y, z + 8)).is(Biomes.PLAINS)), "Ctrl+Z puts the old biome back");
+			context.getInput().holdKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+			context.getInput().pressKey(GLFW.GLFW_KEY_Y);
+			context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+			context.waitTicks(10);
+			check(srv.computeOnServer(s -> s.overworld().getBiome(new BlockPos(x + 2, y, z + 8)).is(Biomes.CHERRY_GROVE)), "Ctrl+Y paints it again");
 
 			// 4. Materials.
 			srv.runCommand("setblock " + at(new BlockPos(x, y, z + 14)) + " minecraft:oak_slab[type=double]");

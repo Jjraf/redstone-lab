@@ -87,7 +87,24 @@ public final class FreeCam {
 	}
 
 	/** Called every rendered frame. Moves the camera smoothly using real time, independent of tick rate. */
+	private static boolean movedEarly;
+
+	/** From the start of GameRenderer.render: the preferred place to move. */
+	public static void onFrameEarly() {
+		movedEarly = true;
+		move();
+	}
+
+	/** Fallback from the level render event, used only when the early hook isn't there. */
 	public static void onFrame() {
+		if (movedEarly) {
+			movedEarly = false;
+			return;
+		}
+		move();
+	}
+
+	private static void move() {
 		if (!isActive()) return;
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;

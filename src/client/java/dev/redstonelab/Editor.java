@@ -460,9 +460,13 @@ public final class Editor {
 
 	public static void scrollNudge(int steps) {
 		if (steps == 0) return;
-		// Place tool with nothing to move: Alt + scroll moves the work plane (scroll up = up).
+		// Place tool with nothing to move: Alt + scroll moves the work plane like Litematica's mover:
+		// scrolling up moves it toward where you look (looking down: down, looking up or ahead: up).
 		if (!pasting && (tool != Tool.SELECT || !hasSelection())) {
-			if (tool == Tool.PLACE) movePlane(steps);
+			if (tool == Tool.PLACE) {
+				Vec3 look = FreeCam.isActive() ? FreeCam.camera().getLookAngle() : Minecraft.getInstance().player.getLookAngle();
+				movePlane(look.y < -0.15 ? -steps : steps);
+			}
 			return;
 		}
 		Direction d = lookDirection();

@@ -43,6 +43,9 @@ public final class LabRenderer {
 		return ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
 	}
 
+	/** Tests: log this many frames' camera positions. */
+	public static int debugFrames;
+
 	public static void render(LevelRenderContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
@@ -50,6 +53,11 @@ public final class LabRenderer {
 		if (!labVisible && !PowerOverlay.enabled && InfiniteSources.all().isEmpty()) return;
 
 		Vec3 cam = context.levelState().cameraRenderState.pos;
+		if (debugFrames > 0) {
+			debugFrames--;
+			Vec3 marker = FreeCam.isActive() ? FreeCam.camera().position() : null;
+			System.out.println("[RL-TEST] frame cam " + cam + " marker " + marker + " player eye " + mc.player.getEyePosition());
+		}
 		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
 		poseStack.translate(-cam.x, -cam.y, -cam.z);
@@ -79,7 +87,6 @@ public final class LabRenderer {
 			drawSources(pose, buffer);
 			if (PowerOverlay.enabled) PowerOverlay.drawBoxes(pose, buffer);
 			if (!labVisible) return;
-			drawZones(pose, buffer);
 			drawChanged(pose, buffer);
 			if (FreeCam.isActive()) {
 				if (!RunMode.isRunning()) drawGrid(pose, buffer);
@@ -236,13 +243,6 @@ public final class LabRenderer {
 	}
 
 
-	private static void drawZones(PoseStack.Pose pose, VertexConsumer buffer) {
-		if (!FreeCam.isActive()) return;
-		for (BiomeZones.Zone z : BiomeZones.all()) {
-			edges(pose, buffer, new AABB(z.min().getX(), z.min().getY(), z.min().getZ(), z.max().getX() + 1, z.max().getY() + 1, z.max().getZ() + 1).inflate(0.02), LabConfig.C_DROP_COUNTER.get());
-		}
-	}
-
 	private static void drawSources(PoseStack.Pose pose, VertexConsumer buffer) {
 		for (BlockPos p : InfiniteSources.all().keySet()) edges(pose, buffer, new AABB(p).inflate(0.03), LabConfig.C_SOURCE.get());
 	}
@@ -251,14 +251,8 @@ public final class LabRenderer {
 		for (BlockPos p : TickDebug.changed()) edges(pose, buffer, new AABB(p).inflate(0.015), LabConfig.C_CHANGED.get());
 	}
 
-	/** Floating labels: biome zone names, infinite source items, and the power overlay's signal numbers. */
+	/** Floating labels: infinite source items, and the power overlay's signal numbers. */
 	private static void drawLabels(LevelRenderContext context, PoseStack poseStack, CameraRenderState cam, Minecraft mc, boolean labVisible) {
-		if (labVisible && FreeCam.isActive()) {
-			for (BiomeZones.Zone z : BiomeZones.all()) {
-				label(context, poseStack, cam, (z.min().getX() + z.max().getX() + 1) / 2.0, z.max().getY() + 1.4, (z.min().getZ() + z.max().getZ() + 1) / 2.0,
-						"Biome: " + z.biome().replace("minecraft:", ""));
-			}
-		}
 		for (var e : InfiniteSources.all().entrySet()) {
 			BlockPos p = e.getKey();
 			label(context, poseStack, cam, p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5, "∞ " + Materials.name(e.getValue()));

@@ -52,7 +52,7 @@ public final class LabActions {
 
 	public static boolean setBiome(String biome) {
 		String error = BiomeZones.paint(biome);
-		LabHud.toast(error != null ? error : "Biome set to " + biome.replace("minecraft:", "") + " (snapped to 4×4×4 cells)");
+		LabHud.toast(error != null ? error : "Painted " + biome.replace("minecraft:", "") + " · Ctrl+Z to undo");
 		return error == null;
 	}
 

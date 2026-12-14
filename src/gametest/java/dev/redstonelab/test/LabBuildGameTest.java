@@ -107,10 +107,19 @@ public class LabBuildGameTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				Editor.corner1 = wall;
 				Editor.corner2 = wall;
+				mc.player.setXRot(-30); // looking up a bit
 				Editor.scrollNudge(1);
 			});
 			check(context.computeOnClient(mc -> Editor.planeY) == y + 3 && context.computeOnClient(mc -> Editor.corner1.equals(wall)),
-					"Place tool: Alt + scroll moves the work plane, not the selection");
+					"Place tool, looking up: Alt + scroll up moves the work plane up, not the selection");
+			context.runOnClient(mc -> {
+				mc.player.setXRot(60); // looking down
+				Editor.scrollNudge(1);
+				Editor.scrollNudge(1);
+			});
+			check(context.computeOnClient(mc -> Editor.planeY) == y + 1,
+					"looking down, Alt + scroll up moves the plane down, toward where you look (like Litematica)");
+			context.runOnClient(mc -> Editor.planeY = y + 3);
 			context.runOnClient(mc -> {
 				Editor.corner1 = null;
 				Editor.corner2 = null;

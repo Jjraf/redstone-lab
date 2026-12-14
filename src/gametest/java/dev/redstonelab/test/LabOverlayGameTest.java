@@ -47,6 +47,7 @@ public class LabOverlayGameTest implements FabricClientGameTest {
 			context.takeScreenshot("overlay-01-still");
 			context.getInput().holdKey(GLFW.GLFW_KEY_A);
 			context.waitTicks(4);
+			context.runOnClient(mc -> dev.redstonelab.LabRenderer.debugFrames = 3);
 			context.takeScreenshot("overlay-02-moving-freecam");
 			context.waitTicks(2);
 			context.takeScreenshot("overlay-03-moving-freecam");
@@ -62,7 +63,12 @@ public class LabOverlayGameTest implements FabricClientGameTest {
 			});
 			context.getInput().holdKey(GLFW.GLFW_KEY_D);
 			context.waitTicks(6);
+			context.runOnClient(mc -> dev.redstonelab.LabRenderer.debugFrames = 3);
 			context.takeScreenshot("overlay-05-moving-player");
+			context.runOnClient(mc -> mc.options.bobView().set(false));
+			context.waitTicks(2);
+			context.takeScreenshot("overlay-05b-moving-player-no-bob");
+			context.runOnClient(mc -> mc.options.bobView().set(true));
 			context.getInput().releaseKey(GLFW.GLFW_KEY_D);
 			context.waitTicks(4);
 			context.takeScreenshot("overlay-06-player-stopped");
