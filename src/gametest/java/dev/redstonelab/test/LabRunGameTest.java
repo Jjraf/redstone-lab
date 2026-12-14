@@ -58,6 +58,7 @@ public class LabRunGameTest implements FabricClientGameTest {
 
 			// Litematica-style Alt + scroll: moves the last corner set toward where you look.
 			context.runOnClient(mc -> {
+				Editor.tool = Editor.Tool.SELECT; // corners move with the Select tool, like holding Litematica's stick
 				Editor.corner1 = new BlockPos(0, 0, 0);
 				Editor.corner2 = new BlockPos(3, 0, 3);
 				Editor.lastCorner = 1;
@@ -76,7 +77,10 @@ public class LabRunGameTest implements FabricClientGameTest {
 			});
 			check(context.computeOnClient(mc -> Editor.corner2.equals(new BlockPos(3, 0, 2)) && Editor.corner1.equals(new BlockPos(0, 1, 0))),
 					"after setting corner 2, looking north, scrolling moves corner 2 north (up twice, down once = 1 block)");
-			context.runOnClient(mc -> mc.player.setYRot(0f));
+			context.runOnClient(mc -> {
+				mc.player.setYRot(0f);
+				Editor.tool = Editor.Tool.PLACE;
+			});
 
 			// A lamp and lever far outside the run area: the time save must cover them too.
 			BlockPos lever = new BlockPos(x - 20, y, z), lamp = new BlockPos(x - 20, y, z + 1);
