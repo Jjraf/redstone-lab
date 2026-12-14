@@ -44,6 +44,28 @@ public final class RedstoneLabClient implements ClientModInitializer {
 			return false;
 		});
 
+		// Closing the world in the middle of a run: revert first, so the run's changes are never saved.
+		ServerLifecycleEvents.SERVER_STOPPING.register(RunMode::onServerStopping);
+
+		// Probes count items, and infinite sources refill, on the singleplayer server's own thread every game tick.
+		ServerTickEvents.END_SERVER_TICK.register(Probes::serverTick);
+		ServerTickEvents.END_SERVER_TICK.register(InfiniteSources::serverTick);
+
+		// Infinite source button in container screens; remember which container block was opened.
+		ScreenEvents.AFTER_INIT.register(InfiniteSources::onScreenInit);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() && level.getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.Container) {
+				InfiniteSources.noteOpened(hit.getBlockPos());
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			TickDebug.clientTick();
+			PowerOverlay.clientTick();
+			LabToolbar.clientTick(client);
+		});
+
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			FreeCam.disable();
 			Editor.reset();
