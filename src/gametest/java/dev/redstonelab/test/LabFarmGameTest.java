@@ -132,7 +132,12 @@ public class LabFarmGameTest implements FabricClientGameTest {
 			// --- Build module 1 by hand from free cam. Edit freezes time, so nothing runs while building.
 			context.getInput().pressKey(LabKeys.freeCam);
 			context.waitTicks(3);
+			TestUi.toolbar(context, "Place");
+			TestUi.centerCursor(context);
 			place(context, sp, 2, petals, 0);
+			log("after placing petals: " + state(sp, petals) + ", tool " + context.computeOnClient(mc -> Editor.tool)
+					+ ", held " + context.computeOnClient(mc -> mc.player.getMainHandItem()) + ", hit " + context.computeOnClient(mc -> Editor.hitBlock)
+					+ ", cell " + context.computeOnClient(mc -> Editor.placeCell) + ", screen " + context.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
 			place(context, sp, 0, dispenser, 0);   // yaw 0 = looking south: the dispenser faces the petals
 			place(context, sp, 1, obs1, 180);      // looks north at the other observer, fires south into the dispenser
 			place(context, sp, 1, obs2, 0);        // looks south at the first: an observer clock
