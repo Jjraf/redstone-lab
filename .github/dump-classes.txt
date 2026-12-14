@@ -1,4 +1,4 @@
 net.minecraft.client.gui.screens.Screen
-net.minecraft.client.gui.screens.ChatScreen
 net.minecraft.client.Minecraft
-net.minecraft.client.input.KeyEvent
+net.minecraft.client.input.MouseButtonEvent
+net.minecraft.client.MouseHandler
