@@ -264,8 +264,12 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			// Sand waits 2 ticks before falling: step one tick at a time until it moves (each step shows only its own changes).
 			for (int i = 0; i < 5 && !context.computeOnClient(mc -> TickDebug.changed().contains(sand)); i++) {
+				long t0 = srv.computeOnServer(s -> s.overworld().getGameTime());
 				context.getInput().pressKey(LabKeys.runStep);
 				context.waitTicks(8);
+				long t1 = srv.computeOnServer(s -> s.overworld().getGameTime());
+				log("step " + i + ": game time " + t0 + " -> " + t1 + ", sand on server " + srv.computeOnServer(s -> s.overworld().getBlockState(sand)).getBlock()
+						+ ", on client " + context.computeOnClient(mc -> mc.level.getBlockState(sand)).getBlock() + ", area " + context.computeOnClient(mc -> RunMode.areaMin() + ".." + RunMode.areaMax()));
 			}
 			log("changed after stepping: " + context.computeOnClient(mc -> TickDebug.changed().size()) + " blocks");
 			check(context.computeOnClient(mc -> TickDebug.changed().contains(sand)), "after stepping, the sand that started falling is outlined as changed");
