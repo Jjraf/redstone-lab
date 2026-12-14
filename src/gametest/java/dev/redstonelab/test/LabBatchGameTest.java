@@ -223,9 +223,13 @@ public class LabBatchGameTest implements FabricClientGameTest {
 			BlockPos sand = new BlockPos(x + 1, y + 4, z + 23);
 			srv.runCommand("setblock " + at(sand) + " minecraft:sand");
 			context.waitTicks(3);
+			// Sand waits 2 ticks before falling, so step 3 ticks in one go (three quick presses).
+			context.getInput().pressKey(LabKeys.runStep);
+			context.getInput().pressKey(LabKeys.runStep);
 			context.getInput().pressKey(LabKeys.runStep);
 			context.waitTicks(8);
-			check(context.computeOnClient(mc -> TickDebug.changed().contains(sand)), "after a step, the sand that started falling is outlined as changed");
+			log("changed after stepping: " + context.computeOnClient(mc -> TickDebug.changed().size()) + " blocks");
+			check(context.computeOnClient(mc -> TickDebug.changed().contains(sand)), "after stepping, the sand that started falling is outlined as changed");
 			context.runOnClient(mc -> {
 				FreeCam.camera().setPos(x - 3, y + 6, z + 20);
 				mc.player.setYRot(-35);
