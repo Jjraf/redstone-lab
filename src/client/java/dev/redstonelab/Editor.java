@@ -257,7 +257,7 @@ public final class Editor {
 		if (hitBlock != null) {
 			Map<BlockPos, BlockState> m = new LinkedHashMap<>();
 			m.put(hitBlock, Blocks.AIR.defaultBlockState());
-			WorldEdits.apply(m, "Removed");
+			WorldEdits.apply(m, "Removed", true);
 		}
 	}
 
@@ -286,7 +286,7 @@ public final class Editor {
 			if (held != null && cell != null) {
 				Map<BlockPos, BlockState> m = new LinkedHashMap<>();
 				m.put(cell, placementState(held));
-				WorldEdits.apply(m, "Placed");
+				WorldEdits.apply(m, "Placed", true);
 			}
 		};
 		// Like creative: right click uses the block (chest, lever, repeater...) unless Ctrl is held, which always places.
@@ -341,13 +341,27 @@ public final class Editor {
 		}
 		if (tooBig()) return;
 		BlockPos min = selMin(), max = selMax();
-		clipboard = Clipboard.copy(mc.level, min, max);
+		clipboard = copyFromServer(mc, min, max);
 		LabHud.toast((cut ? "Cut " : "Copied ") + clipboard.blockCount() + " blocks");
 		if (cut) {
 			Map<BlockPos, BlockState> m = new LinkedHashMap<>();
 			for (Clipboard.Entry e : clipboard.entries()) m.put(min.offset(e.offset()), Blocks.AIR.defaultBlockState());
 			WorldEdits.apply(m, "Cut");
 		}
+	}
+
+	/** Copies on the server so container contents, clocks and infinite sources come along (like Litematica's saves). */
+	private static Clipboard copyFromServer(Minecraft mc, BlockPos min, BlockPos max) {
+		var server = mc.getSingleplayerServer();
+		if (server != null) {
+			var dimension = mc.level.dimension();
+			try {
+				return server.submit(() -> Clipboard.copy(server.getLevel(dimension), min, max)).get(5, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (Exception e) {
+				// fall back to what the client sees
+			}
+		}
+		return Clipboard.copy(mc.level, min, max);
 	}
 
 	public static void startPaste() {
@@ -363,8 +377,13 @@ public final class Editor {
 	public static void placePaste() {
 		if (!pasting || clipboard == null) return;
 		Map<BlockPos, BlockState> m = new LinkedHashMap<>();
-		for (Clipboard.Entry e : clipboard.entries()) m.put(pasteOrigin.offset(e.offset()), e.state());
-		WorldEdits.apply(m, "Pasted");
+		Map<BlockPos, Clipboard.Entry> extras = new LinkedHashMap<>();
+		for (Clipboard.Entry e : clipboard.entries()) {
+			BlockPos p = pasteOrigin.offset(e.offset());
+			m.put(p, e.state());
+			if (e.data() != null || e.armed() || e.source() != null) extras.put(p.immutable(), e);
+		}
+		WorldEdits.apply(m, "Pasted", false, extras);
 		pasting = false;
 		grabbed = false;
 	}

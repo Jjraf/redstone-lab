@@ -34,6 +34,10 @@ public final class RunJournal {
 	private static final Map<BlockPos, BlockState> blocks = new HashMap<>();
 	private static final List<SavedBlockEntity> blockEntities = new ArrayList<>();
 	private static final Set<UUID> spawned = new HashSet<>();
+	// Scheduled block and fluid ticks at the start (a clock waiting to fire), so the next run starts the same way.
+	private static net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.block.Block> savedBlockTicks;
+	private static net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.material.Fluid> savedFluidTicks;
+	private static BoundingBox tickBox;
 
 	private record SavedBlockEntity(BlockPos pos, BlockState state, CompoundTag data) {
 	}
@@ -58,6 +62,19 @@ public final class RunJournal {
 				}
 			}
 		}
+		ChunkPos lo = new ChunkPos(c.x() - chunkRadius, c.z() - chunkRadius), hi = new ChunkPos(c.x() + chunkRadius, c.z() + chunkRadius);
+		tickBox = new BoundingBox(lo.getMinBlockX(), lvl.getMinY(), lo.getMinBlockZ(), hi.getMaxBlockX(), lvl.getMaxY(), hi.getMaxBlockZ());
+		savedBlockTicks = new net.minecraft.world.ticks.LevelTicks<>(pos -> true);
+		savedFluidTicks = new net.minecraft.world.ticks.LevelTicks<>(pos -> true);
+		for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+			for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+				ChunkPos cp = new ChunkPos(c.x() + dx, c.z() + dz);
+				savedBlockTicks.addContainer(cp, new net.minecraft.world.ticks.LevelChunkTicks<>());
+				savedFluidTicks.addContainer(cp, new net.minecraft.world.ticks.LevelChunkTicks<>());
+			}
+		}
+		savedBlockTicks.copyAreaFrom(lvl.getBlockTicks(), tickBox, net.minecraft.core.Vec3i.ZERO);
+		savedFluidTicks.copyAreaFrom(lvl.getFluidTicks(), tickBox, net.minecraft.core.Vec3i.ZERO);
 		recording = true;
 	}
 
@@ -103,11 +120,20 @@ public final class RunJournal {
 			}
 			box = box == null ? new BoundingBox(s.pos()) : box.encapsulate(s.pos());
 		}
-		// Redstone that was about to fire when the run stopped must not fire in the next run.
-		if (box != null) {
+		// Scheduled ticks go back to how they were at the start: what was about to fire when the run stopped is
+		// dropped, and a clock that was waiting to fire at the start waits again.
+		if (tickBox != null) {
+			lvl.getBlockTicks().clearArea(tickBox);
+			lvl.getFluidTicks().clearArea(tickBox);
+			lvl.getBlockTicks().copyAreaFrom(savedBlockTicks, tickBox, net.minecraft.core.Vec3i.ZERO);
+			lvl.getFluidTicks().copyAreaFrom(savedFluidTicks, tickBox, net.minecraft.core.Vec3i.ZERO);
+		} else if (box != null) {
 			lvl.getBlockTicks().clearArea(box);
 			lvl.getFluidTicks().clearArea(box);
 		}
+		savedBlockTicks = null;
+		savedFluidTicks = null;
+		tickBox = null;
 		blocks.clear();
 		blockEntities.clear();
 		spawned.clear();

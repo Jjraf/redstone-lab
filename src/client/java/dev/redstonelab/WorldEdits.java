@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -23,7 +24,7 @@ public final class WorldEdits {
 	private WorldEdits() {
 	}
 
-	private record Change(BlockPos pos, BlockState before, BlockState after) {
+	private record Change(BlockPos pos, BlockState before, BlockState after, int flags) {
 	}
 
 	private static final int MAX_UNDO = 100;
@@ -38,6 +39,20 @@ public final class WorldEdits {
 
 	/** Applies the given target states as one undo step. */
 	public static void apply(Map<BlockPos, BlockState> targets, String label) {
+		apply(targets, label, false);
+	}
+
+	/**
+	 * Like a player placing by hand when {@code likeHand} is set: neighbours are told (dust connects, observers see it,
+	 * fences join). Pastes, fills and clears set blocks as they are, like Litematica and WorldEdit.
+	 */
+	public static void apply(Map<BlockPos, BlockState> targets, String label, boolean likeHand) {
+		apply(targets, label, likeHand, Map.of());
+	}
+
+	/** With extras from a clipboard: block entity contents, clocks that were running, infinite sources. */
+	public static void apply(Map<BlockPos, BlockState> targets, String label, boolean likeHand, Map<BlockPos, Clipboard.Entry> extras) {
+		int flags = likeHand ? Block.UPDATE_ALL : FLAGS;
 		Minecraft mc = Minecraft.getInstance();
 		MinecraftServer server = mc.getSingleplayerServer();
 		if (server == null || mc.level == null || targets.isEmpty()) {
@@ -52,9 +67,24 @@ public final class WorldEdits {
 			List<Change> changes = new ArrayList<>(copy.size());
 			for (Map.Entry<BlockPos, BlockState> e : copy.entrySet()) {
 				BlockState before = level.getBlockState(e.getKey());
-				if (before == e.getValue()) continue;
-				level.setBlock(e.getKey(), e.getValue(), FLAGS);
-				changes.add(new Change(e.getKey().immutable(), before, e.getValue()));
+				BlockState after = likeHand ? Block.updateFromNeighbourShapes(e.getValue(), level, e.getKey()) : e.getValue();
+				if (before == after) continue;
+				level.setBlock(e.getKey(), after, flags);
+				changes.add(new Change(e.getKey().immutable(), before, after, flags));
+			}
+			for (Map.Entry<BlockPos, Clipboard.Entry> x : extras.entrySet()) {
+				BlockPos pos = x.getKey();
+				Clipboard.Entry c = x.getValue();
+				if (c.data() != null) {
+					BlockEntity be = level.getBlockEntity(pos);
+					if (be != null) {
+						be.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), c.data()));
+						be.setChanged();
+						level.sendBlockUpdated(pos, after(level, pos), after(level, pos), Block.UPDATE_CLIENTS);
+					}
+				}
+				if (c.armed()) level.scheduleTick(pos, c.state().getBlock(), 2);
+				if (c.source() != null) InfiniteSources.set(pos, c.source());
 			}
 			if (!changes.isEmpty()) {
 				mc.execute(() -> {
@@ -65,6 +95,10 @@ public final class WorldEdits {
 				});
 			}
 		});
+	}
+
+	private static BlockState after(ServerLevel level, BlockPos pos) {
+		return level.getBlockState(pos);
 	}
 
 	public static void undo() {
@@ -90,7 +124,7 @@ public final class WorldEdits {
 			ServerLevel level = server.getLevel(dimension);
 			if (level == null) return;
 			for (Change c : step) {
-				level.setBlock(c.pos(), useBefore ? c.before() : c.after(), FLAGS);
+				level.setBlock(c.pos(), useBefore ? c.before() : c.after(), c.flags());
 			}
 		});
 		LabHud.toast((useBefore ? "Undo" : "Redo") + " (" + step.size() + " blocks)");

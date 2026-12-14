@@ -3,7 +3,11 @@ package dev.redstonelab;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -14,7 +18,19 @@ import net.minecraft.world.level.block.state.BlockState;
  * Rotating or mirroring turns the block states too (pistons, repeaters, stairs follow along).
  */
 public final class Clipboard {
-	public record Entry(BlockPos offset, BlockState state) {
+	/**
+	 * One copied block. {@code data} is its block entity (chest items, hopper filters, sign text), {@code armed} says a
+	 * scheduled tick was waiting on it (a running clock), {@code source} is set when it was an infinite source.
+	 */
+	public record Entry(BlockPos offset, BlockState state, net.minecraft.nbt.@Nullable CompoundTag data, boolean armed,
+			net.minecraft.world.item.@Nullable Item source) {
+		public Entry(BlockPos offset, BlockState state) {
+			this(offset, state, null, false, null);
+		}
+
+		Entry moved(BlockPos newOffset, BlockState newState) {
+			return new Entry(newOffset, newState, data, armed, source);
+		}
 	}
 
 	private final List<Entry> entries;
@@ -38,8 +54,14 @@ public final class Clipboard {
 		List<Entry> list = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
 			BlockState state = level.getBlockState(pos);
-			if (!state.isAir()) {
-				list.add(new Entry(pos.subtract(min), state));
+			if (state.isAir()) continue;
+			if (level instanceof ServerLevel server) {
+				BlockEntity be = server.getBlockEntity(pos);
+				net.minecraft.nbt.CompoundTag data = be == null ? null : be.saveWithoutMetadata(server.registryAccess());
+				boolean armed = server.getBlockTicks().hasScheduledTick(pos, state.getBlock());
+				list.add(new Entry(pos.subtract(min).immutable(), state, data, armed, InfiniteSources.all().get(pos)));
+			} else {
+				list.add(new Entry(pos.subtract(min).immutable(), state));
 			}
 		}
 		return new Clipboard(list, max.getX() - min.getX() + 1, max.getY() - min.getY() + 1, max.getZ() - min.getZ() + 1);
@@ -70,7 +92,7 @@ public final class Clipboard {
 		List<Entry> list = new ArrayList<>(entries.size());
 		for (Entry e : entries) {
 			BlockPos o = e.offset();
-			list.add(new Entry(new BlockPos(sizeZ - 1 - o.getZ(), o.getY(), o.getX()), e.state().rotate(Rotation.CLOCKWISE_90)));
+			list.add(e.moved(new BlockPos(sizeZ - 1 - o.getZ(), o.getY(), o.getX()), e.state().rotate(Rotation.CLOCKWISE_90)));
 		}
 		return new Clipboard(list, sizeZ, sizeY, sizeX);
 	}
@@ -80,7 +102,7 @@ public final class Clipboard {
 		List<Entry> list = new ArrayList<>(entries.size());
 		for (Entry e : entries) {
 			BlockPos o = e.offset();
-			list.add(new Entry(new BlockPos(sizeX - 1 - o.getX(), o.getY(), o.getZ()), e.state().mirror(Mirror.FRONT_BACK)));
+			list.add(e.moved(new BlockPos(sizeX - 1 - o.getX(), o.getY(), o.getZ()), e.state().mirror(Mirror.FRONT_BACK)));
 		}
 		return new Clipboard(list, sizeX, sizeY, sizeZ);
 	}
