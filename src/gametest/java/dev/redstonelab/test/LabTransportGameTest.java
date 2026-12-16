@@ -45,6 +45,35 @@ public class LabTransportGameTest implements FabricClientGameTest {
 
 	private static volatile net.minecraft.client.gui.screens.Screen lastScreen;
 
+	/** Clicks a slot of the open container screen with the mouse, like a player. */
+	private static void clickSlot(ClientGameTestContext context, java.util.function.Predicate<net.minecraft.world.inventory.Slot> which) {
+		double[] at = context.computeOnClient(mc -> {
+			AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) mc.gui.screen();
+			int left = 0, top = 0;
+			try {
+				var lf = AbstractContainerScreen.class.getDeclaredField("leftPos");
+				var tf = AbstractContainerScreen.class.getDeclaredField("topPos");
+				lf.setAccessible(true);
+				tf.setAccessible(true);
+				left = lf.getInt(screen);
+				top = tf.getInt(screen);
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+			for (net.minecraft.world.inventory.Slot slot : screen.getMenu().slots) {
+				if (which.test(slot)) {
+					double scale = mc.getWindow().getGuiScale();
+					return new double[]{(left + slot.x + 8) * scale, (top + slot.y + 8) * scale};
+				}
+			}
+			return null;
+		});
+		check(at != null, "found the slot to click");
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(1);
+	}
+
 	/** Clicks the Infinite source button on the open container screen, like a player. */
 	private static void clickInfinite(ClientGameTestContext context) {
 		context.waitTicks(5);
@@ -145,8 +174,11 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(left) || h.getBlockPos().equals(right))),
 					"the player is looking at the double chest");
 			check(context.computeOnClient(mc -> mc.gui.screen() instanceof AbstractContainerScreen<?>), "right click as the player opens the chest");
-			srv.runCommand("item replace block " + left.getX() + " " + left.getY() + " " + left.getZ() + " container.3 with minecraft:redstone 1");
-			srv.runCommand("item replace block " + right.getX() + " " + right.getY() + " " + right.getZ() + " container.0 with minecraft:air");
+			// By hand: pick up 1 redstone from the hotbar and drop it in the chest's first slot.
+			srv.runCommand("item replace entity @p hotbar.0 with minecraft:redstone 1");
+			context.waitTicks(3);
+			clickSlot(context, slot -> slot.container instanceof net.minecraft.world.entity.player.Inventory && slot.getContainerSlot() == 0);
+			clickSlot(context, slot -> !(slot.container instanceof net.minecraft.world.entity.player.Inventory) && slot.index == 0);
 			clickInfinite(context);
 			log("sources after the button: " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
 			check(context.computeOnClient(mc -> InfiniteSources.isSource(left) || InfiniteSources.isSource(right)),
