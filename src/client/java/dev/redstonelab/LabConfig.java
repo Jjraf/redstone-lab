@@ -290,6 +290,12 @@ public final class LabConfig {
 			"With nothing selected, Run saves this far around the camera.", 32, 8, 128, 8, "blocks");
 	public static final Num POWER_RADIUS = num(Page.RUN, "powerRadius", "Power overlay reach",
 			"How far around the camera the power overlay shows signal strengths.", 12, 4, 32, 1, "blocks");
+	public static final Bool WARP_ONLY_AREA = bool(Page.RUN, "warpOnlyArea", "Warp: only simulate the farm",
+			"Above 1x, only chunks around the run area tick: the rest of the world waits. Much faster in big worlds.", true);
+	public static final Bool WARP_DELETE_COUNTED = bool(Page.RUN, "warpDeleteCounted", "Drop counters delete what they count",
+			"Items are removed once counted, so thousands of items don't pile up and slow the run down.", true);
+	public static final Bool WARP_LOW_FPS = bool(Page.RUN, "warpLowFps", "Warp: low frame rate",
+			"Above 1x the screen is drawn at 15 FPS so the CPU goes to the farm. Autosave is always paused while warping.", true);
 	public static final Bool STEP_OUTLINE = bool(Page.RUN, "stepOutline", "Outline changes after a step",
 			"Yellow outline on every block a tick step changed.", true);
 

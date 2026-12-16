@@ -234,6 +234,7 @@ public final class RunMode {
 	public static void togglePause() {
 		if (!running) return;
 		paused = !paused;
+		if (paused) Warp.cancelTarget();
 		if (!paused) TickDebug.clear();
 		onServer(server -> {
 			ServerTickRateManager rate = server.tickRateManager();
@@ -265,13 +266,27 @@ public final class RunMode {
 			onServer(server -> server.tickRateManager().setTickRate(tps));
 		} else {
 			sprinting = true;
-			onServer(server -> server.tickRateManager().requestGameToSprint(20 * 60 * 60));
+			// Practically endless: max stays max until you slow down (vanilla's sprint stops after the ticks given).
+			onServer(server -> server.tickRateManager().requestGameToSprint(Integer.MAX_VALUE / 2));
 		}
 		LabHud.toast("Speed " + speedLabel());
 	}
 
+	/** True above 1x: the warp speedups apply. */
+	public static boolean isFast() {
+		return sprinting || speedIndex > 0;
+	}
+
+	/** Warp to a target: sprint exactly this many ticks. */
+	static void sprintFor(long ticks) {
+		sprinting = true;
+		int t = (int) Math.min(Integer.MAX_VALUE / 2, ticks);
+		onServer(server -> server.tickRateManager().requestGameToSprint(t));
+	}
+
 	public static void slower() {
 		if (!running) return;
+		Warp.cancelTarget();
 		if (sprinting) {
 			sprinting = false;
 			onServer(server -> server.tickRateManager().stopSprinting());

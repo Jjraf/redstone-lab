@@ -27,6 +27,19 @@ public final class LabToolbar {
 		}
 	}
 
+	private static void warp(String choice) {
+		long ticks = switch (choice) {
+			case "10 min" -> Warp.HOUR / 6;
+			case "1 h" -> Warp.HOUR;
+			case "8 h" -> Warp.HOUR * 8;
+			case "24 h" -> Warp.HOUR * 24;
+			case "3 days" -> Warp.HOUR * 72;
+			default -> Warp.HOUR * 168;
+		};
+		Minecraft.getInstance().gui.setScreen(null);
+		Warp.warpTo(ticks);
+	}
+
 	private static final BooleanSupplier NEVER = () -> false;
 	private static final BooleanSupplier ALWAYS = () -> true;
 
@@ -61,6 +74,9 @@ public final class LabToolbar {
 		b.add(new Button(running ? RunMode.speedLabel() : "1×", "Run speed", NEVER, NEVER, () -> {
 		}, false));
 		b.add(new Button("+", "Faster · ]", NEVER, RunMode::isRunning, RunMode::faster, false));
+		b.add(new Button("Warp…", "Run flat out until a set amount of AFK time has passed, then pause and show the rates", Warp::toTarget, ALWAYS,
+				() -> open(new LabListScreen("Warp: AFK time to simulate", () -> java.util.List.of("10 min", "1 h", "8 h", "24 h", "3 days", "7 days"),
+						LabToolbar::warp, "")), false));
 
 		b.add(new Button("Power", "Power overlay: redstone signal strength · I", () -> PowerOverlay.enabled, ALWAYS, PowerOverlay::toggle, true));
 		b.add(new Button("⚙", "Settings: speeds, colours, keys, panels", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));

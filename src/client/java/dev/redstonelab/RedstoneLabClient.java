@@ -71,6 +71,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Warp.clientTick(client);
 			TickDebug.clientTick();
 			PowerOverlay.clientTick();
 			LabToolbar.clientTick(client);

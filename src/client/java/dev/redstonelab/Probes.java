@@ -232,6 +232,12 @@ public final class Probes {
 			total += stack.getCount();
 			if (p.lastGameTime != Long.MIN_VALUE && !p.seen.contains(e.getUUID())) {
 				p.in.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+				// Counted: delete it, so items don't pile up and slow the run (Settings → Run & tools).
+				if (LabConfig.WARP_DELETE_COUNTED.get() && !Warp.speedupsOffForTest) {
+					e.discard();
+					current.remove(e.getUUID());
+					total -= stack.getCount();
+				}
 			}
 		}
 		if (p.lastGameTime != Long.MIN_VALUE) p.ticks += Math.max(1, now - p.lastGameTime);

@@ -3,7 +3,7 @@
 	"package": "dev.redstonelab.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": ["GameRendererMixin", "MinecraftMixin"],
-	"mixins": ["ContainerMixin", "LevelChunkMixin"],
+	"mixins": ["ContainerMixin", "LevelChunkMixin", "ServerLevelWarpMixin", "BoundTickingBlockEntityMixin", "MinecraftServerWarpMixin"],
 	"injectors": {
 		"defaultRequire": 0
 	}

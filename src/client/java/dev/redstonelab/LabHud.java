@@ -53,12 +53,17 @@ public final class LabHud {
 		long ticks = RunMode.elapsedTicks();
 		long secs = ticks / 20;
 		String time = secs >= 3600 ? String.format("%d h %02d min", secs / 3600, (secs / 60) % 60) : String.format("%d:%02d", secs / 60, secs % 60);
-		String text = (RunMode.isPaused() ? "Paused" : "Running") + "  ·  " + RunMode.speedLabel() + "  ·  " + time + " game time  ·  " + ticks + " ticks"
+		String speed = RunMode.speedLabel() + (RunMode.isFast() && !RunMode.isPaused() && !Warp.realSpeed().isEmpty() ? " (" + Warp.realSpeed() + " real)" : "");
+		if (Warp.toTarget()) {
+			speed = "Warp " + Warp.targetLabel() + " " + Math.round(Warp.progress() * 100) + "%  ·  " + Warp.realSpeed() + "  ·  " + Warp.timeLeft() + " left";
+		}
+		String text = (RunMode.isPaused() ? "Paused" : "Running") + "  ·  " + speed + "  ·  " + time + " game time  ·  " + ticks + " ticks"
 				+ (RunMode.kept().isEmpty() ? "" : "  ·  keeping " + RunMode.kept().size());
 		int w = font.width(text) + 16;
 		int x = (screenW - w) / 2;
 		int y = screenH - 64;
 		g.fill(x, y, x + w, y + 16, LabConfig.C_PANEL.get());
+		if (Warp.toTarget()) g.fill(x, y + 14, x + (int) (w * Warp.progress()), y + 16, LabConfig.C_ACCENT.get());
 		g.fill(x, y, x + 3, y + 16, RUN);
 		g.text(font, text, x + 9, y + 4, LabConfig.C_TEXT.get());
 	}
