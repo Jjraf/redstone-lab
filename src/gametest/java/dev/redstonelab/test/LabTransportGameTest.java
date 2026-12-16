@@ -158,8 +158,8 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			// button, close, press Run (U). A double chest, hoppers under both halves.
 			int cx = x + 8, cz = z + 8;
 			BlockPos left = new BlockPos(cx, y + 1, cz), right = new BlockPos(cx + 1, y + 1, cz);
-			srv.runCommand("setblock " + cx + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=left]");
-			srv.runCommand("setblock " + (cx + 1) + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=right]");
+			srv.runCommand("setblock " + cx + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=right]");
+			srv.runCommand("setblock " + (cx + 1) + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=left]");
 			BlockPos hl = left.below(), hr = right.below();
 			srv.runCommand("setblock " + hl.getX() + " " + hl.getY() + " " + hl.getZ() + " minecraft:hopper[facing=south]");
 			srv.runCommand("setblock " + hr.getX() + " " + hr.getY() + " " + hr.getZ() + " minecraft:hopper[facing=south]");
@@ -173,7 +173,8 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			check(context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(left) || h.getBlockPos().equals(right))),
 					"the player is looking at the double chest");
-			check(context.computeOnClient(mc -> mc.gui.screen() instanceof AbstractContainerScreen<?>), "right click as the player opens the chest");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof AbstractContainerScreen<?> c && c.getMenu().slots.size() == 54 + 36),
+					"right click as the player opens the double chest (54 slots)");
 			// By hand: pick up 1 redstone from the hotbar and drop it in the chest's first slot.
 			srv.runCommand("item replace entity @p hotbar.0 with minecraft:redstone 1");
 			context.waitTicks(3);
