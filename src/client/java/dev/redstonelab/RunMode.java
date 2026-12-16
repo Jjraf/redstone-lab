@@ -247,8 +247,13 @@ public final class RunMode {
 	public static void step(int ticks) {
 		if (!running) return;
 		if (!paused) togglePause();
-		TickDebug.beforeStep();
-		onServer(server -> server.tickRateManager().stepGameIfPaused(ticks));
+		BlockPos a = areaMin(), b = areaMax();
+		var dim = dimension();
+		boolean outline = running && a != null && b != null && dim != null;
+		onServer(server -> {
+			if (outline) TickDebug.beforeStep(server, dim, a, b, ticks);
+			server.tickRateManager().stepGameIfPaused(ticks);
+		});
 	}
 
 	public static void faster() {

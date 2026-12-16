@@ -51,6 +51,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		// Probes count items, and infinite sources refill, on the singleplayer server's own thread every game tick.
 		ServerTickEvents.END_SERVER_TICK.register(Probes::serverTick);
 		ServerTickEvents.END_SERVER_TICK.register(InfiniteSources::serverTick);
+		ServerTickEvents.END_SERVER_TICK.register(TickDebug::serverTick);
 
 		// Run's time save: entities spawned during a run (not loaded from disk) are removed when it stops.
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
