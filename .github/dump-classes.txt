@@ -1,2 +1,4 @@
-net.minecraft.util.Util
-net.minecraft.Util
+net.minecraft.server.level.ServerLevel
+net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity
+net.minecraft.server.MinecraftServer
+net.minecraft.server.ServerTickRateManager
