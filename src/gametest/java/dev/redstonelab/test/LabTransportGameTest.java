@@ -8,7 +8,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import org.lwjgl.glfw.GLFW;
+
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.level.block.HopperBlock;
+
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+
 import dev.redstonelab.Editor;
+import dev.redstonelab.RunMode;
 import dev.redstonelab.InfiniteSources;
 import dev.redstonelab.LabKeys;
 
@@ -33,8 +43,35 @@ public class LabTransportGameTest implements FabricClientGameTest {
 		});
 	}
 
+	private static volatile net.minecraft.client.gui.screens.Screen lastScreen;
+
+	/** Clicks the Infinite source button on the open container screen, like a player. */
+	private static void clickInfinite(ClientGameTestContext context) {
+		context.waitTicks(5);
+		int[] b = context.computeOnClient(mc -> {
+			for (AbstractWidget w : Screens.getWidgets(lastScreen)) {
+				if (w.getMessage().getString().startsWith("Infinite source")) return new int[]{w.getX() + 5, w.getY() + 5};
+			}
+			return null;
+		});
+		check(b != null, "the container screen shows the Infinite source button");
+		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(b[0] * scale, b[1] * scale);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		log("button now: " + context.computeOnClient(mc -> {
+			for (AbstractWidget w : Screens.getWidgets(lastScreen)) {
+				if (w.getMessage().getString().startsWith("Infinite") || w.getMessage().getString().startsWith("Needs")) return w.getMessage().getString();
+			}
+			return "?";
+		}));
+		context.setScreen(() -> null);
+		context.waitTicks(3);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> lastScreen = screen);
 		TestUi.init();
 		Screens.fullHd(context);
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
@@ -85,6 +122,42 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			TestUi.toolbar(context, "■");
 			context.waitTicks(5);
 			context.getInput().pressKey(LabKeys.freeCam);
+			context.waitTicks(3);
+
+			// C: the way a player does it, in player mode: open the chest by right click, put 1 item in, click the
+			// button, close, press Run (U). A double chest, hoppers under both halves.
+			int cx = x + 8, cz = z + 8;
+			BlockPos left = new BlockPos(cx, y + 1, cz), right = new BlockPos(cx + 1, y + 1, cz);
+			srv.runCommand("setblock " + cx + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=left]");
+			srv.runCommand("setblock " + (cx + 1) + " " + (y + 1) + " " + cz + " minecraft:chest[facing=south,type=right]");
+			BlockPos hl = left.below(), hr = right.below();
+			srv.runCommand("setblock " + hl.getX() + " " + hl.getY() + " " + hl.getZ() + " minecraft:hopper[facing=south]");
+			srv.runCommand("setblock " + hr.getX() + " " + hr.getY() + " " + hr.getZ() + " minecraft:hopper[facing=south]");
+			BlockPos out1 = hl.south(), out2 = hr.south();
+			srv.runCommand("setblock " + out1.getX() + " " + out1.getY() + " " + out1.getZ() + " minecraft:barrel");
+			srv.runCommand("setblock " + out2.getX() + " " + out2.getY() + " " + out2.getZ() + " minecraft:barrel");
+			srv.runCommand("tp @p " + (cx + 1) + " " + y + " " + (cz + 3) + " 180 30");
+			context.waitTicks(10);
+			log("player looks at " + context.computeOnClient(mc -> String.valueOf(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h ? h.getBlockPos() : mc.hitResult)));
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof AbstractContainerScreen<?>), "right click as the player opens the chest");
+			srv.runCommand("item replace block " + left.getX() + " " + left.getY() + " " + left.getZ() + " container.3 with minecraft:redstone 1");
+			srv.runCommand("item replace block " + right.getX() + " " + right.getY() + " " + right.getZ() + " container.0 with minecraft:air");
+			clickInfinite(context);
+			log("sources after the button: " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
+			log("hopper states: " + srv.computeOnServer(s -> s.overworld().getBlockState(hl) + " / " + s.overworld().getBlockState(hr)));
+			context.getInput().pressKey(LabKeys.run);
+			context.waitTicks(5);
+			log("run: running " + context.computeOnClient(mc -> RunMode.isRunning()) + ", frozen " + srv.computeOnServer(s -> s.tickRateManager().isFrozen())
+					+ ", rate " + srv.computeOnServer(s -> s.tickRateManager().tickrate()));
+			context.waitTicks(200);
+			int a = count(sp, out1), b2 = count(sp, out2);
+			log("player-mode double chest after 200 ticks: barrel under left " + a + ", under right " + b2 + ", chest halves " + count(sp, left) + " / " + count(sp, right)
+					+ ", hoppers " + count(sp, hl) + " / " + count(sp, hr) + ", sources " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
+			check(a >= 15 && b2 >= 15, "player mode: hoppers under both halves of an infinite double chest pull from it");
+			context.getInput().pressKey(LabKeys.run);
+			context.waitTicks(5);
 			log("ALL TRANSPORT CHECKS PASSED");
 		}
 	}
