@@ -73,7 +73,7 @@ public class LabTransportGameTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> lastScreen = screen);
 		TestUi.init();
-		Screens.fullHd(context);
+		dev.redstonelab.test.Screens.fullHd(context);
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			sp.getConnection().waitForChunksRender();
 			var srv = sp.getServer();
