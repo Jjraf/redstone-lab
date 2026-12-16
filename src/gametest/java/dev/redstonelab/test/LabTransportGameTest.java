@@ -61,7 +61,8 @@ public class LabTransportGameTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		log("button now: " + context.computeOnClient(mc -> {
 			for (AbstractWidget w : Screens.getWidgets(lastScreen)) {
-				if (w.getMessage().getString().startsWith("Infinite") || w.getMessage().getString().startsWith("Needs")) return w.getMessage().getString();
+				String m = w.getMessage().getString();
+				if (m.startsWith("Infinite") || m.startsWith("Needs") || m.startsWith("Put")) return m;
 			}
 			return "?";
 		}));
@@ -148,6 +149,8 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			srv.runCommand("item replace block " + right.getX() + " " + right.getY() + " " + right.getZ() + " container.0 with minecraft:air");
 			clickInfinite(context);
 			log("sources after the button: " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
+			check(context.computeOnClient(mc -> InfiniteSources.isSource(left) || InfiniteSources.isSource(right)),
+					"player mode: the button works even though the hopper below already pulled the lone item out");
 			log("hopper states: " + srv.computeOnServer(s -> s.overworld().getBlockState(hl) + " / " + s.overworld().getBlockState(hr)));
 			context.getInput().pressKey(LabKeys.run);
 			context.waitTicks(5);

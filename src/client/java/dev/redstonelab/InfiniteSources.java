@@ -82,6 +82,33 @@ public final class InfiniteSources {
 				.bounds(width / 2 - 80, Math.max(4, height / 2 - 111 - 24), 160, 20)
 				.build();
 		Screens.getWidgets(screen).add(holder[0]);
+		// While it's open, remember a lone item seen in it: a hopper below may take it before you click (player mode
+		// doesn't freeze time).
+		recentItem = null;
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterTick(screen).register(s -> {
+			Item lone = loneItem(acs);
+			if (lone != null) {
+				recentItem = lone;
+				recentAt = System.currentTimeMillis();
+			}
+		});
+	}
+
+	private static @Nullable Item recentItem;
+	private static long recentAt;
+
+	/** The item when the container holds exactly one single item, else null. */
+	private static @Nullable Item loneItem(AbstractContainerScreen<?> screen) {
+		int total = 0;
+		Item item = null;
+		for (Slot slot : screen.getMenu().slots) {
+			if (slot.container instanceof Inventory) continue;
+			ItemStack st = slot.getItem();
+			if (st.isEmpty()) continue;
+			total += st.getCount();
+			item = st.getItem();
+		}
+		return total == 1 ? item : null;
 	}
 
 	private static Component label(BlockPos pos) {
@@ -103,6 +130,11 @@ public final class InfiniteSources {
 				if (s.isEmpty()) continue;
 				total += s.getCount();
 				item = s.getItem();
+			}
+			if (total == 0 && recentItem != null && System.currentTimeMillis() - recentAt < 5000) {
+				// It was there a moment ago and a hopper took it: that's the item meant.
+				total = 1;
+				item = recentItem;
 			}
 			if (total != 1 || item == null) {
 				// Said on the button itself: a message on the HUD would be hidden behind the container screen.
