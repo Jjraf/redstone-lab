@@ -107,6 +107,12 @@ Placing works like by hand: Minecraft's own placement decides, so torches stick 
 
 **Biomes**: select an area, Biome…, pick one: it is painted (snapped to Minecraft's 4×4×4 biome cells) with no box left behind. Ctrl+Z puts the old biomes back, Ctrl+Y paints again.
 
+## Warp: hours of AFK in minutes
+
+**Warp…** in the header bar runs the farm flat out until a set amount of AFK time has passed (10 min, 1 h, 8 h, 24 h, 3 or 7 days), then pauses and leaves the rates in Run stats. The run bar shows progress, the real speed reached and the time left.
+
+Above 1× the lab cuts work a farm doesn't need: no autosave (vanilla saves every 6000 ticks, which at 3000× is every 2 seconds), only chunks around the run area tick, drop counters delete what they have counted, and the screen drops to 15 FPS. Each can be turned off in Settings → Run & tools. The real speed depends on your PC and the farm.
+
 ## Settings
 
 The gear button opens the settings, in pages like Litematica's: General, Free cam (normal, fast with Sprint, slow with Tab), Building, Run & tools, Colors (every outline and overlay, as hex AARRGGBB), Panels (size and colours of the bar and panels) and Hotkeys (click to rebind, right click to unbind, red = clash). Every row has a reset button; the search box looks through all pages.
