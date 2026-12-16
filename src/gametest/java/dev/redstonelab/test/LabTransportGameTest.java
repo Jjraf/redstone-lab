@@ -136,11 +136,13 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			BlockPos out1 = hl.south(), out2 = hr.south();
 			srv.runCommand("setblock " + out1.getX() + " " + out1.getY() + " " + out1.getZ() + " minecraft:barrel");
 			srv.runCommand("setblock " + out2.getX() + " " + out2.getY() + " " + out2.getZ() + " minecraft:barrel");
-			srv.runCommand("tp @p " + (cx + 1) + " " + y + " " + (cz + 3) + " 180 30");
+			srv.runCommand("tp @p " + (cx + 1) + " " + y + " " + (cz + 3) + " 180 3");
 			context.waitTicks(10);
 			log("player looks at " + context.computeOnClient(mc -> String.valueOf(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h ? h.getBlockPos() : mc.hitResult)));
 			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
 			context.waitTicks(5);
+			check(context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(left) || h.getBlockPos().equals(right))),
+					"the player is looking at the double chest");
 			check(context.computeOnClient(mc -> mc.gui.screen() instanceof AbstractContainerScreen<?>), "right click as the player opens the chest");
 			srv.runCommand("item replace block " + left.getX() + " " + left.getY() + " " + left.getZ() + " container.3 with minecraft:redstone 1");
 			srv.runCommand("item replace block " + right.getX() + " " + right.getY() + " " + right.getZ() + " container.0 with minecraft:air");
