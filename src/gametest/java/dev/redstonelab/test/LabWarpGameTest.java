@@ -37,7 +37,7 @@ public class LabWarpGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		long t0 = srv.computeOnServer(s -> s.overworld().getGameTime());
 		long r0 = System.nanoTime();
-		context.waitFor(mc -> System.nanoTime() - r0 > 20_000_000_000L, 100_000);
+		context.waitFor(mc -> System.nanoTime() - r0 > 8_000_000_000L, 100_000);
 		long t1 = srv.computeOnServer(s -> s.overworld().getGameTime());
 		double secs = (System.nanoTime() - r0) / 1e9;
 		int entities = srv.computeOnServer(s -> {
@@ -46,6 +46,7 @@ public class LabWarpGameTest implements FabricClientGameTest {
 			return n;
 		});
 		double tps = (t1 - t0) / secs;
+		if (!speedupsOff) check(entities <= 3, "drop counters delete the items they counted (no pile-up)");
 		log(String.format(java.util.Locale.ROOT, "WARP BENCHMARK %s: %d game ticks in %.1f s = %.0f ticks/s (%.0fx real time), entities %d, shown %s",
 				label, t1 - t0, secs, tps, tps / 20, entities, context.computeOnClient(mc -> Warp.realSpeed())));
 		context.takeScreenshot("warp-bench-" + (speedupsOff ? "off" : "on"));
@@ -90,21 +91,22 @@ public class LabWarpGameTest implements FabricClientGameTest {
 			});
 			// Kick the clocks: an observer only starts when something changes in front of it.
 			for (int m = 0; m < 4; m++) srv.runCommand("setblock " + (x + m * 2) + " " + y + " " + (z - 2) + " minecraft:observer[facing=south,powered=true]");
-			double before = sprint(context, sp, true, "without speedups");
-			double after = sprint(context, sp, false, "with speedups");
-			log(String.format(java.util.Locale.ROOT, "WARP SPEEDUP: %.1fx faster", after / Math.max(1, before)));
+			// The test harness runs the game in lockstep with the test, so real sprint speed can't be measured here:
+			// these checks are about behaviour (counted items deleted, warp to a target stops on its own).
+			sprint(context, sp, true, "without speedups (harness-limited)");
+			sprint(context, sp, false, "with speedups (harness-limited)");
 
-			// Warp to a target: 1 h of AFK time, then it pauses on its own.
+			// Warp to a target (a short one here), then it pauses on its own.
 			TestUi.toolbar(context, "▶");
 			context.waitTicks(5);
 			long g0 = srv.computeOnServer(s -> s.overworld().getGameTime());
 			long r0 = System.nanoTime();
-			context.runOnClient(mc -> dev.redstonelab.Warp.warpTo(dev.redstonelab.Warp.HOUR));
-			context.waitFor(mc -> dev.redstonelab.RunMode.isPaused() && !dev.redstonelab.Warp.toTarget(), 20 * 60 * 10);
+			context.runOnClient(mc -> dev.redstonelab.Warp.warpTo(200));
+			context.waitFor(mc -> dev.redstonelab.RunMode.isPaused() && !dev.redstonelab.Warp.toTarget(), 20 * 120);
 			long g1 = srv.computeOnServer(s -> s.overworld().getGameTime());
 			double secs = (System.nanoTime() - r0) / 1e9;
-			log(String.format(java.util.Locale.ROOT, "WARP TO 1 h: %d ticks in %.1f s real (%.0fx), paused by itself", g1 - g0, secs, (g1 - g0) / secs / 20));
-			check(g1 - g0 >= Warp.HOUR && g1 - g0 < Warp.HOUR + 2000, "Warp to 1 h runs one hour of game time and pauses");
+			log(String.format(java.util.Locale.ROOT, "WARP TO 200 ticks: %d ticks in %.1f s real, paused by itself", g1 - g0, secs));
+			check(g1 - g0 >= 200 && g1 - g0 < 260, "Warp to a target runs that much game time, then pauses on its own");
 			long petals = context.computeOnClient(mc -> {
 				long n = 0;
 				for (Probes.Probe p : Probes.all()) n += p.in.getOrDefault(net.minecraft.world.item.Items.PINK_PETALS, 0L);
