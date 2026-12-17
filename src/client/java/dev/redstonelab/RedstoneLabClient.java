@@ -78,7 +78,13 @@ public final class RedstoneLabClient implements ClientModInitializer {
 		});
 
 		// A new world starts clean: Place tool, work plane at your feet, no selection.
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(Editor::reset));
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
+			Editor.reset();
+			// Probes, sources and outlines belong to the world they were made in.
+			Probes.clear();
+			InfiniteSources.clear();
+			TickDebug.clear();
+		}));
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			FreeCam.disable();
