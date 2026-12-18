@@ -74,8 +74,11 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 }
 
 // Ship the license texts inside the jar, as the LGPL asks.
-jar {
-	from("COPYING", "COPYING.LESSER") {
-		rename { "${it}_redstonelab" }
+processResources {
+	from(file("COPYING")) {
+		rename { "COPYING_redstonelab" }
+	}
+	from(file("COPYING.LESSER")) {
+		rename { "COPYING.LESSER_redstonelab" }
 	}
 }
