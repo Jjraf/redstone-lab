@@ -5,7 +5,7 @@
 	"name": "Redstone Lab",
 	"description": "A CAD-style design space for redstone and farm builds in singleplayer creative: free cam, work plane, selections, copy and paste with a hologram preview, rotation and undo.",
 	"authors": [
-		"jjspamfalconi-code"
+		"Jjraf"
 	],
 	"license": "LGPL-3.0-only",
 	"icon": "assets/redstonelab/icon.png",
@@ -26,5 +26,9 @@
 			"config": "redstonelab.client.mixins.json",
 			"environment": "client"
 		}
-	]
+	],
+	"contact": {
+		"sources": "https://github.com/Jjraf/redstone-lab",
+		"issues": "https://github.com/Jjraf/redstone-lab/issues"
+	}
 }
