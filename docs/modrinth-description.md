@@ -5,10 +5,9 @@ Testing a farm normally means building it, waiting, counting items by hand, brea
 ## Building
 
 - **Free camera:** leave your player standing and fly a separate camera around your build to place and break blocks from any angle, with your hotbar still on screen.
-- **Placing works like normal:** torches stick to walls, stairs and slabs follow where you aim, doors and beds place both halves.
 - **Building in mid-air:** on a superflat world you can place blocks in empty space on an adjustable layer, without scaffolding.
-- **Block facing:** pick which way a block faces before placing it, or let it follow where you aim.
-- **Shortcuts:** hold the mouse to keep placing, middle-click to pick a block, undo and redo.
+- **Block facing:** pick which way a block faces before placing it.
+- **Undo and redo** for everything you place, break, paste or fill.
 
 ## Editing
 
