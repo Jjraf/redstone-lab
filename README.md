@@ -2,14 +2,10 @@
 
 A CAD-style design space for redstone and farm builds in Minecraft **26.2** (Fabric), for singleplayer creative worlds.
 
-Milestone 1: free cam, work plane, place and remove from anywhere, selections, copy / cut / paste with a hologram preview, grab and nudge, rotation, fill, undo and redo.
-
-Milestone 2: save and load `.litematic` (Litematica) files.
-
 ## Install
 
 1. Install Fabric Loader for 26.2 and Fabric API `0.161.2+26.2` or newer.
-2. Download the latest jar from this repo's **Actions** tab (newest green run → `redstone-lab-jar`), unzip it, and put `redstone-lab-x.y.z.jar` in your `mods` folder.
+2. Download `redstone-lab-x.y.z.jar` from the [latest release](../../releases/latest) and put it in your `mods` folder.
 3. Open a singleplayer creative world.
 
 ## The header bar
