@@ -1,39 +1,38 @@
-Redstone Lab is a client-side Fabric mod for designing and testing redstone farms in singleplayer creative.
+Redstone Lab is a client-side Fabric mod for designing and testing redstone farms in a singleplayer creative world.
 
-Build a farm, run it, read the rates, change something and run it again. When you stop a run, the world goes back to exactly how it was before, so every test starts from the same state.
+Testing a farm normally means building it, waiting, counting items by hand, breaking things to reset, and doing it all again. Redstone Lab turns that into a loop: build the farm, press Run, watch it work and see how many items it makes per hour. Press Stop and the world goes back to exactly how it was before the run. Every test starts from the same state, so you can change one thing and compare.
 
-## Features
+## Building
 
-**Building**
-- Free cam with a hotbar. Placing works like by hand: wall torches, stair halves, doors and beds behave as normal.
-- Work plane for building in mid-air on superflat.
-- Choose a block's facing before placing it, or leave it to where you aim.
-- Hold to keep placing or removing, middle click to pick a block, undo and redo.
+- **Free camera:** leave your player standing and fly a separate camera around your build to place and break blocks from any angle, with your hotbar still on screen.
+- **Placing works like normal:** torches stick to walls, stairs and slabs follow where you aim, doors and beds place both halves.
+- **Building in mid-air:** on a superflat world you can place blocks in empty space on an adjustable layer, without scaffolding.
+- **Block facing:** pick which way a block faces before placing it, or let it follow where you aim.
+- **Shortcuts:** hold the mouse to keep placing, middle-click to pick a block, undo and redo.
 
-**Editing**
-- Selection box with Litematica-style corners. Alt + scroll moves a corner or the paste toward where you look.
-- Copy, cut, paste, fill and clear. A paste shows as a see-through preview before you place it.
-- Copies keep container contents, running clocks and infinite sources.
-- Material list for a selection or a paste.
-- Import and export `.litematic` files from the same `schematics` folder Litematica uses, with subfolders.
+## Editing
 
-**Testing**
-- Edit freezes time. Run starts the farm and saves the world. Stop puts every block, container and entity back.
-- Pause, step one tick (changed blocks are outlined) and speed up to 10x, 100x or as fast as your PC can go.
-- Warp: simulate hours or days of AFK time in minutes, then pause and show the rates.
-- Probes on containers and drop counters on areas, with items per hour.
-- Infinite sources: any container with exactly one item keeps refilling with it.
-- Power overlay showing signal strength and powered blocks.
-- Paint biomes onto a selection, with undo.
+- **Selection:** select an area with two corners, like in Litematica, then copy, cut, paste, fill or clear it.
+- **Paste preview:** a paste shows as a see-through preview you can move and rotate before placing.
+- **Copies keep everything:** chest contents and running redstone clocks come along, so a copied farm module works straight away.
+- **Material list:** see what blocks a selection or paste needs.
+- **Litematica files:** save and load `.litematic` files in the same folder Litematica uses, so schematics move between the two mods.
 
-All of it is in buttons and rebindable keys. There are no chat commands. Settings has pages for free cam speeds, building, run options, colours and hotkeys.
+## Testing
+
+- **Run and reset:** time stands still while you build. Run starts the farm; Stop puts every block, item and container back.
+- **Tick control:** pause, advance one game tick at a time with the changed blocks outlined, or speed up to 10x, 100x or as fast as your PC allows.
+- **Warp:** simulate hours or days of AFK time in a few minutes, then see the results.
+- **Item rates:** put a probe on a chest or a counter on an area to see how many items arrive per hour.
+- **Infinite sources:** a chest, hopper or dispenser holding a single item keeps refilling with it, for testing without restocking.
+- **Power overlay:** shows signal strength on redstone and which blocks are powered.
+- **Biomes:** paint a biome onto an area for farms that need one, with undo.
+
+Everything is done with buttons and rebindable keys, no chat commands. Colours, speeds, keys and panel size can be changed in the settings.
 
 ## Requirements
-- Minecraft 26.2
-- Fabric Loader
-- Fabric API
 
-## Notes
-- Singleplayer only. Run, warp and the editing tools work on the built-in server and do nothing on multiplayer servers.
-- Works alongside Litematica. Schematics go both ways.
-- Warp speed depends on your PC and the farm. The run bar shows the real speed reached.
+- Minecraft 26.2
+- Fabric Loader and Fabric API
+
+Made for singleplayer. Works alongside Litematica.
