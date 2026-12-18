@@ -72,3 +72,10 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 	jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
 	useXVFB = true
 }
+
+// Ship the license texts inside the jar, as the LGPL asks.
+jar {
+	from("COPYING", "COPYING.LESSER") {
+		rename { "${it}_redstonelab" }
+	}
+}

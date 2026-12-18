@@ -138,3 +138,7 @@ Redstone Lab's own: Run with full revert, infinite sources, power overlay, step 
 
 Almost no mixins: the mod uses Fabric API events, plus one optional mixin that hides your hand in free cam. If another mod changes that same spot, the game still starts; only the hand stays visible.
 Ctrl+C and Ctrl+V follow whatever you bind free cam and flip to (Ctrl + that key). Chest contents and other block entity data are not copied yet.
+
+## License
+
+Redstone Lab is licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0). See `COPYING.LESSER`, which builds on the GNU GPL v3 in `COPYING`.
