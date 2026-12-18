@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
 
+# A newer push cancels an older run, so an old build can never overwrite a newer release.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -88,4 +93,4 @@ jobs:
         run: |
           ls jar
           gh release delete latest --repo ${{ github.repository }} --yes --cleanup-tag || true
-          gh release create latest jar/redstone-lab-*.jar --repo ${{ github.repository }} --title "Redstone Lab (latest build for 26.2)" --notes "Built from ${GITHUB_SHA}. Passed the in-game test. Put the jar (not the -sources one) in your mods folder with Fabric API." --latest
+          gh release create latest jar/redstone-lab-*.jar --repo ${{ github.repository }} --target ${GITHUB_SHA} --title "Redstone Lab (latest build for 26.2)" --notes "Built from ${GITHUB_SHA}. Passed the in-game test. Put the jar (not the -sources one) in your mods folder with Fabric API." --latest
