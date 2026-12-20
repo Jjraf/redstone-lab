@@ -52,35 +52,35 @@ public final class LabToolbar {
 	/** Top row: tools, files and editing, Run, view. */
 	private static List<Button> mainRow() {
 		List<Button> b = new ArrayList<>();
-		b.add(new Button("Place", "Place tool: right click places, left click removes · N", () -> Editor.tool == Editor.Tool.PLACE && !Editor.pasting, ALWAYS,
+		b.add(new Button("Place", "Place · N", () -> Editor.tool == Editor.Tool.PLACE && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.PLACE), false));
-		b.add(new Button("Select", "Select tool: left click corner 1, right click corner 2 · B", () -> Editor.tool == Editor.Tool.SELECT && !Editor.pasting, ALWAYS,
+		b.add(new Button("Select", "Select · B", () -> Editor.tool == Editor.Tool.SELECT && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.SELECT), false));
-		b.add(new Button("Probe", "Probe tool: click a chest or hopper to count its items during Run · O", () -> Editor.tool == Editor.Tool.PROBE && !Editor.pasting, ALWAYS,
+		b.add(new Button("Probe", "Probe · O", () -> Editor.tool == Editor.Tool.PROBE && !Editor.pasting, ALWAYS,
 				() -> setTool(Editor.Tool.PROBE), false));
 
-		b.add(new Button("Import…", "Load a .litematic from the schematics folder into a paste", NEVER, ALWAYS,
+		b.add(new Button("Import…", "Load schematic", NEVER, ALWAYS,
 				() -> open(new LabSchematicBrowser(LabSchematicBrowser.Mode.LOAD)), true));
-		b.add(new Button("Paste", "Paste the clipboard with a preview · Ctrl+V", () -> Editor.pasting, () -> Editor.clipboard != null, Editor::startPaste, false));
+		b.add(new Button("Paste", "Paste · Ctrl+V", () -> Editor.pasting, () -> Editor.clipboard != null, Editor::startPaste, false));
 		b.add(new Button("Undo", "Undo · Ctrl+Z", NEVER, ALWAYS, WorldEdits::undo, false));
 		b.add(new Button("Redo", "Redo · Ctrl+Y", NEVER, ALWAYS, WorldEdits::redo, false));
 
 		boolean running = RunMode.isRunning();
-		b.add(new Button(running ? "■ Stop" : "▶ Run", running ? "Stop and put everything back · U" : "Run: time starts, everything is saved first · U",
+		b.add(new Button(running ? "■ Stop" : "▶ Run", running ? "Stop and reset · U" : "Run · U",
 				RunMode::isRunning, ALWAYS, RunMode::toggle, true));
-		b.add(new Button(RunMode.isPaused() ? "Resume" : "Pause", "Pause or resume the run · ,", RunMode::isPaused, RunMode::isRunning, RunMode::togglePause, false));
-		b.add(new Button("Step", "Step one tick (changed blocks get a yellow outline) · .", NEVER, RunMode::isRunning, () -> RunMode.step(1), false));
+		b.add(new Button(RunMode.isPaused() ? "Resume" : "Pause", "Pause · ,", RunMode::isPaused, RunMode::isRunning, RunMode::togglePause, false));
+		b.add(new Button("Step", "Step one tick · .", NEVER, RunMode::isRunning, () -> RunMode.step(1), false));
 		b.add(new Button("−", "Slower · [", NEVER, RunMode::isRunning, RunMode::slower, false));
 		b.add(new Button(running ? RunMode.speedLabel() : "1×", "Run speed", NEVER, NEVER, () -> {
 		}, false));
 		b.add(new Button("+", "Faster · ]", NEVER, RunMode::isRunning, RunMode::faster, false));
-		b.add(new Button("Warp…", "Run flat out until a set amount of AFK time has passed, then pause and show the rates", Warp::toTarget, ALWAYS,
+		b.add(new Button("Warp…", "Simulate AFK time", Warp::toTarget, ALWAYS,
 				() -> open(new LabListScreen("Warp: AFK time to simulate", () -> java.util.List.of("10 min", "1 h", "8 h", "24 h", "3 days", "7 days"),
 						LabToolbar::warp, "")), false));
 
-		b.add(new Button("Power", "Power overlay: redstone signal strength · I", () -> PowerOverlay.enabled, ALWAYS, PowerOverlay::toggle, true));
-		b.add(new Button("⚙", "Settings: speeds, colours, keys, panels", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));
-		b.add(new Button("Exit", "Leave free cam · C", NEVER, ALWAYS, () -> {
+		b.add(new Button("Power", "Power overlay · I", () -> PowerOverlay.enabled, ALWAYS, PowerOverlay::toggle, true));
+		b.add(new Button("⚙", "Settings", NEVER, ALWAYS, () -> open(new LabSettingsScreen()), false));
+		b.add(new Button("Exit", "Exit free cam · C", NEVER, ALWAYS, () -> {
 			FreeCam.disable();
 			RunMode.syncFreeze();
 		}, false));
@@ -92,50 +92,50 @@ public final class LabToolbar {
 		List<Button> b = new ArrayList<>();
 		BooleanSupplier sel = Editor::hasSelection;
 		if (Editor.pasting) {
-			b.add(new Button("Place here", "Place the paste · Enter or right click", NEVER, ALWAYS, Editor::placePaste, false));
-			b.add(new Button(Editor.grabbed ? "Follow cursor" : "Hold still", "Hold the paste in place, then nudge with arrows · G", () -> Editor.grabbed, ALWAYS,
+			b.add(new Button("Place here", "Place · Enter", NEVER, ALWAYS, Editor::placePaste, false));
+			b.add(new Button(Editor.grabbed ? "Follow cursor" : "Hold still", "Hold still · G", () -> Editor.grabbed, ALWAYS,
 					() -> Editor.grabbed = !Editor.grabbed, false));
-			b.add(new Button("Rotate", "Turn the paste 90° · R", NEVER, ALWAYS, () -> Editor.rotate(false), false));
-			b.add(new Button("Mirror", "Mirror the paste · M", NEVER, ALWAYS, () -> {
+			b.add(new Button("Rotate", "Rotate · R", NEVER, ALWAYS, () -> Editor.rotate(false), false));
+			b.add(new Button("Mirror", "Mirror · M", NEVER, ALWAYS, () -> {
 				if (Editor.clipboard != null) Editor.clipboard = Editor.clipboard.mirrorX();
 			}, false));
-			b.add(new Button("Materials…", "What you need to build this paste", NEVER, ALWAYS, LabToolbar::openMaterials, true));
-			b.add(new Button("Cancel", "Cancel the paste · Backspace", NEVER, ALWAYS, Editor::cancel, true));
+			b.add(new Button("Materials…", "Material list", NEVER, ALWAYS, LabToolbar::openMaterials, true));
+			b.add(new Button("Cancel", "Cancel · Backspace", NEVER, ALWAYS, Editor::cancel, true));
 		} else if (Editor.tool == Editor.Tool.SELECT) {
-			b.add(new Button("Copy", "Copy the selection · Ctrl+C", NEVER, sel, () -> Editor.copy(false), false));
-			b.add(new Button("Cut", "Cut the selection · Ctrl+X", NEVER, sel, () -> Editor.copy(true), false));
-			b.add(new Button("Fill", "Fill with the held block · K", NEVER, sel, Editor::fillSelection, false));
-			b.add(new Button("Clear", "Remove every block in the selection · Delete", NEVER, sel, Editor::clearSelection, false));
-			b.add(new Button("Biome…", "Paint a biome on the selection (4×4×4 cells)", NEVER, sel,
+			b.add(new Button("Copy", "Copy · Ctrl+C", NEVER, sel, () -> Editor.copy(false), false));
+			b.add(new Button("Cut", "Cut · Ctrl+X", NEVER, sel, () -> Editor.copy(true), false));
+			b.add(new Button("Fill", "Fill with held block · K", NEVER, sel, Editor::fillSelection, false));
+			b.add(new Button("Clear", "Clear · Delete", NEVER, sel, Editor::clearSelection, false));
+			b.add(new Button("Biome…", "Paint biome", NEVER, sel,
 					() -> open(new LabListScreen("Biome for the selection", LabToolbar::biomeNames, LabActions::setBiome, "No biomes")), true));
-			b.add(new Button("Materials…", "What you need to build the selection", NEVER, sel, LabToolbar::openMaterials, false));
-			b.add(new Button("Export…", "Save the selection as a .litematic file", NEVER, sel, () -> open(new LabSchematicBrowser(LabSchematicBrowser.Mode.SAVE)), false));
-			b.add(new Button("Deselect", "Clear the selection · Backspace", NEVER, sel, () -> {
+			b.add(new Button("Materials…", "Material list", NEVER, sel, LabToolbar::openMaterials, false));
+			b.add(new Button("Export…", "Save schematic", NEVER, sel, () -> open(new LabSchematicBrowser(LabSchematicBrowser.Mode.SAVE)), false));
+			b.add(new Button("Deselect", "Deselect · Backspace", NEVER, sel, () -> {
 				Editor.corner1 = null;
 				Editor.corner2 = null;
 			}, true));
 		} else if (Editor.tool == Editor.Tool.PROBE) {
-			b.add(new Button("Drop counter", "Count items landing in the selection during Run", NEVER, sel,
+			b.add(new Button("Drop counter", "Count dropped items", NEVER, sel,
 					() -> Probes.toggleZone(Editor.selMin(), Editor.selMax()), false));
-			b.add(new Button("Clear probes", "Remove every probe and drop counter", NEVER, () -> !Probes.all().isEmpty(), () -> {
+			b.add(new Button("Clear probes", "Remove all probes", NEVER, () -> !Probes.all().isEmpty(), () -> {
 				Probes.clear();
 				LabHud.toast("All probes removed");
 			}, false));
 		} else {
 			net.minecraft.world.level.block.Block held = Editor.heldBlock();
 			BooleanSupplier hasBlock = () -> Editor.heldBlock() != null;
-			b.add(new Button("Plane ▲", "Work plane up: where blocks go when you point at nothing · PgUp or Alt+scroll", NEVER, ALWAYS, () -> Editor.movePlane(1), false));
-			b.add(new Button("Plane ▼", "Work plane down · PgDn or Alt+scroll", NEVER, ALWAYS, () -> Editor.movePlane(-1), false));
-			b.add(new Button("Plane to feet", "Put the work plane back at your player's feet", NEVER, ALWAYS, () -> {
+			b.add(new Button("Plane ▲", "Plane up · PgUp", NEVER, ALWAYS, () -> Editor.movePlane(1), false));
+			b.add(new Button("Plane ▼", "Plane down · PgDn", NEVER, ALWAYS, () -> Editor.movePlane(-1), false));
+			b.add(new Button("Plane to feet", "Reset plane", NEVER, ALWAYS, () -> {
 				Editor.planeY = Integer.MIN_VALUE;
 				Editor.movePlane(0);
 			}, false));
-			b.add(new Button("Rotate", "Choose the held block's facing yourself · R (Shift+R back)", NEVER, hasBlock, () -> Editor.rotate(false), true));
-			b.add(new Button("Flip", "Top or bottom half (slabs, stairs, trapdoors) · V", NEVER, hasBlock, Editor::flip, false));
+			b.add(new Button("Rotate", "Rotate · R", NEVER, hasBlock, () -> Editor.rotate(false), true));
+			b.add(new Button("Flip", "Top / bottom · V", NEVER, hasBlock, Editor::flip, false));
 			if (held != null) {
 				boolean custom = Editor.hasFacingOverride(held);
 				b.add(new Button(custom ? "Facing " + Editor.facingFor(held).getSerializedName() + (Editor.topFor(held) ? ", top" : "") + "  ✕" : "Facing: auto",
-						custom ? "Click to go back to auto facing (decided by where you aim, like by hand)" : "Faces the way it would by hand. Rotate to choose yourself",
+						custom ? "Back to auto" : "Auto facing",
 						NEVER, () -> custom, () -> Editor.clearFacingOverride(held), false));
 			}
 		}

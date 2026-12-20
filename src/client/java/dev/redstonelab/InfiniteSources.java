@@ -230,8 +230,7 @@ public final class InfiniteSources {
 		limitBox.setHint(Component.literal("No limit").withColor(0xFF808080));
 		long current = limit(pos);
 		if (current >= 0) limitBox.setValue(shortCount(current).equals(Long.toString(current)) ? Long.toString(current) : shortCount(current));
-		limitBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Most items this source gives in a run: 100000, 100k, 1.5m (any case). Empty: no limit.")));
+		if (LabConfig.TOOLTIPS.get()) limitBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Limit, e.g. 100k")));
 		limitBox.setResponder(text -> {
 			Long v = parseLimit(text);
 			limitBox.setTextColor(v == null ? 0xFFFF6B6B : 0xFFE0E0E0);

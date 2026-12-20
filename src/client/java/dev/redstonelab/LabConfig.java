@@ -248,8 +248,8 @@ public final class LabConfig {
 			"In free cam (Edit) the world stands still until you press Run.", true);
 	public static final Bool TOASTS = bool(Page.GENERAL, "toasts", "Messages",
 			"Short messages at the bottom of the screen (\"Copied 12 blocks\").", true);
-	public static final Bool TOOLTIPS = bool(Page.GENERAL, "tooltips", "Button tooltips",
-			"Hovering a header bar button says what it does and its key.", true);
+	public static final Bool TOOLTIPS = bool(Page.GENERAL, "tooltips", "Tooltips",
+			"Short hints when hovering the lab's buttons and boxes.", true);
 	public static final Bool HINTS = bool(Page.GENERAL, "hints", "Key hints",
 			"The small key chips in the bottom right corner.", true);
 
