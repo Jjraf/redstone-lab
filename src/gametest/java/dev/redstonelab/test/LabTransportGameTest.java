@@ -74,6 +74,24 @@ public class LabTransportGameTest implements FabricClientGameTest {
 		context.waitTicks(1);
 	}
 
+	/** Clicks the limit box next to the Infinite source button and types into it, like a player. */
+	private static void typeLimit(ClientGameTestContext context, String text) {
+		context.waitTicks(3);
+		int[] b = context.computeOnClient(mc -> {
+			for (AbstractWidget w : Screens.getWidgets(lastScreen)) {
+				if (w instanceof net.minecraft.client.gui.components.EditBox) return new int[]{w.getX() + 10, w.getY() + 10};
+			}
+			return null;
+		});
+		check(b != null, "the container screen has a limit box next to the button");
+		double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(b[0] * scale, b[1] * scale);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		context.getInput().typeChars(text);
+		context.waitTicks(2);
+	}
+
 	/** Clicks the Infinite source button on the open container screen, like a player. */
 	private static void clickInfinite(ClientGameTestContext context) {
 		context.waitTicks(5);
@@ -180,7 +198,10 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			clickSlot(context, slot -> slot.container instanceof net.minecraft.world.entity.player.Inventory && slot.getContainerSlot() == 0);
 			clickSlot(context, slot -> !(slot.container instanceof net.minecraft.world.entity.player.Inventory) && slot.index == 0);
+			typeLimit(context, "2K");
+			context.takeScreenshot("transport-limit-box");
 			clickInfinite(context);
+			check(context.computeOnClient(mc -> InfiniteSources.limit(left) == 2000 || InfiniteSources.limit(right) == 2000), "typing 2K in the box sets a limit of 2000");
 			log("sources after the button: " + context.computeOnClient(mc -> InfiniteSources.all().toString()));
 			check(context.computeOnClient(mc -> InfiniteSources.isSource(left) || InfiniteSources.isSource(right)),
 					"player mode: the button works even though the hopper below already pulled the lone item out");
@@ -196,6 +217,46 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			check(a >= 15 && b2 >= 15, "player mode: hoppers under both halves of an infinite double chest pull from it");
 			context.getInput().pressKey(LabKeys.run);
 			context.waitTicks(5);
+
+			// D: limits. Reading what people type, then a chest limited to 50 items feeding hoppers.
+			check(InfiniteSources.parseLimit("100000") == 100000 && InfiniteSources.parseLimit("100k") == 100000 && InfiniteSources.parseLimit("100K") == 100000
+					&& InfiniteSources.parseLimit("1m") == 1000000 && InfiniteSources.parseLimit("1M") == 1000000 && InfiniteSources.parseLimit("1.5k") == 1500
+					&& InfiniteSources.parseLimit("") == -1 && InfiniteSources.parseLimit("abc") == null && InfiniteSources.parseLimit("2b") == 2000000000L,
+					"limits read 100000, 100k, 100K, 1m, 1M, 1.5k, 2b; empty is no limit; nonsense is refused");
+			int dx = x + 16;
+			BlockPos limChest = new BlockPos(dx, y + 1, z), limHop = new BlockPos(dx, y, z), limOut = new BlockPos(dx + 1, y, z);
+			srv.runCommand("setblock " + dx + " " + (y + 1) + " " + z + " minecraft:chest");
+			srv.runCommand("setblock " + dx + " " + y + " " + z + " minecraft:hopper[facing=east]");
+			srv.runCommand("setblock " + (dx + 1) + " " + y + " " + z + " minecraft:barrel");
+			srv.runCommand("item replace block " + dx + " " + (y + 1) + " " + z + " container.0 with minecraft:redstone 1");
+			context.waitTicks(3);
+			context.getInput().pressKey(LabKeys.freeCam);
+			context.waitTicks(3);
+			context.runOnClient(mc -> {
+				InfiniteSources.setLimit(limChest, 50);
+				InfiniteSources.set(limChest, Items.REDSTONE);
+				Editor.corner1 = new BlockPos(dx - 2, y - 1, z - 2);
+				Editor.corner2 = new BlockPos(dx + 3, y + 3, z + 2);
+			});
+			context.waitTicks(3);
+			log("limited chest before run: " + count(sp, limChest));
+			check(count(sp, limChest) == 50, "a source limited to 50 fills only 50, not full stacks");
+			TestUi.toolbar(context, "▶");
+			context.waitTicks(500);
+			int out = count(sp, limOut), inHop = count(sp, limHop), inChest = count(sp, limChest);
+			long used = context.computeOnClient(mc -> InfiniteSources.used(limChest));
+			boolean ranOut = context.computeOnClient(mc -> InfiniteSources.ranOut(limChest));
+			java.util.List<String> stats = context.computeOnClient(mc -> InfiniteSources.describe());
+			log("limited source after 500 ticks: barrel " + out + ", hopper " + inHop + ", chest " + inChest + ", used " + used + ", ran out " + ranOut + ", stats " + stats);
+			check(out + inHop == 50 && inChest == 0, "exactly 50 items come out of a source limited to 50");
+			check(used == 50 && ranOut, "the source reports 50 used and that it ran out");
+			check(stats.stream().anyMatch(l -> l.contains("used 50 / 50")), "Run stats show how much the source gave");
+			context.takeScreenshot("transport-limit-stats");
+			TestUi.toolbar(context, "■");
+			context.waitTicks(5);
+			check(count(sp, limChest) == 50, "Stop puts the 50 back in the chest");
+			check(context.computeOnClient(mc -> InfiniteSources.describe().stream().anyMatch(l -> l.contains("used 50 / 50"))), "Run stats keep the last run's numbers after Stop");
+			context.getInput().pressKey(LabKeys.freeCam);
 			log("ALL TRANSPORT CHECKS PASSED");
 		}
 	}

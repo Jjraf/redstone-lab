@@ -156,6 +156,7 @@ public final class RunMode {
 			// The time save: every block changed anywhere, every container's contents, every entity spawned.
 			int chunkRadius = Math.max(2, server.getPlayerList().getViewDistance());
 			RunJournal.start(level, journalCenter, chunkRadius);
+			InfiniteSources.resetCounts(level);
 			ServerTickRateManager rate = server.tickRateManager();
 			rate.setTickRate(SPEEDS[0]);
 			rate.setFrozen(false);
@@ -208,10 +209,12 @@ public final class RunMode {
 			for (BlockPos p : keepList) kept.put(p, level.getBlockState(p));
 
 			AABB box = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1);
+			InfiniteSources.keepLastRun();
 			for (Entity e : level.getEntities((Entity) null, box, e -> !(e instanceof Player))) e.discard();
 
 			t.placeInWorld(level, min, min, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);
 			RunJournal.revert();
+			InfiniteSources.resetCounts(level);
 			for (Map.Entry<BlockPos, BlockState> k : kept.entrySet()) level.setBlock(k.getKey(), k.getValue(), Block.UPDATE_CLIENTS);
 		}
 		rate.setFrozen(refreeze);

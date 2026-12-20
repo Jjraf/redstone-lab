@@ -70,9 +70,12 @@ public final class LabHud {
 
 	/** Right side panel: every probe's numbers, live during a run and kept afterwards. */
 	private static void stats(GuiGraphicsExtractor g, Font font) {
-		if (Probes.all().isEmpty() || !RunMode.hasStats()) return;
+		boolean limitedSources = InfiniteSources.all().keySet().stream().anyMatch(p -> InfiniteSources.limit(p) >= 0);
+		if ((Probes.all().isEmpty() && !limitedSources) || !RunMode.hasStats()) return;
 		List<String> lines = new ArrayList<>();
 		for (Probes.Probe p : Probes.all()) lines.addAll(Probes.describe(p));
+		// How much fuel went in: every source, so output and input sit side by side.
+		lines.addAll(InfiniteSources.describe());
 		int w = 0;
 		for (String l : lines) w = Math.max(w, font.width(l));
 		w = Math.min(w + 12, screenW / 2);
