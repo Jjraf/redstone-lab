@@ -245,10 +245,17 @@ public final class InfiniteSources {
 		// doesn't freeze time).
 		recentItem = null;
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterTick(screen).register(s -> {
+			// Remember the lone item for as long as the screen is open; forget it if more items go in.
+			int total = 0;
+			for (Slot slot : acs.getMenu().slots) {
+				if (!(slot.container instanceof Inventory)) total += slot.getItem().getCount();
+			}
 			Item lone = loneItem(acs);
 			if (lone != null) {
 				recentItem = lone;
 				recentAt = System.currentTimeMillis();
+			} else if (total > 1) {
+				recentItem = null;
 			}
 			// Keep the count on the button live while it's open.
 			String m = holder[0].getMessage().getString();
@@ -298,7 +305,7 @@ public final class InfiniteSources {
 				total += s.getCount();
 				item = s.getItem();
 			}
-			if (total == 0 && recentItem != null && System.currentTimeMillis() - recentAt < 5000) {
+			if (total == 0 && recentItem != null) {
 				// It was there a moment ago and a hopper took it: that's the item meant.
 				total = 1;
 				item = recentItem;
