@@ -248,9 +248,10 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			log("limited chest before run: " + count(sp, limChest));
 			check(count(sp, limChest) == 50, "a source limited to 50 fills only 50, not full stacks");
+			int outBefore = count(sp, limOut) + count(sp, limHop); // the starting item may already have gone through
 			TestUi.toolbar(context, "▶");
 			context.waitTicks(500);
-			int out = count(sp, limOut), inHop = count(sp, limHop), inChest = count(sp, limChest);
+			int out = count(sp, limOut) - outBefore, inHop = count(sp, limHop), inChest = count(sp, limChest);
 			long used = context.computeOnClient(mc -> InfiniteSources.used(limChest));
 			boolean ranOut = context.computeOnClient(mc -> InfiniteSources.ranOut(limChest));
 			java.util.List<String> stats = context.computeOnClient(mc -> InfiniteSources.describe());
