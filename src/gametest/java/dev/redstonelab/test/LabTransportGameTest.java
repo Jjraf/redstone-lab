@@ -29,9 +29,15 @@ public class LabTransportGameTest implements FabricClientGameTest {
 		System.out.println("[RL-TEST] " + s);
 	}
 
+	private static ClientGameTestContext ctx;
+
 	private static void check(boolean ok, String what) {
 		log((ok ? "PASS " : "FAIL ") + what);
-		if (!ok) throw new AssertionError(what);
+		if (!ok) {
+			// The screenshot's name says which check failed (readable without the logs).
+			if (ctx != null) ctx.takeScreenshot("FAIL-" + what.replaceAll("[^A-Za-z0-9]+", "-"));
+			throw new AssertionError(what);
+		}
 	}
 
 	private static int count(TestSingleplayerContext sp, BlockPos p) {
@@ -119,6 +125,7 @@ public class LabTransportGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		ctx = context;
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> lastScreen = screen);
 		TestUi.init();
 		dev.redstonelab.test.Screens.fullHd(context);
