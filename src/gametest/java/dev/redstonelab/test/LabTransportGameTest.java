@@ -255,7 +255,7 @@ public class LabTransportGameTest implements FabricClientGameTest {
 			boolean ranOut = context.computeOnClient(mc -> InfiniteSources.ranOut(limChest));
 			java.util.List<String> stats = context.computeOnClient(mc -> InfiniteSources.describe());
 			log("limited source after 500 ticks: barrel " + out + ", hopper " + inHop + ", chest " + inChest + ", used " + used + ", ran out " + ranOut + ", stats " + stats);
-			check(out + inHop == 50 && inChest == 0, "exactly 50 items come out of a source limited to 50");
+			check(out + inHop == 50 && inChest == 0, "exactly 50 items come out of a source limited to 50 (barrel " + out + " hopper " + inHop + " chest " + inChest + ")");
 			check(used == 50 && ranOut, "the source reports 50 used and that it ran out");
 			check(stats.stream().anyMatch(l -> l.contains("used 50 / 50")), "Run stats show how much the source gave");
 			context.takeScreenshot("transport-limit-stats");
