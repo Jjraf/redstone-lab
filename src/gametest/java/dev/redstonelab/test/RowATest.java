@@ -23,7 +23,7 @@ import dev.redstonelab.SchematicFiles;
 public class RowATest implements FabricClientGameTest {
 	static void log(String s) { System.out.println("[RL-TEST] " + s); }
 	static final Direction E = Direction.EAST, W = Direction.WEST, U = Direction.UP, D = Direction.DOWN, S = Direction.SOUTH;
-	static final BlockPos MIN = new BlockPos(-7, -4, -1), MAX = new BlockPos(7, 5, 7), LEVER = new BlockPos(2, 4, 6);
+	static final BlockPos MIN = new BlockPos(-7, -4, -1), MAX = new BlockPos(7, 6, 7), LEVER = new BlockPos(2, 4, 6);
 	BlockPos o;
 	ServerLevel lv;
 
@@ -37,6 +37,14 @@ public class RowATest implements FabricClientGameTest {
 	void dust(int x, int y, int z) { put(x, y, z, Blocks.REDSTONE_WIRE); }
 	void dustLine(int x, int y) { for (int z = 0; z < 5; z++) dust(x, y, z); }
 
+	/** true = the two top columns over the mined face form one block higher, so their lava never has an open hole beside it */
+	boolean raised;
+
+	/*
+	 * Timing rule behind the wiring: 30 is a multiple of the 10 gt beat, so a lava whose tick falls while its own piston's head is in the
+	 * forming cell is woken again by the retraction and stays locked out for good. Nothing may wake a lava 1 or 2 gt after its piston
+	 * starts: no dust within taxicab 2 and no observer beside it on that phase.
+	 */
 	void design() {
 		m.clear();
 		Block C = Blocks.COBBLESTONE, X = Blocks.OBSIDIAN, P = Blocks.PISTON, O = Blocks.OBSERVER, Q = Blocks.SMOOTH_STONE;
@@ -51,25 +59,24 @@ public class RowATest implements FabricClientGameTest {
 		line(-3, 5, X); line(3, 5, X);
 		// bottom generators
 		for (int x : new int[] {-5, -3, 3}) { line(x, -1, C); line(x, -2, P, U); }
-		line(-3, -4, X); line(3, -3, X);
+		line(-3, -4, X); line(3, -4, X);
 		for (int x : new int[] {-6, -2, 2}) for (int z = 0; z < 5; z++) put(x, -1, z, CobbleGameTest.WATER);
-		line(-4, -2, Blocks.GLASS); line(5, -1, Q);
+		line(-4, -2, Q); line(4, -2, Q); line(5, -1, Q);
 		// top row power
 		for (int k = -1; k <= 1; k += 2) {
-			line(k * 7, 3, O, U); dustLine(k * 7, 4); face(k * 7, 4, 5, O, S); dust(k * 7, 4, 6); solid(k * 7, 3, 6);
-			dust(k * 6, 5, 6); solid(k * 6, 4, 6); // step down over a solid block: dust gives nothing down past an observer
+			line(k * 7, 3, O, U); line(k * 7, 4, Blocks.NOTE_BLOCK); dustLine(k * 7, 5); face(k * 7, 5, 5, O, S); dust(k * 7, 5, 6); solid(k * 7, 4, 6);
+			dust(k * 6, 5, 6); solid(k * 6, 4, 6);
 		}
 		for (int x = -6; x <= 6; x++) { dust(x, 5, 5); solid(x, 4, 5); }
 		// left, middle and bottom row
 		dustLine(-7, 1); line(-6, 1, O, W); // the powered obsidian above this dust drives it
 		// right, middle and bottom row
 		dustLine(7, -1); line(7, -2, Q); line(7, 0, O, D); line(6, 0, O, E);
-		face(7, -1, 5, O, S); face(7, -1, 6, O, D);
+		face(7, -1, 5, O, S); dust(7, -1, 6); solid(7, -2, 6);
 		// bottom feeds
-		dustLine(-4, -3); line(-4, -4, Q); line(-5, -3, Blocks.TARGET); line(-3, -3, Blocks.TARGET); dustLine(5, -2); line(4, -2, O, E);
-		line(5, -3, Q);
-		for (int x = -4; x <= 6; x++) { dust(x, -2, 5); solid(x, -3, 5); }
-		dust(6, -2, 6); dust(7, -2, 6); solid(6, -3, 6); solid(7, -3, 6);
+		for (int[] q : new int[][] {{-5, -6}, {-3, -2}, {3, 2}}) { line(q[0], -3, Blocks.TARGET); dustLine(q[1], -3); line(q[1], -4, Q); }
+		for (int x = -6; x <= 6; x++) { dust(x, -2, 5); solid(x, -3, 5); }
+		dust(6, -2, 6); solid(6, -3, 6);
 		// top beat line -> bottom beat line: five observers = exactly one beat
 		dust(-1, 5, 6); for (int y = 0; y <= 4; y++) face(-1, y, 6, O, U);
 		dust(-1, -1, 6); solid(-1, -2, 6);
@@ -90,6 +97,10 @@ public class RowATest implements FabricClientGameTest {
 		}
 		for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) put(x, y, 5, Blocks.GLASS);
 		for (int y = 0; y < 3; y++) { put(-2, y, -1, Blocks.GLASS); put(2, y, -1, Blocks.GLASS); }
+		if (raised) for (int k = -1; k <= 1; k += 2) {
+			line(k, 4, C); line(k, 5, P, D); solid(k * 2, 4, -1); line(0, 5, Q); dustLine(0, 6);
+			for (int z = 0; z < 5; z++) put(0, 4, z, CobbleGameTest.WATER);
+		}
 		// lava ends
 		for (int x : new int[] {-6, -2, 2, 6}) { solid(x, 3, -1); solid(x, 3, 5); }
 		for (int x : new int[] {-4, 4}) { solid(x, -1, -1); solid(x, -1, 5); }
@@ -103,6 +114,7 @@ public class RowATest implements FabricClientGameTest {
 		m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3));
 		for (int x : new int[] {-6, -2, 2, 6}) lv.setBlock(o.offset(x, 3, 2), Blocks.LAVA.defaultBlockState(), 3);
 		for (int x : new int[] {-4, 4}) lv.setBlock(o.offset(x, -1, 2), Blocks.LAVA.defaultBlockState(), 3);
+		if (raised) for (int x = -2; x <= 2; x += 4) for (int z = 0; z < 5; z++) lv.setBlock(o.offset(x, 4, z), Blocks.LAVA.defaultBlockState(), 3);
 		tick(200);
 		int c = 0; StringBuilder b = new StringBuilder();
 		for (var e : m.entrySet()) if (lv.getBlockState(o.offset(e.getKey())).getBlock() != e.getValue().getBlock() && c++ < 20) b.append(e.getValue().getBlock().getName().getString()).append("@").append(e.getKey().toShortString()).append(" ");
@@ -170,18 +182,19 @@ public class RowATest implements FabricClientGameTest {
 			d.merge(e.getValue().getBlock().getName().getString() + "->" + now.getBlock().getName().getString() + "@" + e.getKey().toShortString(), 1, Integer::sum);
 		}
 		int stray = 0; StringBuilder s = new StringBuilder();
-		for (int x = -8; x <= 8; x++) for (int y = -5; y <= 6; y++) for (int z = -3; z <= 8; z++) { BlockPos p = new BlockPos(x, y, z); BlockState n = lv.getBlockState(at.offset(p)); if (!n.isAir() && !want.containsKey(p) && stray++ < 10) s.append(n.getBlock().getName().getString()).append("@").append(p.toShortString()).append(" "); }
+		for (int x = -8; x <= 8; x++) for (int y = -5; y <= 7; y++) for (int z = -3; z <= 8; z++) { BlockPos p = new BlockPos(x, y, z); BlockState n = lv.getBlockState(at.offset(p)); if (!n.isAir() && !want.containsKey(p) && stray++ < 10) s.append(n.getBlock().getName().getString()).append("@").append(p.toShortString()).append(" "); }
 		return d.size() + " changed " + d.keySet().stream().limit(20).toList() + ", empty cobble cells " + cobble + ", stray " + stray + " " + s;
 	}
 
 	/** One slice as letters, top layer first. */
 	String slice(BlockPos at, int z) {
 		StringBuilder b = new StringBuilder();
-		for (int y = 5; y >= -4; y--) { for (int x = -7; x <= 7; x++) { BlockState s = lv.getBlockState(at.offset(x, y, z)); b.append(s.isAir() ? '.' : s.is(Blocks.COBBLESTONE) ? 'c' : s.is(Blocks.PISTON) ? 'P' : s.is(Blocks.PISTON_HEAD) ? 'h' : s.is(Blocks.MOVING_PISTON) ? 'm' : s.is(Blocks.LAVA) ? 'L' : s.is(Blocks.OBSIDIAN) ? 'X' : s.is(Blocks.OBSERVER) ? (s.getValue(BlockStateProperties.POWERED) ? 'O' : 'o') : s.is(Blocks.REDSTONE_WIRE) ? (s.getValue(BlockStateProperties.POWER) > 0 ? '+' : '-') : s.is(CobbleGameTest.WATER.getBlock()) ? 'w' : '#'); } b.append('/'); }
+		for (int y = 6; y >= -4; y--) { for (int x = -7; x <= 7; x++) { BlockState s = lv.getBlockState(at.offset(x, y, z)); b.append(s.isAir() ? '.' : s.is(Blocks.COBBLESTONE) ? 'c' : s.is(Blocks.PISTON) ? 'P' : s.is(Blocks.PISTON_HEAD) ? 'h' : s.is(Blocks.MOVING_PISTON) ? 'm' : s.is(Blocks.LAVA) ? 'L' : s.is(Blocks.OBSIDIAN) ? 'X' : s.is(Blocks.OBSERVER) ? (s.getValue(BlockStateProperties.POWERED) ? 'O' : 'o') : s.is(Blocks.REDSTONE_WIRE) ? (s.getValue(BlockStateProperties.POWER) > 0 ? '+' : '-') : s.is(CobbleGameTest.WATER.getBlock()) ? 'w' : '#'); } b.append('/'); }
 		return b.toString();
 	}
 
-	void all() throws Exception {
+	void all() throws Exception { for (int v = 0; v < 2; v++) { raised = v == 1; log("=== raised " + raised); one(); } }
+	void one() throws Exception {
 		build();
 		Map<BlockPos, BlockState> want = new HashMap<>();
 		Clipboard clip = Clipboard.copy(lv, o.offset(MIN), o.offset(MAX));
@@ -189,9 +202,9 @@ public class RowATest implements FabricClientGameTest {
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + want.size());
 		log("slice " + slice(o, 2));
 		ideal = true; beat = 0;
-		for (int t = 0; t < 30; t++) { step(); if (t >= 20 && t % 2 == 0) log("t" + t + " " + slice(o, 2)); }
+		for (int t = 0; t < 30; t++) step();
 		log("IDEAL raw " + mine(o, 0, 300, 3000, 0));
-		for (int t = 0; t < 40; t++) { mine(o, 0, 0, 1, 0); log("mined t" + t + " " + slice(o, 2)); }
+		for (int t = 0; t < 30; t++) { mine(o, 0, 0, 1, 0); if (t % 3 == 0) log("mined t" + t + " " + slice(o, 2)); }
 		for (int sw = 5; sw <= 8; sw++) log("IDEAL " + mine(o, sw, 600, 3000, 0));
 		while (beat % 10 != 5) step();
 		ideal = false; tick(200);
@@ -205,7 +218,7 @@ public class RowATest implements FabricClientGameTest {
 		log("after clock: " + diff(o, want));
 		lever(o, true); tick(300); lever(o, false); tick(200);
 		log("refilled: " + diff(o, want));
-		var file = SchematicFiles.save(clip, "Cobble Rows A");
+		var file = SchematicFiles.save(clip, raised ? "Cobble Rows A raised" : "Cobble Rows A");
 		log("saved " + file);
 		Clipboard in = SchematicFiles.load(file);
 		Map<String, Integer> mats = new TreeMap<>();
