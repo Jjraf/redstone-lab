@@ -94,14 +94,16 @@ public class CobbleBuildTest implements FabricClientGameTest {
 				for (int z = -1; z <= 5; z++) if (group[z + 1] == 0) {
 					rep(p(s, g + 2, y, z), in, 1); dust(p(s, g + 3, y, z)); dust(p(s, g + 4, y, z));
 				} else if (group[z + 1] == 1) for (int d = 2; d <= 4; d++) rep(p(s, g + d, y, z), in, 2);
-				for (int z = -1; z <= 8; z++) dust(p(s, g + 5, y, z));
+				for (int z = -1; z <= 5; z++) if (group[z + 1] >= 0) dust(p(s, g + 5, y, z));
+				for (int z = -1; z <= 8; z++) dust(p(s, g + 6, y - 1, z)); // one lower and further out: strongly powered lamps above would feed it
 				for (int z = -1; z <= 5; z++) if (group[z + 1] >= 0) set(p(s, g, y, z), Blocks.LAVA);
 			}
 			// feed: back line -> deck 0 -> deck 1 -> deck 2
 			for (int d = s == 0 ? -1 : -1; d <= 5; d++) dust(p(s, d, 0, 8));
 			rep(p(s, 6, 0, 8), in.getOpposite(), 1);
-			dust(p(s, 8, 0, 8)); dust(p(s, 9, 1, 8)); rep(p(s, 10, 1, 8), in.getOpposite(), 1);
-			dust(p(s, 12, 1, 8)); dust(p(s, 13, 2, 8)); rep(p(s, 14, 2, 8), in.getOpposite(), 1);
+			dust(p(s, 7, 0, 8));
+			dust(p(s, 9, -1, 8)); rep(p(s, 10, -1, 8), in.getOpposite(), 1); dust(p(s, 11, -1, 8));
+			dust(p(s, 13, 0, 8)); rep(p(s, 14, 0, 8), in.getOpposite(), 1); dust(p(s, 15, 0, 8));
 		}
 	}
 
@@ -156,7 +158,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		StringBuilder tr = new StringBuilder();
 		for (int i = 0; i < 45; i++) {
 			tr.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
-				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 0)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.LIT) ? "L" : "l").append(" ");
+				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 8, -1, 0)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.LIT) ? "L" : "l").append(" ");
 			tick(1);
 		}
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
