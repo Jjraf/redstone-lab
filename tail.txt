@@ -1,0 +1,60 @@
+[21:30:28] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free0 H10 swing7+4 idle77: 74400/h full9 13% [0, 0, 0, 0, 0, 20, 90, 30, 120, 40] lavaLost 0 leak 0
+[21:30:29] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free0 H10 swing7+6 idle300: 74400/h full9 13% [0, 0, 0, 0, 0, 20, 90, 30, 120, 40] lavaLost 0 leak 0
+[21:30:30] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free1 H10 swing0+0 idle0: 84000/h full9 0% [3750, 450, 300, 0, 0, 0, 0, 0, 0, 0] lavaLost 0 leak 0 cells [0, 0, 60, 30, 0, 0, 90, 0, 90, 60, 0, 0, 0, 0, 30, 30, 60, 0, 0, 0, 60, 0, 0, 0, 60, 0, 60, 30, 0, 0, 0, 0, 30, 30, 60, 0, 0, 0, 60, 30, 0, 0, 90, 0, 90]
+[21:30:30] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free1 H10 swing7+0 idle77: 69600/h full9 27% [0, 0, 0, 0, 30, 10, 60, 100, 10, 80] lavaLost 0 leak 0
+[21:30:31] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free1 H10 swing7+2 idle300: 57257/h full9 32% [0, 0, 0, 10, 30, 30, 60, 30, 10, 80] lavaLost 0 leak 0
+[21:30:32] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free1 H10 swing7+4 idle77: 69600/h full9 27% [0, 0, 0, 0, 30, 10, 60, 100, 10, 80] lavaLost 0 leak 0
+[21:30:33] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3free1 H10 swing7+6 idle300: 69600/h full9 27% [0, 0, 0, 0, 30, 10, 60, 100, 10, 80] lavaLost 0 leak 0
+[21:30:33] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deep H10 swing0+0 idle0: 86400/h full9 0% [3810, 330, 330, 30, 0, 0, 0, 0, 0, 0] lavaLost 0 leak 0 cells [0, 0, 60, 30, 0, 0, 90, 0, 90, 60, 0, 0, 0, 0, 30, 30, 60, 0, 0, 0, 60, 30, 0, 0, 90, 0, 90, 60, 0, 0, 0, 0, 0, 30, 60, 0, 0, 0, 30, 30, 0, 0, 60, 0, 90]
+[21:30:34] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deep H10 swing7+0 idle77: 68880/h full9 48% [0, 7, 3, 3, 0, 29, 57, 33, 9, 133] lavaLost 0 leak 0
+[21:30:35] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deep H10 swing7+2 idle300: 68880/h full9 49% [0, 6, 4, 4, 0, 26, 56, 33, 10, 134] lavaLost 0 leak 0
+[21:30:36] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deep H10 swing7+4 idle77: 68742/h full9 48% [0, 0, 5, 0, 5, 20, 70, 35, 5, 130] lavaLost 0 leak 0
+[21:30:36] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deep H10 swing7+6 idle300: 69120/h full9 48% [0, 7, 3, 3, 0, 30, 56, 33, 10, 133] lavaLost 0 leak 0
+[21:30:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deepfree0 H10 swing0+0 idle0: 81600/h full9 0% [3720, 540, 240, 0, 0, 0, 0, 0, 0, 0] lavaLost 0 leak 0 cells [0, 0, 0, 30, 0, 0, 90, 0, 90, 30, 0, 0, 0, 0, 30, 30, 90, 0, 0, 0, 30, 30, 0, 0, 90, 0, 90, 30, 0, 0, 0, 0, 30, 60, 60, 0, 0, 0, 30, 30, 0, 0, 60, 0, 90]
+[21:30:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deepfree0 H10 swing7+0 idle77: 68571/h full9 24% [0, 0, 0, 30, 0, 60, 20, 20, 90, 70] lavaLost 0 leak 0
+[21:30:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deepfree0 H10 swing7+2 idle300: 66171/h full9 25% [0, 0, 0, 30, 0, 60, 10, 30, 80, 70] lavaLost 0 leak 0
+[21:30:39] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deepfree0 H10 swing7+4 idle77: 68537/h full9 24% [0, 0, 0, 30, 0, 61, 19, 20, 90, 70] lavaLost 0 leak 0
+[21:30:40] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] P3deepfree0 H10 swing7+6 idle300: 68571/h full9 24% [0, 0, 0, 30, 0, 60, 20, 20, 90, 70] lavaLost 0 leak 0
+[21:30:40] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] E3 H10 swing0+0 idle0: 48000/h full9 0% [3990, 420, 90, 0, 0, 0, 0, 0, 0, 0] lavaLost 0 leak 0 cells [0, 0, 30, 30, 0, 0, 30, 0, 60, 30, 0, 0, 0, 0, 30, 0, 30, 0, 0, 0, 30, 30, 0, 0, 30, 0, 30, 30, 0, 0, 0, 0, 30, 0, 30, 0, 0, 0, 30, 30, 0, 0, 30, 0, 60]
+[21:30:41] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] E3 H10 swing7+0 idle77: 62914/h full9 30% [0, 0, 0, 25, 5, 70, 40, 15, 35, 85] lavaLost 0 leak 0
+[21:30:42] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] E3 H10 swing7+2 idle300: 65177/h full9 21% [0, 0, 0, 20, 5, 78, 52, 14, 59, 61] lavaLost 0 leak 0
+[21:30:42] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] E3 H10 swing7+4 idle77: 56571/h full9 28% [0, 0, 0, 0, 10, 120, 10, 0, 40, 70] lavaLost 0 leak 0
+[21:30:43] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] E3 H10 swing7+6 idle300: 66857/h full9 20% [0, 0, 0, 20, 0, 40, 100, 10, 60, 60] lavaLost 0 leak 0
+[21:30:43] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[21:30:43] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:30:43] [Server thread/INFO] (Minecraft) Player0 left the game
+[21:30:43] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:30:43] [Server thread/INFO] (Minecraft) Stopping server
+[21:30:43] [Server thread/INFO] (Minecraft) Saving players
+[21:30:43] [Server thread/INFO] (Minecraft) Saving worlds
+[21:30:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:30:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:30:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:30:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:30:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:30:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:30:45] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:30:45] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[21:30:45] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[21:30:45] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[21:30:45] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[21:30:45] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:30:45] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:30:45] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:30:45] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[21:30:45] [Render thread/ERROR] (Minecraft) @ Render
+[21:30:45] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[21:30:45] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 25s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
