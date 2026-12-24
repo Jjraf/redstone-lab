@@ -1,0 +1,60 @@
+[21:30:24] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after pause 60 swing 7: 82662/h, full9 70%, rows [811, 822, 778], sizes [0, 0, 0, 0, 0, 0, 12, 20, 51, 199]
+[21:30:28] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after pause 405 swing 7: 79748/h, full9 57%, rows [753, 807, 766], sizes [0, 0, 0, 0, 8, 13, 29, 24, 48, 167]
+[21:30:32] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (0) swing 7: 81874/h, full9 91%, rows [792, 793, 803], sizes [0, 0, 0, 0, 0, 2, 4, 6, 10, 248]
+[21:30:35] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (1) swing 7: 81291/h, full9 55%, rows [751, 750, 870], sizes [0, 0, 0, 0, 0, 2, 10, 85, 31, 162]
+[21:30:39] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (2) swing 7: 82971/h, full9 86%, rows [803, 806, 811], sizes [0, 0, 0, 0, 0, 0, 3, 4, 29, 238]
+[21:30:42] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (3) swing 7: 82662/h, full9 86%, rows [781, 810, 820], sizes [0, 0, 0, 2, 1, 0, 6, 10, 18, 239]
+[21:30:46] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (4) swing 7: 83245/h, full9 87%, rows [798, 815, 815], sizes [0, 0, 0, 1, 0, 3, 8, 10, 12, 244]
+[21:30:56] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS hoppers only swing 7: 82097/h, full9 84%, rows [1552, 1604, 1633], sizes [0, 0, 0, 1, 0, 2, 11, 17, 53, 463] | stored 4382 player 0 loose 289
+[21:31:06] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS with player swing 7: 81531/h, full9 80%, rows [1530, 1607, 1619], sizes [0, 0, 0, 0, 3, 6, 18, 20, 61, 442] | stored 3905 player 495 loose 203
+[21:31:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted, afterwards: 0 changed [], empty cobble cells 1, stray 0 
+[21:31:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] === raised true
+[21:31:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] build check: 0 wrong 
+[21:31:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] size 15x11x9 blocks 706
+[21:31:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] slice .......-......./-..-X.P#P.X-..-/#.P#PLcwcLP#P.#/oLcwcLcwcLcwcLo/XPcccccccccccPX/-oXPcccccccccPX/XPcccccccccPXoo/.wcLcw###wcL#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] IDEAL raw swing 0: 108000/h, full9 0%, rows [1500, 1000, 2000], sizes [13000, 0, 1500, 500, 0, 0, 0, 0, 0, 0]
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t0 .......+......./-..+X.P#P.X+..-/#.P#PLmwmLP#P.#/oLmwmLcwcLmwmLo/XP.ccc...ccc.PX/-oXP.c...ccc.PX/XP.ccc...c.PXoo/.wmLmw###wmL#.-/..P#P.###.P#..#/.+#.#+...+#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t3 .......-......./-..-X.m#m.X-..-/#.m#mL.w.Lm#m.#/OLcwcLcwcLcwcLO/XPmccc...cccmPX/+oXP.c...cccmPX/XPmccc...c.PXoO/.wcLcw###w.L#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t6 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/oLcwcLcwcLcwcLo/Xm.ccc...ccc.mX/-OXPmc...ccc.mX/XPhccc...cmPXOo/.wcLcw###wcL#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t9 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/oLcwcLcwcLcwcLo/XP.ccc...ccc.PX/-oXPmc...ccc.PX/XPmcmc...cmPXoo/.wmLmw###wmL#.-/..P#P.###.P#..#/.+#.#+...+#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t12 .......-......./+..-X.m#m.X-..+/#.m#PL.w.LP#m.#/oL.wcLcwcLcw.Lo/XPcccc...ccccPX/-oXPcc...ccc.PX/XPcccc...ccPXoo/.w.L.w###w.L#.+/..m#m.###.m#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t15 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/oL.wcLcwcLcw.Lo/Xm.ccc...ccc.mX/-OXPmmm..ccc.mX/XPhccc..mmmPXOo/.w.L.w###w.L#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t18 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/oL.wcLcwcLcw.Lo/XP.ccc...ccc.PX/-oXm.c...ccc.PX/Xm.ccc...c.mXoo/.w.L.w###w.L#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t21 .......+......./+..+X.P#P.X+..+/#.P#PLmwmLP#P.#/oLmwmLcwcLmwmLo/XP.cmc...cmc.PX/-oXPmc...cmc.PX/XP.ccc...cmPXoo/.w.L.w###w.L#.+/..m#m.###.m#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t24 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/OL.w.LcwcL.w.LO/XPmccc...cccmPX/+oXPcc...cccmPX/XPmccc...ccPXoO/.w.L.w###w.L#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:13] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] mined t27 .......-......./-..-X.P#P.X-..-/#.P#PL.w.LP#P.#/oL.w.LcwcL.w.Lo/XP.ccc...ccc.PX/-oXm.c...ccc.PX/Xm.ccc...c.mXoo/.w.L.w###w.L#.-/..P#P.###.P#..#/.-#.#-...-#..../.#..X#...#X..../
+[21:31:19] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] IDEAL swing 5: 105600/h, full9 80%, rows [1500, 1500, 1400], sizes [0, 0, 0, 0, 0, 0, 0, 0, 100, 400]
+[21:31:25] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] IDEAL swing 6: 105600/h, full9 80%, rows [1500, 1500, 1400], sizes [0, 0, 0, 0, 0, 0, 0, 0, 100, 400]
+[21:31:32] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] IDEAL swing 7: 91440/h, full9 89%, rows [1278, 1261, 1271], sizes [0, 0, 0, 0, 0, 1, 1, 1, 42, 384]
+[21:31:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] IDEAL swing 8: 79800/h, full9 86%, rows [1125, 1125, 1075], sizes [0, 0, 0, 0, 0, 0, 0, 0, 50, 325]
+[21:31:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] after ideal: 0 changed [], empty cobble cells 16, stray 0 
+[21:31:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] torch edges 1 11 21 31 41 51 61 71 81 91 
+[21:31:45] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CLOCK swing 0: 108000/h, full9 0%, rows [1500, 1000, 2000], sizes [12900, 100, 1600, 400, 0, 0, 0, 0, 0, 0]
+[21:31:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CLOCK swing 5: 103200/h, full9 60%, rows [1500, 1500, 1300], sizes [0, 0, 0, 0, 0, 0, 0, 0, 200, 300]
+[21:31:57] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CLOCK swing 6: 105600/h, full9 80%, rows [1500, 1500, 1400], sizes [0, 0, 0, 0, 0, 0, 0, 0, 100, 400]
+[21:32:04] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CLOCK swing 7: 89232/h, full9 69%, rows [1259, 1258, 1201], sizes [0, 0, 0, 0, 0, 0, 0, 14, 115, 300]
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CLOCK swing 8: 76800/h, full9 60%, rows [1125, 1075, 1000], sizes [0, 0, 0, 0, 0, 0, 0, 25, 125, 225]
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] after clock: 0 changed [], empty cobble cells 30, stray 0 
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] refilled: 0 changed [], empty cobble cells 0, stray 0 
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] saved /home/runner/work/redstone-lab/redstone-lab/build/run/clientGameTest/schematics/Cobble Rows A raised.litematic
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] materials {Chest=12, Cobblestone=200, Glass=15, Hopper=23, Lava=16, Lava (flowing)=24, Lever=1, Note Block=10, Observer=34, Obsidian=50, Piston=75, Redstone Repeater=2, Redstone Torch=1, Redstone Wire=89, Smooth Stone=104, Target=15, Waxed Copper Grate=35}
+[21:32:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted, idle: 0 changed [], empty cobble cells 0, stray 0 
+[21:32:19] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED swing 0: 108000/h, full9 0%, rows [2100, 1400, 2800], sizes [17640, 1120, 1540, 700, 0, 0, 0, 0, 0, 0]
+[21:32:28] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED swing 5: 105600/h, full9 80%, rows [2100, 2100, 1960], sizes [0, 0, 0, 0, 0, 0, 0, 0, 140, 560]
+[21:32:36] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED swing 6: 108000/h, full9 100%, rows [2100, 2100, 2100], sizes [0, 0, 0, 0, 0, 0, 0, 0, 0, 700]
+[21:32:45] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED swing 7: 90017/h, full9 76%, rows [1777, 1757, 1717], sizes [0, 0, 0, 0, 0, 0, 0, 0, 140, 459]
+[21:32:53] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED swing 8: 78000/h, full9 73%, rows [1575, 1505, 1470], sizes [0, 0, 0, 0, 0, 0, 0, 35, 105, 385]
+[21:32:57] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after pause 60 swing 7: 90960/h, full9 86%, rows [894, 900, 859], sizes [0, 0, 0, 0, 0, 0, 2, 1, 39, 258]
+[21:33:01] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after pause 405 swing 7: 83280/h, full9 89%, rows [806, 812, 811], sizes [0, 0, 0, 0, 0, 0, 1, 7, 20, 246]
+[21:33:04] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (0) swing 7: 90205/h, full9 84%, rows [886, 873, 872], sizes [0, 0, 0, 0, 0, 0, 1, 3, 42, 252]
+[21:33:08] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (1) swing 7: 88628/h, full9 83%, rows [861, 861, 863], sizes [0, 0, 0, 0, 0, 0, 6, 0, 43, 245]
+[21:33:11] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (2) swing 7: 89348/h, full9 86%, rows [881, 863, 862], sizes [0, 0, 0, 0, 0, 0, 0, 0, 40, 254]
+[21:33:15] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (3) swing 7: 89348/h, full9 86%, rows [882, 862, 862], sizes [0, 0, 0, 0, 0, 0, 0, 0, 40, 254]
+[21:33:19] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PASTED after off half empty (4) swing 7: 88217/h, full9 87%, rows [869, 864, 840], sizes [0, 0, 9, 0, 0, 0, 9, 0, 19, 261]
+[21:33:28] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS hoppers only swing 7: 87942/h, full9 83%, rows [1716, 1737, 1677], sizes [0, 0, 20, 0, 0, 0, 20, 1, 59, 499] | stored 4734 player 0 loose 237
+[21:33:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS with player swing 7: 87805/h, full9 84%, rows [1717, 1725, 1680], sizes [0, 0, 20, 0, 0, 0, 22, 18, 36, 504] | stored 4279 player 508 loose 175
+[21:33:38] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted, afterwards: 0 changed [], empty cobble cells 1, stray 0 
+[21:33:38] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -51.000000, 1.000000
+[21:33:38] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[21:58:32] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Paused; Resuming
+[21:58:32] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Paused; Resuming
