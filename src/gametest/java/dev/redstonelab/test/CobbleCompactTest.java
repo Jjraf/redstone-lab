@@ -1,0 +1,129 @@
+package dev.redstonelab.test;
+
+import java.util.*;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+/** Three planes (left, right, top) of checkerboard generators around the 3x3x5 wall, ideal test-driven power. Layouts come from the C model. */
+@SuppressWarnings("UnstableApiUsage")
+public class CobbleCompactTest implements FabricClientGameTest {
+	static void log(String s) { System.out.println("[RL-TEST] " + s); }
+	/** ph: L mid, R mid, L outer, R outer, T even z, T odd z. rows: left y3..0, right y3..0, top x-1..3, each z -1..5; G generator, W water, A/B/C lava. */
+	record Layout(String name, int H, boolean timing, int[] ph, String[] rows) {}
+	BlockPos o;
+	ServerLevel lv;
+
+	static Layout parse(String s) {
+		String[] a = s.trim().split("\\s+");
+		int[] ph = new int[6];
+		for (int i = 0; i < 6; i++) ph[i] = Integer.parseInt(a[3 + i]);
+		return new Layout(a[0], Integer.parseInt(a[1]), a[2].equals("1"), ph, Arrays.copyOfRange(a, 9, 22));
+	}
+	void put(int x, int y, int z, BlockState b, int f) { lv.setBlock(o.offset(x, y, z), b, f); }
+	void put(int x, int y, int z, Block b) { put(x, y, z, b.defaultBlockState(), 3); }
+	static BlockState face(Block b, Direction d) { return b.defaultBlockState().setValue(BlockStateProperties.FACING, d); }
+	record Gen(int g, BlockPos cell, BlockPos power) {}
+	record Lava(int plane, int type, BlockPos pos) {}
+	final List<Gen> gens = new ArrayList<>();
+	final List<Lava> lavas = new ArrayList<>();
+
+	void clear() {
+		for (int x = -8; x <= 10; x++) for (int y = -5; y <= 9; y++) for (int z = -5; z <= 9; z++) put(x, y, z, Blocks.AIR.defaultBlockState(), 2 | 16);
+		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 9, o.getY() - 6, o.getZ() - 6, o.getX() + 11, o.getY() + 10, o.getZ() + 10));
+	}
+	void build(Layout l) {
+		clear(); gens.clear(); lavas.clear();
+		for (int x = -3; x <= 5; x++) for (int y = -1; y <= 5; y++) for (int z = -1; z <= 5; z++) {
+			boolean open = x >= 0 && x <= 2 && y >= 0 && y <= 2 && z < 5;
+			if (!open) put(x, y, z, x == -1 || x == 3 || y == 3 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE);
+		}
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) put(x, y, z, Blocks.COBBLESTONE);
+		for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 13; i++) for (int z = -1; z <= 5; z++) {
+			int plane = i < 4 ? 0 : i < 8 ? 1 : 2, a = plane == 2 ? i - 9 : 3 - i % 4;
+			char c = l.rows[i].charAt(z + 1);
+			if (c == '.') continue;
+			BlockPos cell = plane == 0 ? new BlockPos(-2, a, z) : plane == 1 ? new BlockPos(4, a, z) : new BlockPos(a, 4, z);
+			if (c == 'G' && pass == 0) {
+				Direction in = plane == 0 ? Direction.EAST : plane == 1 ? Direction.WEST : Direction.DOWN;
+				BlockPos con = cell.relative(in), pi = cell.relative(in.getOpposite());
+				put(cell.getX(), cell.getY(), cell.getZ(), Blocks.COBBLESTONE);
+				put(con.getX(), con.getY(), con.getZ(), Blocks.COBBLESTONE);
+				put(pi.getX(), pi.getY(), pi.getZ(), face(Blocks.PISTON, in), 3);
+				int g = plane == 2 ? 4 + Math.floorMod(z, 2) : a == 1 ? plane : 2 + plane;
+				gens.add(new Gen(g, cell, pi.relative(in.getOpposite())));
+			} else if (c == 'W' && pass == 0) put(cell.getX(), cell.getY(), cell.getZ(), CobbleGameTest.WATER, 3);
+			else if (c != 'G' && c != 'W' && pass == 1) { put(cell.getX(), cell.getY(), cell.getZ(), Blocks.LAVA); lavas.add(new Lava(plane, c - 'A', cell)); }
+		}
+	}
+	boolean cob(int x, int y, int z) { return lv.getBlockState(o.offset(x, y, z)).is(Blocks.COBBLESTONE); }
+
+	/** swing 0 = take every block every tick. */
+	String run(Layout l, int swing, int offset, int idle, int ticks) {
+		build(l);
+		for (int t = 0; t < 45; t++) lv.tick(() -> true);
+		int[] hist = new int[10], per = new int[45]; int mined = 0, warm = 900 + idle;
+		for (int t = 0; t < warm + ticks; t++) {
+			for (Gen g : gens) {
+				int u = t - l.ph[g.g];
+				if (u < 0) continue;
+				if (u % l.H == 0) put(g.power.getX(), g.power.getY(), g.power.getZ(), Blocks.REDSTONE_BLOCK);
+				else if (u % l.H == 2) put(g.power.getX(), g.power.getY(), g.power.getZ(), Blocks.AIR);
+			}
+			lv.tick(() -> true);
+			// stands in for a timing piston behind the lava: a neighbour update after this tick's fluid ticks
+			if (l.timing) for (Lava v : lavas) {
+				int u = t - l.ph[v.plane == 2 ? 4 : v.plane] - l.H * v.type;
+				if (u >= 0 && u % l.H == 0) lv.neighborChanged(o.offset(v.pos), Blocks.STONE, null);
+			}
+			if (t >= 600 && t < 600 + idle) continue;
+			if (swing != 0 && (t + offset) % swing != 0) continue;
+			for (int z = 0; z < 5; z++) {
+				if (swing != 0 && !cob(1, 1, z)) continue;
+				int n = 0;
+				for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(x, y, z)) { put(x, y, z, Blocks.AIR); n++; if (t >= warm) per[(z * 3 + y) * 3 + x]++; }
+				if (t >= warm) { mined += n; hist[n]++; }
+				if (swing != 0) break;
+			}
+		}
+		int bad = 0, leak = 0, swings = 0;
+		for (Lava v : lavas) if (!lv.getFluidState(o.offset(v.pos)).isSource()) bad++;
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = -3; z < 5; z++) if (!lv.getFluidState(o.offset(x, y, z)).isEmpty()) leak++;
+		for (int i = 1; i < 10; i++) swings += hist[i];
+		return String.format(Locale.ROOT, "%s H%d swing%d+%d idle%d: %d/h full9 %d%% %s lavaLost %d leak %d%s", l.name, l.H, swing, offset, idle, mined * 72000L / ticks, swings == 0 ? 0 : 100 * hist[9] / swings, Arrays.toString(hist), bad, leak, swing == 0 ? " cells " + Arrays.toString(per) : "");
+	}
+
+	void all() throws Exception {
+		try (var in = CobbleCompactTest.class.getResourceAsStream("/compact_layouts.txt")) {
+			for (String s : new String(in.readAllBytes()).split("\n")) {
+				if (s.isBlank()) continue;
+				Layout l = parse(s);
+				log(run(l, 0, 0, 0, 900));
+				for (int[] c : new int[][] {{0, 77}, {2, 300}, {4, 77}, {6, 300}}) log(run(l, 7, c[0], c[1], 2100));
+			}
+		}
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		TestUi.init();
+		Screens.fullHd(context);
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			sp.getConnection().waitForChunksRender();
+			var srv = sp.getServer();
+			srv.runCommand("gamemode creative @a");
+			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
+			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 9, 6); try { all(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
+			log("DONE");
+		}
+	}
+}
