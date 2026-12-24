@@ -207,6 +207,19 @@ public class RowBTest implements FabricClientGameTest {
 		for (int t = 0; t < ticks && lines < 40; t++) { lv.tick(() -> true); if (t % 7 == 0) for (int z = 0; z < 5; z++) if (cob(at, 1, 1, z)) { for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(at, x, y, z)) take(at, x, y, z, false); break; }
 			String now = phases(at); if (!now.equals(prev)) { log("phase at " + Math.floorMod(lv.getGameTime() - zero, 30) + ": " + now); lines++; prev = now; } }
 	}
+	/** Why a swing is short: clock phase, slice, gt since that slice was last mined, missing cells (. air, m moving). */
+	void shorts(BlockPos at, int swing, int ticks) {
+		int[] age = new int[5]; Map<String, Integer> why = new TreeMap<>(); int lines = 0;
+		for (int t = 0; t < ticks; t++) { lv.tick(() -> true); for (int z = 0; z < 5; z++) age[z]++;
+			if (t % swing != 0) continue; int hit = -1, n = 0; long ph = Math.floorMod(lv.getGameTime() - zero, 30);
+			for (int z = 0; z < 5 && hit < 0; z++) if (cob(at, 1, 1, z)) hit = z;
+			StringBuilder b = new StringBuilder();
+			for (int z = 0; z < 5; z++) { if (hit >= 0 && z != hit) continue; b.append(" z").append(z).append(" age ").append(age[z]).append(' '); for (int y = 2; y >= 0; y--) { for (int x = 0; x < 3; x++) b.append(sig(at, new int[] {x, y, z})); b.append('/'); }
+				b.append(" feeds "); for (int[] c : new int[][] {{-2, 2}, {4, 2}, {-3, 1}, {5, 1}, {-5, 0}, {7, 0}}) b.append(sig(at, new int[] {c[0], c[1], z})); b.append(" gens "); for (int i = 0; i < 10; i++) b.append(sig(at, new int[] {GX[i], i < 6 ? 4 : -1, z})); }
+			if (hit >= 0) for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(at, x, y, hit)) { n++; take(at, x, y, hit, false); }
+			if (n < 9 && t > 300 && lines++ < 30) log("short " + n + " at phase " + ph + b);
+			if (hit >= 0) age[hit] = 0; }
+	}
 	void swings(BlockPos at, String name, boolean drops) {
 		for (int sw : new int[] {0, 5, 6, 7, 8}) { tick(150); mine(at, sw, 0, 300, false); log(name + " " + mine(at, sw, 0, 2100, false)); }
 	}
@@ -221,12 +234,9 @@ public class RowBTest implements FabricClientGameTest {
 		log("idle phases " + phases(o));
 		zero = lv.getGameTime() + 2; lever(o, true); // torch flips at 2, 32, ...
 		log("V top at 8 and 24, V low z4 at 10 and 26, z3 z2 at 12, z1 z0 at 14, rows at 4 and 20 (mod 30)");
-		for (int i = 0; i < 3; i++) { log("work 600 gt, all taken (20 = perfect): " + work(o, 600, 0)); log(phases(o)); }
-		for (int i = 0; i < 3; i++) { log("work 600 gt, swing 7: " + work(o, 600, 7)); log(phases(o)); }
-		tick(200); log("full wall " + phases(o));
-		log("work after a full wall, all taken: " + work(o, 600, 0)); log(phases(o));
-		log("diff " + diff(o, clip));
-		swings(o, "built", false); log(phases(o));
+		tick(120); shorts(o, 7, 2100);
+		for (int f = 0; f < 7; f++) { tick(150); mine(o, 7, f, 420, false); log("phase " + f + " " + mine(o, 7, f, 2100, false)); tick(1); }
+		if (true) return;
 		var file = SchematicFiles.save(clip, "Row Machine B 3x3x5");
 		Clipboard in = SchematicFiles.load(file);
 		Map<String, Integer> mats = new TreeMap<>();
