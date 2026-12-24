@@ -81,29 +81,30 @@ public class CobbleBuildTest implements FabricClientGameTest {
 				int[] group = new int[7]; Arrays.fill(group, -1);
 				int i = 0;
 				for (int z = -1; z <= 5; z++) if (gen(s, y, z - 1) || gen(s, y, z + 1)) group[z + 1] = i++ % 2;
-				// casing that has to hold fluid
 				for (int z = -1; z <= 5; z++) {
-					if (group[z + 1] >= 0) {
+					if (group[z + 1] >= 0) { // lava spot: casing, and a timing piston that updates the lava on every beat
 						solid(p(s, g - 1, y, z)); solid(p(s, g, y - 1, z)); solid(p(s, g, y + 1, z));
 						solid(p(s, g, y, z - 1)); solid(p(s, g, y, z + 1));
-						set(p(s, g + 1, y, z), Blocks.REDSTONE_LAMP);
-					}
-					if (gen(s, y, z)) set(p(s, g, y + 1, z), CobbleGameTest.WATER);
+						set(p(s, g + 1, y, z), Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, y == 2 ? Direction.UP : Direction.DOWN));
+						if (group[z + 1] == 0) { rep(p(s, g + 2, y, z), in, 1); dust(p(s, g + 3, y, z)); dust(p(s, g + 4, y, z)); }
+						else for (int d = 2; d <= 4; d++) rep(p(s, g + d, y, z), in, 2);
+						dust(p(s, g + 5, y, z));
+					} else if (gen(s, y, z)) { // generator lane; the lowest deck powers its pistons from below
+						int ly = y == 0 ? -1 : y;
+						set(p(s, g, y + 1, z), CobbleGameTest.WATER);
+						if (y == 0) set(p(s, g + 1, -1, z), Blocks.SMOOTH_STONE);
+						for (int d = 2; d <= 4; d++) rep(p(s, g + d, ly, z), in, 2);
+						dust(p(s, g + 5, ly, z));
+					} else dust(p(s, g + 5, y, z));
 				}
-				// drive: group 0 = 1 tick, group 1 = 6 ticks, all from one dust bus
-				for (int z = -1; z <= 5; z++) if (group[z + 1] == 0) {
-					rep(p(s, g + 2, y, z), in, 1); dust(p(s, g + 3, y, z)); dust(p(s, g + 4, y, z));
-				} else if (group[z + 1] == 1) for (int d = 2; d <= 4; d++) rep(p(s, g + d, y, z), in, 2);
-				for (int z = -1; z <= 5; z++) if (group[z + 1] >= 0) dust(p(s, g + 5, y, z));
-				for (int z = -1; z <= 8; z++) dust(p(s, g + 6, y - 1, z)); // one lower and further out: strongly powered lamps above would feed it
+				for (int z = 6; z <= 8; z++) dust(p(s, g + 5, y, z));
 				for (int z = -1; z <= 5; z++) if (group[z + 1] >= 0) set(p(s, g, y, z), Blocks.LAVA);
 			}
 			// feed: back line -> deck 0 -> deck 1 -> deck 2
 			for (int d = s == 0 ? -1 : -1; d <= 5; d++) dust(p(s, d, 0, 8));
 			rep(p(s, 6, 0, 8), in.getOpposite(), 1);
-			dust(p(s, 7, 0, 8));
-			dust(p(s, 9, -1, 8)); rep(p(s, 10, -1, 8), in.getOpposite(), 1); dust(p(s, 11, -1, 8));
-			dust(p(s, 13, 0, 8)); rep(p(s, 14, 0, 8), in.getOpposite(), 1); dust(p(s, 15, 0, 8));
+			dust(p(s, 8, 0, 8)); dust(p(s, 9, 1, 8)); rep(p(s, 10, 1, 8), in.getOpposite(), 1);
+			dust(p(s, 12, 1, 8)); dust(p(s, 13, 2, 8)); rep(p(s, 14, 2, 8), in.getOpposite(), 1);
 		}
 	}
 
@@ -151,14 +152,14 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	void all() throws Exception {
 		build();
 		tick(200);
-		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 3, 13);
+		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 4, 13);
 		Clipboard clip = Clipboard.copy(lv, o.offset(min), o.offset(max));
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + clip.blockCount());
 		lever(o, true);
 		StringBuilder tr = new StringBuilder();
 		for (int i = 0; i < 45; i++) {
 			tr.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
-				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 8, -1, 0)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.LIT) ? "L" : "l").append(" ");
+				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.EXTENDED) ? "L" : "l").append(" ");
 			tick(1);
 		}
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
@@ -183,7 +184,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		tick(200);
 		log("pasted, idle: " + diff(q, in, min));
 		for (int sw : new int[] {0, 5, 6, 7, 8}) log("pasted: " + measure(q, sw, 0, 3000, false));
-		for (int pause : new int[] {20, 60, 200, 405}) log("pasted: " + measure(q, 7, pause, 3000, false));
+		for (int pause : new int[] {20, 60, 200, 405, 1003}) log("pasted: " + measure(q, 7, pause, 3000, false));
 		log("pasted with drops: " + measure(q, 7, 0, 6000, true));
 		int inBarrels = 0, inHoppers = 0;
 		for (int x = 0; x < 3; x++) for (int z = -1; z < 5; z++) for (int y = -2; y < 0; y++)
