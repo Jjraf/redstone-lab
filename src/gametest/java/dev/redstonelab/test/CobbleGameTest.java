@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluids;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -20,87 +19,119 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class CobbleGameTest implements FabricClientGameTest {
 	static void log(String s) { System.out.println("[RL-TEST] " + s); }
 
-	// {y,z}; the left side feeds rows with y+z even, the right side the odd ones.
-	static final int[][] LW = {{1,2},{0,-1},{0,5},{3,0},{3,2},{3,4}};
-	static final int[][] LL = {{0,1},{0,3},{1,0},{1,4},{2,1},{2,3},{2,-1},{2,5}};
-	static final int[][] RW = {{0,2},{2,2},{1,-1},{1,5}};
-	static final int[][] RL = {{1,1},{0,0},{1,3},{0,4},{2,0},{2,4},{3,1},{3,3}};
+	// Spot = place a fluid can go, next to generator cells. kind: 0,1,2 = lava of that timing group, 3 = water.
+	record Spot(BlockPos pos, BlockPos lamp, BlockPos power, String name) {}
 
 	BlockPos o;
 	ServerLevel lv;
-	final List<BlockPos> lavas = new ArrayList<>(), gens = new ArrayList<>();
+	final List<Spot> spots = new ArrayList<>();
+	final List<BlockPos> gens = new ArrayList<>();
+	final Map<String, Integer> kind = new LinkedHashMap<>();
+	boolean top = true, sides = true;
 
-	BlockPos p(int side, int d, int y, int z) { return o.offset(side == 0 ? -d : 2 + d, y, z); } // d = distance outward from the wall
+	BlockPos p(int side, int d, int y, int z) { return o.offset(side == 0 ? -d : 2 + d, y, z); }
 	void set(BlockPos q, BlockState s) { lv.setBlock(q, s, 3); }
 	static BlockState st(Block b) { return b.defaultBlockState(); }
+	static final BlockState WATER = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:waxed_copper_grate")).defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+
+	static boolean sideGen(int s, int y, int z) { return y >= 0 && y < 3 && z >= 0 && z < 5 && (y + z) % 2 == s; }
+	static boolean topGen(int x, int z) { return x >= 0 && x < 3 && z >= 0 && z < 5 && (x + z) % 2 == 0; }
+
+	void layout() {
+		spots.clear(); gens.clear();
+		if (sides) for (int s = 0; s < 2; s++) for (int y = 0; y <= 3; y++) for (int z = -1; z <= 5; z++)
+			if (!sideGen(s, y, z) && (sideGen(s, y - 1, z) || sideGen(s, y, z - 1) || sideGen(s, y, z + 1))) spots.add(new Spot(p(s, 2, y, z), p(s, 3, y, z), p(s, 4, y, z), "S" + s + ":" + y + "," + z));
+		if (top) for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++)
+			if (!topGen(x, z) && (topGen(x - 1, z) || topGen(x + 1, z) || topGen(x, z - 1) || topGen(x, z + 1))) spots.add(new Spot(o.offset(x, 4, z), o.offset(x, 5, z), o.offset(x, 6, z), "T:" + x + "," + z));
+	}
+
+	void defaults(int rot) {
+		kind.clear();
+		String[] w = {"S0:1,2","S0:0,-1","S0:0,5","S0:3,0","S0:3,2","S0:3,4","S1:0,2","S1:2,2","S1:1,-1","S1:1,5"};
+		String[] g0 = {"S0:0,1","S0:1,4","S0:2,1","S0:2,5","S1:1,1","S1:0,4","S1:2,4","S1:3,1"};
+		for (Spot q : spots) {
+			if (q.name.startsWith("T")) {
+				String[] c = q.name.substring(2).split(",");
+				int v = Math.floorMod(Integer.parseInt(c[0]) + 3 * Integer.parseInt(c[1]), 8) / 2;
+				kind.put(q.name, (v + rot) % 4);
+			} else kind.put(q.name, Arrays.asList(w).contains(q.name) ? 3 : Arrays.asList(g0).contains(q.name) ? 0 : 1);
+		}
+	}
 
 	void build() {
-		lavas.clear(); gens.clear();
-		for (int x = -8; x <= 10; x++) for (int y = -3; y <= 7; y++) for (int z = -5; z <= 8; z++) lv.setBlock(o.offset(x, y, z), st(Blocks.AIR), 2 | 16);
+		for (int x = -8; x <= 10; x++) for (int y = -3; y <= 8; y++) for (int z = -5; z <= 8; z++) lv.setBlock(o.offset(x, y, z), st(Blocks.AIR), 2 | 16);
+		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 9, o.getY() - 4, o.getZ() - 6, o.getX() + 11, o.getY() + 9, o.getZ() + 9));
+		gens.clear();
 		for (int x = 0; x <= 2; x++) for (int z = 0; z <= 4; z++) {
 			set(o.offset(x, -2, z), st(Blocks.BARREL));
 			set(o.offset(x, -1, z), st(Blocks.HOPPER));
-		}
-		for (int s = 0; s < 2; s++) {
-			Direction in = s == 0 ? Direction.EAST : Direction.WEST;
-			for (int d = 1; d <= 3; d++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 6; z++) set(p(s, d, y, z), st(d == 1 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE));
-			for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if ((y + z) % 2 == s) {
-				set(p(s, 1, y, z), st(Blocks.COBBLESTONE));
-				set(p(s, 2, y, z), st(Blocks.COBBLESTONE));
-				gens.add(p(s, 2, y, z));
-				set(p(s, 3, y, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, in));
-			}
-			for (int z = 0; z < 5; z++) { // drive: dust line -> repeaters -> the solid blocks between the pistons
-				set(p(s, 4, 0, z), st(Blocks.SMOOTH_STONE));
-				set(p(s, 5, 0, z), st(Blocks.SMOOTH_STONE));
-				if ((1 + z) % 2 != s) set(p(s, 4, 1, z), st(Blocks.REPEATER).setValue(BlockStateProperties.HORIZONTAL_FACING, in.getOpposite()));
-				set(p(s, 5, 1, z), st(Blocks.REDSTONE_WIRE));
-			}
-			set(p(s, 5, 0, 5), st(Blocks.SMOOTH_STONE));
-			for (int[] w : s == 0 ? LW : RW) set(p(s, 2, w[0], w[1]), st(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:waxed_copper_grate"))).setValue(BlockStateProperties.WATERLOGGED, true));
-			for (int[] w : s == 0 ? LL : RL) { set(p(s, 2, w[0], w[1]), st(Blocks.LAVA)); lavas.add(p(s, 2, w[0], w[1])); }
+			for (int y = 0; y < 3; y++) set(o.offset(x, y, z), st(Blocks.COBBLESTONE));
 		}
 		for (int x = 0; x <= 2; x++) for (int y = 0; y < 3; y++) set(o.offset(x, y, 5), st(Blocks.OBSIDIAN));
-	}
-
-	void clock(boolean on) {
-		for (int s = 0; s < 2; s++) set(p(s, 5, 1, 5), st(on ? Blocks.REDSTONE_BLOCK : Blocks.AIR));
+		for (int s = 0; s < 2; s++) for (int d = 1; d <= 3; d++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 6; z++) set(p(s, d, y, z), st(d == 1 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE));
+		for (int x = -2; x <= 4; x++) for (int y = 3; y <= 5; y++) for (int z = -2; z <= 6; z++) set(o.offset(x, y, z), st(y == 3 && x >= 0 && x <= 2 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE));
+		for (int s = 0; s < 2 && sides; s++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (sideGen(s, y, z)) {
+			set(p(s, 1, y, z), st(Blocks.COBBLESTONE));
+			set(p(s, 2, y, z), st(Blocks.COBBLESTONE));
+			gens.add(p(s, 2, y, z));
+			set(p(s, 3, y, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, s == 0 ? Direction.EAST : Direction.WEST));
+		}
+		if (top) for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) if (topGen(x, z)) {
+			set(o.offset(x, 3, z), st(Blocks.COBBLESTONE));
+			set(o.offset(x, 4, z), st(Blocks.COBBLESTONE));
+			gens.add(o.offset(x, 4, z));
+			set(o.offset(x, 5, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, Direction.DOWN));
+		}
+		for (Spot q : spots) set(q.lamp, st(Blocks.REDSTONE_LAMP));
+		for (Spot q : spots) if (kind.get(q.name) == 3) set(q.pos, WATER);
+		for (Spot q : spots) if (kind.get(q.name) != 3) set(q.pos, st(Blocks.LAVA));
 	}
 
 	boolean cob(int x, int y, int z) { return lv.getBlockState(o.offset(x, y, z)).is(Blocks.COBBLESTONE); }
 
-	/** swing: ticks per 3x3 swing, 0 = clear everything at once every tick (raw supply). */
-	String run(int period, int on, int swing, boolean stagger, boolean drops, int ticks) {
+	record Result(int mined, int ticks, String text) { long hour() { return mined * 72000L / ticks; } }
+
+	/** swing = ticks per 3x3 swing, 0 = take everything every tick (raw supply). lag = start delay between lava groups. */
+	Result run(int period, int on, int swing, int lag, int stall, int ticks) {
 		build();
-		long g0 = lv.getGameTime();
-		int mined = 0, swings = 0, warm = 600;
+		for (int t = 0; t < 40; t++) lv.tick(() -> true); // settle: every lava goes quiet
+		int mined = 0, warm = 500 + stall;
 		int[] per = new int[15], hist = new int[10];
 		for (int t = 0; t < warm + ticks; t++) {
-			int ph = t % period;
-			if (ph == 0) clock(true);
-			if (ph == on) clock(false);
-			if (stagger) for (int i = 0; i < lavas.size(); i++)
-				if (t >= (i % 2) * 15 && !lv.getFluidTicks().hasScheduledTick(lavas.get(i), Fluids.LAVA) && lv.getBlockState(lavas.get(i)).is(Blocks.LAVA)) lv.scheduleTick(lavas.get(i), Fluids.LAVA, 30);
+			for (Spot q : spots) {
+				int k = kind.get(q.name), tt = t - (k == 3 ? 0 : k * lag);
+				if (tt < 0) continue;
+				if (tt % period == 0) set(q.power, st(Blocks.REDSTONE_BLOCK));
+				else if (tt % period == on) set(q.power, st(Blocks.AIR));
+			}
 			lv.tick(() -> true);
-			if (t < 200) continue; // fill up first
+			if (t < 100 || (t > 300 && t < 300 + stall)) continue;
 			if (swing == 0 || t % swing == 0) for (int z = 0; z < 5; z++) {
 				if (swing != 0 && !cob(1, 1, z)) continue;
 				int n = 0;
 				for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(x, y, z)) {
-					if (drops) lv.destroyBlock(o.offset(x, y, z), true); else set(o.offset(x, y, z), st(Blocks.AIR));
-					n++;
+					set(o.offset(x, y, z), st(Blocks.AIR)); n++;
 					if (t >= warm) per[y * 5 + z]++;
 				}
-				if (t >= warm) { mined += n; if (n > 0) swings++; hist[n]++; }
+				if (t >= warm) { mined += n; hist[n]++; }
 				if (swing != 0) break;
 			}
 		}
 		int bad = 0, leak = 0;
-		for (BlockPos g : gens) if (lv.getBlockState(g).is(Blocks.OBSIDIAN) || lv.getBlockState(g).is(Blocks.STONE)) bad++;
-		for (BlockPos l : lavas) if (!lv.getBlockState(l).is(Blocks.LAVA)) bad++;
+		for (Spot q : spots) if (kind.get(q.name) != 3 && !lv.getBlockState(q.pos).is(Blocks.LAVA)) bad++;
 		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = -3; z < 5; z++) if (!lv.getFluidState(o.offset(x, y, z)).isEmpty()) leak++;
-		return String.format(Locale.ROOT, "period %d on %d swing %d stagger %b: %d in %d gt = %.3f/gt = %d/h | swings by size %s | per row %s | bad %d leak %d gt-advanced %d",
-				period, on, swing, stagger, mined, ticks, mined / (double) ticks, mined * 72000L / ticks, Arrays.toString(hist), Arrays.toString(per), bad, leak, lv.getGameTime() - g0);
+		return new Result(mined, ticks, String.format(Locale.ROOT, "top %b sides %b P%d on%d swing%d lag%d stall%d: %.3f/gt = %d/h | sizes %s | cells %s | bad %d leak %d",
+				top, sides, period, on, swing, lag, stall, mined / (double) ticks, mined * 72000L / ticks, Arrays.toString(hist), Arrays.toString(per), bad, leak));
+	}
+
+	void all() {
+		for (int m = 0; m < 3; m++) {
+			top = m != 1; sides = m != 0; layout(); defaults(0);
+			for (int[] c : new int[][] {{10,2},{10,3},{10,4},{10,6},{8,4},{12,4},{6,2},{15,4}}) log(run(c[0], c[1], 0, 10, 0, 1500).text);
+			log(run(10, 4, 0, 0, 0, 1500).text);
+			for (int sw : new int[] {7, 8}) log(run(10, 4, sw, 10, 0, 3000).text);
+			log(run(10, 4, 0, 10, 400, 1500).text);
+		}
 	}
 
 	@Override
@@ -113,8 +144,7 @@ public class CobbleGameTest implements FabricClientGameTest {
 			srv.runCommand("gamemode creative @a");
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
 			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 5, 6); });
-			for (boolean st : new boolean[] {false, true}) for (int per : new int[] {6, 8, 10, 12, 16}) for (int sw : new int[] {0, 7})
-				log(srv.computeOnServer(s -> { try { return run(per, per / 2, sw, st, false, 3000); } catch (Throwable e) { e.printStackTrace(System.out); return "ERR " + e; } }));
+			srv.runOnServer(s -> { try { all(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
 			context.waitTicks(20);
 			srv.runCommand("tp @a " + (o.getX() + 1.5) + " " + (o.getY() + 1) + " " + (o.getZ() - 5) + " 0 10");
 			context.waitTicks(20);
