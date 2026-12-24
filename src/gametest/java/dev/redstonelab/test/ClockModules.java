@@ -84,7 +84,17 @@ final class ClockModules {
 	 * Left corner x 0..3, right corner x 9..12 (mirror 12-x), wiring in z 5..8. Stone appears at (2,7), is pulled to (2,6), merged to (3,6),
 	 * pushed down the column x=3 to y=3 and pushed out toward the middle x=6.
 	 */
-	static Mod corners() {
+	static Mod corners() { return corners(STANDARD); }
+	/** {row tap L, merge, column a, column b, link, back, lock, pull | branch, pull tap to row tap R, merge, column a, column b}; the first eight sum to 28. */
+	static final int[] STANDARD = {2, 2, 2, 2, 6, 8, 4, 2, 2, 2, 2, 2, 2};
+	/** When each line starts, relative to the left row tap: L pull, merge, column, row, then R. */
+	static int[] predict(int[] g) {
+		int k = g[1] + g[2] + g[3], ra = k + g[4] + g[8], rr = ra + g[9];
+		return new int[] {12 - g[0], g[1] + 2, k + 2, 14, ra + 12, rr + g[10] + 2, rr + g[10] + g[11] + g[12] + 2, rr + 14};
+	}
+	static Mod corners(int[] g) {
+		int sum = 0; for (int i = 0; i < 8; i++) sum += g[i];
+		if (sum != 28) throw new IllegalArgumentException("ring sums to " + sum);
 		Mod r = new Mod();
 		Direction E = Direction.EAST, W = Direction.WEST;
 		for (int s = 0; s < 2; s++) {
@@ -115,23 +125,23 @@ final class ClockModules {
 		r.torch(1, 10, 8, W, true);
 		r.floor(1, 9, 7); r.floor(1, 9, 6);
 		r.put(1, 10, 7, repState(Direction.NORTH, 2).setValue(BlockStateProperties.POWERED, true));
-		r.put(1, 10, 6, repState(W, 4).setValue(BlockStateProperties.LOCKED, true));
+		r.put(1, 10, 6, repState(W, g[6]).setValue(BlockStateProperties.LOCKED, true));
 		// left half of the ring: row tap, merge tap, column tap, back, torch, lock, pull tap
-		r.rep(-1, 10, 5, E, 2); r.dust(0, 10, 5); r.rep(1, 10, 5, E, 2);
-		r.floor(2, 9, 5); r.rep(2, 10, 5, E, 2); r.rep(3, 10, 5, E, 2);
-		r.floor(4, 9, 5); r.rep(4, 10, 5, E, 6);
+		r.rep(-1, 10, 5, E, g[0]); r.dust(0, 10, 5); r.rep(1, 10, 5, E, g[1]);
+		r.floor(2, 9, 5); r.rep(2, 10, 5, E, g[2]); r.rep(3, 10, 5, E, g[3]);
+		r.floor(4, 9, 5); r.rep(4, 10, 5, E, g[4]);
 		r.dust(5, 10, 5); r.dust(5, 10, 6);
-		r.floor(4, 9, 6); r.rep(4, 10, 6, W, 8);
+		r.floor(4, 9, 6); r.rep(4, 10, 6, W, g[5]);
 		r.put(3, 10, 6, SOLID);
 		r.torch(2, 10, 6, W, true);
-		r.rep(0, 10, 6, W, 2);
+		r.rep(0, 10, 6, W, g[7]);
 		r.dust(-1, 10, 6); r.dust(-2, 10, 6); r.dust(-2, 10, 5);
 		// branch to the right corner
 		for (int x = 6; x <= 11; x++) r.dust(x, 10, 6);
-		r.rep(12, 10, 6, E, 2);
+		r.rep(12, 10, 6, E, g[8]);
 		r.dust(13, 10, 6); r.dust(14, 10, 6); r.dust(14, 10, 5);
-		r.rep(13, 10, 5, W, 2); r.dust(12, 10, 5); r.rep(11, 10, 5, W, 2);
-		r.floor(10, 9, 5); r.rep(10, 10, 5, W, 2); r.rep(9, 10, 5, W, 2);
+		r.rep(13, 10, 5, W, g[9]); r.dust(12, 10, 5); r.rep(11, 10, 5, W, g[10]);
+		r.floor(10, 9, 5); r.rep(10, 10, 5, W, g[11]); r.rep(9, 10, 5, W, g[12]);
 		return r;
 	}
 	static int c(int side, int x) { return side == 0 ? x : 12 - x; }

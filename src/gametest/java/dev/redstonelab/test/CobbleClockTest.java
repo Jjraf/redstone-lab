@@ -58,18 +58,21 @@ public class CobbleClockTest implements FabricClientGameTest {
 			log("COORD " + name + ": " + b);
 		}
 		Clipboard in = SchematicFiles.load(SchematicFiles.save(clip, "clock " + name));
-		clear();
-		for (Clipboard.Entry e : in.entries()) lv.setBlock(o.offset(min).offset(e.offset()), e.state(), 2 | 16);
-		int pend = lv.getBlockTicks().count();
-		tick(1);
-		String d = diff(in, min); tick(99);
-		log(name + " pasted: block ticks in the world after paste " + pend + ", changed after 1 gt " + d + ", after 100 gt " + diff(in, min));
+		List<Clipboard.Entry> order = new ArrayList<>(in.entries());
+		order.sort(Comparator.comparingInt((Clipboard.Entry e) -> e.offset().getY()).thenComparingInt(e -> e.offset().getZ()).thenComparingInt(e -> e.offset().getX()));
+		for (int flags : new int[] {3, 2 | 16}) { // with block updates, then the way schematic mods paste; the second copy is the one tested further
+			clear();
+			for (Clipboard.Entry e : order) lv.setBlock(o.offset(min).offset(e.offset()), e.state(), flags);
+			int pend = 0; for (Clipboard.Entry e : order) if (lv.getBlockTicks().hasScheduledTick(o.offset(min).offset(e.offset()), e.state().getBlock())) pend++;
+			tick(1); String d = diff(in, min); tick(99);
+			log(name + " pasted flags " + flags + ": pending ticks " + pend + ", changed after 1 gt " + d + ", after 100 gt " + diff(in, min));
+		}
 		return in;
 	}
 	String diff(Clipboard c, BlockPos min) {
 		int n = 0; String f = "";
 		for (Clipboard.Entry e : c.entries()) { BlockState s = lv.getBlockState(o.offset(min).offset(e.offset())); if (s != e.state()) { n++; if (f.isEmpty()) f = e.offset().offset(min).toShortString() + " " + s; } }
-		return n + f;
+		return n + (n > 0 ? " first " + f : "");
 	}
 	void lever(BlockPos p, boolean on) {
 		BlockState s = at(p);
@@ -209,6 +212,13 @@ public class CobbleClockTest implements FabricClientGameTest {
 			set(-1, 1, 6, Blocks.REDSTONE_BLOCK); tick(hold); set(-1, 1, 6, Blocks.AIR); tick(12);
 			log("STICKY holding a stone, pulse " + hold + " gt: +1 " + row(new BlockPos(1, 0, 0)) + " +2 " + row(new BlockPos(2, 0, 0)));
 		}
+		// no line at all: observers watching the piston before them
+		Mod c = new Mod();
+		for (int z = 0; z < 5; z++) { c.face(0, 0, z, Blocks.STICKY_PISTON, Direction.UP); c.face(1, 0, z, Blocks.OBSERVER, Direction.WEST); c.face(2, 0, z, Blocks.PISTON, Direction.UP); c.dust(-1, 1, z); }
+		c.dust(-1, 1, 5); c.face(-1, 1, 6, Blocks.OBSERVER, Direction.SOUTH);
+		clear(); c.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3)); for (int z = 0; z < 5; z++) { set(0, 2, z, Blocks.STONE); set(2, 1, z, Blocks.STONE); } tick(10); set(-1, 1, 7, Blocks.GLASS);
+		Map<String, BlockPos> cw = new LinkedHashMap<>(); cw.put("first", BlockPos.ZERO); cw.put("watcher", new BlockPos(1, 0, 0)); cw.put("second", new BlockPos(2, 0, 0)); cw.put("second+1", new BlockPos(2, 1, 0)); cw.put("second+2", new BlockPos(2, 2, 0));
+		log("CHAIN " + trace(cw, true, 24, null));
 		// one block line shared by three piston lines
 		Mod m = new Mod(); ClockModules.lineBlock(m, Blocks.PISTON, Direction.EAST);
 		for (int z = 0; z < 5; z++) { m.face(-2, 0, z, Blocks.STICKY_PISTON, Direction.WEST); m.face(-1, -1, z, Blocks.PISTON, Direction.DOWN); }
@@ -228,7 +238,16 @@ public class CobbleClockTest implements FabricClientGameTest {
 		}
 	}
 	void cornerTest() throws Exception {
-		place("corners", ClockModules.corners(), true);
+		int[][] var = {{2, 2, 4, 2, 4, 8, 4, 2, 2, 2, 2, 4, 2}, {4, 4, 2, 2, 2, 8, 4, 2, 6, 2, 4, 2, 2}, {2, 2, 4, 4, 2, 6, 6, 2, 4, 2, 2, 4, 4}};
+		for (int[] g : var) {
+			place("corners " + Arrays.toString(g), ClockModules.corners(g), false);
+			lever(ClockModules.CORNER_LEVER, true); tick(150);
+			List<BlockPos> ps = new ArrayList<>(); int[][] cs = {{2, 5}, {1, 6}, {3, 7}, {2, 3}};
+			for (int s = 0; s < 2; s++) for (int[] q : cs) ps.add(new BlockPos(ClockModules.c(s, q[0]), q[1], 0));
+			int[] pr = ClockModules.predict(g); List<Integer> want = new ArrayList<>(); for (int v : pr) want.add(Math.floorMod(v - pr[0], 30));
+			List<Integer> is = phases(ps, null); log("GAPS " + Arrays.toString(g) + " want " + want + " got " + is + (want.equals(is) ? " ok" : " WRONG"));
+		}
+		place("corners", ClockModules.corners(), false);
 		Map<String, BlockPos> w = new LinkedHashMap<>();
 		int[][] cells = {{2, 5}, {1, 6}, {3, 7}, {2, 3}}; String[] nm = {"pull", "merge", "column", "row"};
 		for (int s = 0; s < 2; s++) for (int i = 0; i < 4; i++) w.put((s == 0 ? "L" : "R") + nm[i], new BlockPos(ClockModules.c(s, cells[i][0]), cells[i][1], 0));
@@ -243,6 +262,21 @@ public class CobbleClockTest implements FabricClientGameTest {
 		lever(ClockModules.CORNER_LEVER, true); for (int i = 0; i < 200; i++) { tick(1); feed(); }
 		got[0] = got[1] = 0; for (int i = 0; i < 600; i++) { tick(1); feed(); }
 		log("CORNER stones out in 600 gt after all the stops L " + got[0] + " R " + got[1]);
+		// no stone: when does lava in each free cell of the left half (slice z=2) get an update? 0 = the left row piston starts
+		for (int s = 0; s < 2; s++) for (int z = 0; z < 5; z++) for (int y = 3; y <= 7; y++) for (int x = 2; x <= 8; x++) if (at(ClockModules.c(s, x), y, z).is(Blocks.STONE)) set(ClockModules.c(s, x), y, z, Blocks.AIR);
+		tick(60);
+		BlockPos lr = new BlockPos(2, 3, 0);
+		for (int y = 11; y >= 1; y--) { StringBuilder b = new StringBuilder(); for (int x = -3; x <= 6; x++) {
+			BlockPos q = o.offset(x, y, 2);
+			if (!lv.getBlockState(q).isAir()) { b.append("# "); continue; }
+			if ((x == 3 && y == 6) || (x == 3 && y == 3) || (x == 2 && y == 6)) { b.append("^ "); continue; }
+			for (int i = 0; i < 40; i++) { char c0 = st(lr); tick(1); if (c0 != 'E' && st(lr) == 'E') break; }
+			lv.setBlock(q, Blocks.LAVA.defaultBlockState(), 2 | 16); lv.getFluidTicks().clearArea(area());
+			StringBuilder h = new StringBuilder();
+			for (int t = 1; t <= 30; t++) { tick(1); if (lv.getFluidTicks().hasScheduledTick(q, Fluids.LAVA)) { h.append(h.isEmpty() ? "" : ",").append(t); lv.getFluidTicks().clearArea(area()); } }
+			lv.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16); lv.getFluidTicks().clearArea(area());
+			b.append(h.isEmpty() ? "." : h).append(' ');
+		} log("CORNER LAVA y" + y + " x-3..6: " + b); }
 	}
 
 	void part(String n, java.util.concurrent.Callable<Void> r) { try { r.call(); } catch (Throwable e) { log("ERR " + n + " " + e); e.printStackTrace(System.out); } }
