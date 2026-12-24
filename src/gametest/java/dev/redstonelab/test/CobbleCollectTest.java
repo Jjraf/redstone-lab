@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -23,12 +24,15 @@ public class CobbleCollectTest implements FabricClientGameTest {
 	ServerLevel lv;
 	static final int FRONT = 12; // lowest z looked at is -FRONT
 
-	/** gap: 0 = hoppers touch the wall, 1 = air layer between, 2 = flowing water layer between. */
-	record V(String name, int gap, int layers, int front, boolean roof, int canopy, int fence, boolean cheeks, boolean chain) {}
+	/**
+	 * front: hopper rows in front of the wall. opts: split = middle hoppers have two outlets, water1/water2 = stream under the wall with its source at z -1/-2,
+	 * chest = double chests instead of barrels, few = side hoppers share outlets, leakLow/leakHigh = feed cells open below/above, noroof, dry = solid floor in front.
+	 */
+	record V(String name, int front, int fence, int swing, String opts) { boolean is(String o) { return (" " + opts + " ").contains(" " + o + " "); } }
 
 	final class Rig {
 		final V v; final BlockPos b;
-		long mined, picked, stored0, loose0; int[] hist = new int[10]; long full, swings;
+		long mined, picked, stored0, loose0; int[] hist = new int[10]; int[] deep = new int[5];
 		Rig(V v, BlockPos b) { this.v = v; this.b = b; }
 		void put(int x, int y, int z, BlockState s) { lv.setBlock(b.offset(x, y, z), s, 3); }
 		void put(int x, int y, int z, Block s) { put(x, y, z, s.defaultBlockState()); }
@@ -41,10 +45,9 @@ public class CobbleCollectTest implements FabricClientGameTest {
 			}
 			for (int y = 0; y < 3; y++) for (int x = -1; x < 4; x++) for (int z = 0; z < 5; z++) put(x, y, z, Blocks.COBBLESTONE);
 			for (int y = 0; y < 3; y++) for (int x = -1; x < 4; x++) put(x, y, 5, Blocks.GLASS);
-			for (int z = 0; z < 5; z++) { put(-1, 3, z, Blocks.GLASS); put(3, 3, z, Blocks.GLASS); put(-1, -1, z, Blocks.GLASS); put(3, -1, z, Blocks.GLASS); }
-			if (v.roof) for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) put(x, 3, z, Blocks.GLASS);
-			if (v.cheeks) for (int y = 0; y < 3; y++) { put(-1, y, -1, Blocks.GLASS); put(3, y, -1, Blocks.GLASS); }
-			for (int z = -v.canopy; z < 0; z++) for (int x = -1; x < 4; x++) put(x, 3, z, Blocks.GLASS);
+			for (int z = 0; z < 5; z++) { if (!v.is("leakHigh")) { put(-1, 3, z, Blocks.GLASS); put(3, 3, z, Blocks.GLASS); } if (!v.is("leakLow")) { put(-1, -1, z, Blocks.GLASS); put(3, -1, z, Blocks.GLASS); } }
+			if (!v.is("noroof")) for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) put(x, 3, z, Blocks.GLASS);
+			for (int y = 0; y < 3; y++) { put(-1, y, -1, Blocks.GLASS); put(3, y, -1, Blocks.GLASS); }
 			for (int y = 0; y < v.fence; y++) {
 				for (int z = -v.front; z < 0; z++) { put(-1, y, z, Blocks.GLASS); put(3, y, z, Blocks.GLASS); }
 			}
@@ -63,7 +66,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 			for (int z = 0; z < 5; z++) if (cob(1, 1, z)) {
 				int n = 0;
 				for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(x, y, z)) { n++; lv.destroyBlock(b.offset(x, y, z), true); }
-				mined += n; hist[n]++;
+				mined += n; hist[n]++; deep[z]++;
 				return;
 			}
 			hist[0]++;
@@ -100,10 +103,10 @@ public class CobbleCollectTest implements FabricClientGameTest {
 				s.append(n).append(x < 2 ? "," : " "); } } }
 			return s.toString();
 		}
-		void reset() { mined = picked = 0; hist = new int[10]; count(true); stored0 = count(false)[1]; loose0 = loose(); }
+		void reset() { mined = picked = 0; hist = new int[10]; deep = new int[5]; count(true); stored0 = count(false)[1]; loose0 = loose(); }
 		String report(String mode) {
 			long[] c = count(false); long l = loose(), got = c[0] + c[1] - stored0, lost = mined + loose0 - l - got - picked;
-			return String.format(Locale.ROOT, "%s [%s] mined %d full9 %.1f%% containers %.1f%% (barrels %d, hoppers %+d) player %.1f%% loose %d->%d lost %d (%.1f%%) at %s | %s", mode, v.name, mined, 100.0 * hist[9] / Arrays.stream(hist).sum(), 100.0 * got / mined, c[0], c[1] - stored0, 100.0 * picked / mined, loose0, l, lost, 100.0 * lost / mined, where(), map());
+			return String.format(Locale.ROOT, "%s [%s] mined %d full9 %.1f%% containers %.1f%% (barrels %d, hoppers %+d) player %.1f%% loose %d->%d lost %d (%.1f%%) at %s | swings per z %s | %s", mode, v.name, mined, 100.0 * hist[9] / Arrays.stream(hist).sum(), 100.0 * got / mined, c[0], c[1] - stored0, 100.0 * picked / mined, loose0, l, lost, 100.0 * lost / mined, where(), Arrays.toString(deep), map());
 		}
 	}
 
@@ -111,43 +114,52 @@ public class CobbleCollectTest implements FabricClientGameTest {
 
 	/** The floor: everything below y 0. {@code b} is cell (0,0,0) of the wall. */
 	static void collector(ServerLevel lv, BlockPos b, V v) {
-		int top = v.gap > 0 ? -2 : -1;
+		int src = v.is("water1") ? -1 : v.is("water2") ? -2 : 0; // z of the water sources, 0 = dry
+		int top = src < 0 ? -2 : -1;
+		BlockState glass = Blocks.GLASS.defaultBlockState();
 		for (int z = -v.front; z < 5; z++) for (int x = 0; x < 3; x++) {
-			int h = z < 0 && v.gap == 1 ? -1 : top;
-			for (int i = 0; i < v.layers; i++) lv.setBlock(b.offset(x, h - i, z), hop(v.chain && x != 1 ? (x == 0 ? Direction.EAST : Direction.WEST) : Direction.DOWN), 3);
-			if (!v.chain || x == 1) lv.setBlock(b.offset(x, h - v.layers, z), Blocks.BARREL.defaultBlockState(), 3);
-		}
-		if (v.gap > 0) {
-			for (int x = -1; x < 4; x++) lv.setBlock(b.offset(x, -1, v.gap == 2 ? 6 : 5), Blocks.GLASS.defaultBlockState(), 3);
-			if (v.gap == 2) {
-				for (int z = -v.front; z < 6; z++) { lv.setBlock(b.offset(-1, -1, z), Blocks.GLASS.defaultBlockState(), 3); lv.setBlock(b.offset(3, -1, z), Blocks.GLASS.defaultBlockState(), 3); }
-				for (int x = -1; x < 4; x++) lv.setBlock(b.offset(x, -1, -v.front - 1), Blocks.GLASS.defaultBlockState(), 3);
-				for (int x = 0; x < 3; x++) { lv.setBlock(b.offset(x, -2, 5), Blocks.GLASS.defaultBlockState(), 3); lv.setBlock(b.offset(x, -1, 5), Blocks.WATER.defaultBlockState(), 3); }
+			boolean split = v.is("split") && x == 1;
+			Direction out = split ? (z % 2 == 0 ? Direction.WEST : Direction.EAST) : Direction.DOWN;
+			if (v.is("few") && x != 1 && (z == 1 || z == 4)) out = z == 1 ? Direction.SOUTH : Direction.NORTH; // 1 -> 2, 4 -> 3
+			lv.setBlock(b.offset(x, top, z), hop(out), 3);
+			if (split) lv.setBlock(b.offset(x, top - 1, z), hop(Direction.DOWN), 3);
+			if (out != Direction.DOWN && !split) continue;
+			BlockState box = Blocks.BARREL.defaultBlockState();
+			if (v.is("chest")) {
+				boolean first = x < 2 ? x == 0 : Math.floorMod(z + v.front, 2) == 0, single = x == 2 && first && z == 4;
+				box = Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, x < 2 ? Direction.NORTH : Direction.EAST)
+					.setValue(BlockStateProperties.CHEST_TYPE, single ? ChestType.SINGLE : first ? ChestType.LEFT : ChestType.RIGHT);
 			}
+			lv.setBlock(b.offset(x, top - (split ? 2 : 1), z), box, 2 | 16);
 		}
+		if (src < 0) { // channel y -1: closed at the sides and both ends, sources in front, flows under the wall to z 4
+			for (int x = -1; x < 4; x++) { lv.setBlock(b.offset(x, -1, 5), glass, 3); lv.setBlock(b.offset(x, -1, src - 1), glass, 3); }
+			for (int z = src; z < 0; z++) { lv.setBlock(b.offset(-1, -1, z), glass, 3); lv.setBlock(b.offset(3, -1, z), glass, 3); }
+			for (int x = 0; x < 3; x++) { lv.setBlock(b.offset(x, -2, src), glass, 3); lv.setBlock(b.offset(x, -1, src), Blocks.WATER.defaultBlockState(), 3); }
+		}
+		if (v.is("dry")) for (int z = -3; z < src; z++) for (int x = -1; x < 4; x++) lv.setBlock(b.offset(x, -1, z), glass, 3);
 	}
 
 	static final V[] RUN = {
-		//      name                       gap lay fr roof  can fence cheeks chain
-		new V("A 15 hoppers, bare",         0, 1, 0, false, 0, 0, false, false),
-		new V("B 15 hoppers, roof",         0, 1, 0, true,  0, 0, true,  false),
-		new V("C roof, front 1",            0, 1, 1, true,  0, 0, true,  false),
-		new V("D roof, front 2",            0, 1, 2, true,  0, 0, true,  false),
-		new V("E roof, front 3, fence 1",   0, 1, 3, true,  0, 1, true,  false),
-		new V("F as E, no roof",            0, 1, 3, false, 0, 1, true,  false),
-		new V("G as E, 2 hopper layers",    0, 2, 3, true,  0, 1, true,  false),
-		new V("H as E, air gap",            1, 1, 3, true,  0, 1, true,  false),
-		new V("I water gap, front 2",       2, 1, 2, true,  0, 1, true,  false),
-		new V("J as E, canopy, fence 3",    0, 1, 3, true,  3, 3, true,  false),
-		new V("K as E, side hoppers chain", 0, 1, 3, true,  0, 1, true,  true),
-		new V("L air gap, front 0",         1, 1, 0, true,  0, 0, true,  false),
+		new V("M1 split, front 1",              1, 0, 7, "split"),
+		new V("M2 split, front 2, fence",       2, 1, 7, "split"),
+		new V("M3 M1 feed cells open low+high", 1, 0, 7, "split leakLow leakHigh"),
+		new V("M4 M1 at 6 gt",                  1, 0, 6, "split"),
+		new V("N1 water from z-2, front 1",     1, 1, 7, "water2"),
+		new V("P1 water from z-1",              0, 0, 7, "water1 dry"),
+		new V("P2 P1 no roof",                  0, 0, 7, "water1 dry noroof"),
+		new V("P3 P1 feed cells open high",     0, 0, 7, "water1 dry leakHigh"),
+		new V("P4 P1 double chests",            0, 0, 7, "water1 dry chest"),
+		new V("P5 P1 11 outlets",               0, 0, 7, "water1 dry few"),
+		new V("P6 P1 at 6 gt",                  0, 0, 6, "water1 dry"),
+		new V("P7 P1 feed cells open low",      0, 0, 7, "water1 dry leakLow"),
 	};
 	final List<Rig> rigs = new ArrayList<>();
 	int now = 0;
 
 	void run(int n, boolean mine, boolean player) {
 		for (int i = 0; i < n; i++, now++) {
-			for (Rig r : rigs) { r.step(now); if (mine && now % 7 == 0) r.mine(); }
+			for (Rig r : rigs) { r.step(now); if (mine && now % r.v.swing == 0) r.mine(); }
 			lv.tick(() -> true);
 			if (player) for (Rig r : rigs) r.pickup();
 		}
@@ -161,9 +173,10 @@ public class CobbleCollectTest implements FabricClientGameTest {
 			for (Rig r : rigs) r.reset();
 			for (int part = 1; part <= 2; part++) {
 				run(6300, true, mode == 1);
+				if (part == 1) { StringBuilder h = new StringBuilder(); for (Rig r : rigs) h.append(r.v.name.split(" ")[0]).append("=").append(r.loose()).append(" "); log("loose at half time " + h); }
 				if (part == 2) for (Rig r : rigs) log(r.report(mode == 0 ? "NOBODY" : "PLAYER"));
 			}
-			if (mode == 0) for (Rig r : rigs) { int wet = 0; for (BlockPos q : BlockPos.betweenClosed(r.b.offset(-6, 0, -12), r.b.offset(8, 6, 10))) if (!lv.getFluidState(q).isEmpty()) wet++; if (wet > 0) log("WET at or above y 0: " + r.v.name + " " + wet); }
+			if (mode == 0) for (Rig r : rigs) { StringBuilder wet = new StringBuilder(); for (BlockPos q : BlockPos.betweenClosed(r.b.offset(-6, -9, -12), r.b.offset(8, 6, 10))) { BlockPos d = q.subtract(r.b); if (!lv.getFluidState(q).isEmpty() && !(d.getY() == -1 && d.getX() >= 0 && d.getX() < 3)) wet.append(d.toShortString()).append("; "); } if (wet.length() > 0) log("WET outside the channel: " + r.v.name + " " + wet.substring(0, Math.min(200, wet.length()))); }
 		}
 	}
 
