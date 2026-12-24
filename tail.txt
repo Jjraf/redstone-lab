@@ -1,0 +1,60 @@
+[23:32:43] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 10 gt, blocks in 300 gt (500 = full speed): 480 420 400 340 440 460 
+[23:32:47] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 20 gt, blocks in 300 gt (500 = full speed): 460 460 460 460 400 480 
+[23:32:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 40 gt, blocks in 300 gt (500 = full speed): 480 500 500 500 460 500 
+[23:32:55] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 60 gt, blocks in 300 gt (500 = full speed): 500 500 500 500 460 500 
+[23:33:00] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 100 gt, blocks in 300 gt (500 = full speed): 500 500 500 500 500 500 
+[23:33:12] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] LONG swing 7: 10800 in 8400 gt = 92571/h, full 9s 100.0% [0, 0, 0, 0, 0, 0, 0, 0, 0, 1200], swings with nothing 0, per z [280, 280, 280, 200, 160], fluid in wall 0
+[23:33:23] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] LONG swing 7: 10800 in 8400 gt = 92571/h, full 9s 100.0% [0, 0, 0, 0, 0, 0, 0, 0, 0, 1200], swings with nothing 0, per z [280, 280, 280, 201, 159], fluid in wall 0
+[23:33:40] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS swing 7: 7722 in 6000 gt = 92664/h, full 9s 100.0% [0, 0, 0, 0, 0, 0, 0, 0, 0, 858], swings with nothing 0, per z [200, 201, 200, 143, 114], fluid in wall 0 | containers 6764 = 87% loose 451 -> 1221
+[23:33:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DROPS swing 7: 7717 in 6000 gt = 92604/h, full 9s 99.8% [0, 0, 0, 0, 0, 0, 1, 1, 0, 856], swings with nothing 0, per z [200, 200, 200, 144, 114], fluid in wall 0 | containers 6734 = 87% loose 1221 -> 1545
+[23:33:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] loose at {y-1 x1=279, y-1 x2=83, y-2 x-1=11, y-2 x0=164, y-2 x1=2, y-2 x2=2, y-2 x3=1, y-9 x-6=3, y-9 x0=55, y-9 x1=269, y-9 x2=64, y0 x0=1, y0 x1=4, y0 x2=1, y1 x0=2, y1 x1=11, y1 x2=1, y2 x0=1, y2 x1=7, y2 x2=3, y3 x-1=100, y3 x0=222, y3 x1=192, y3 x2=67}
+[23:33:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] afterwards: 0 changed []
+[23:33:51] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[23:33:51] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:42:29] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[23:42:32] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 660944ms or 13218 ticks behind
+[23:42:34] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[23:42:34] [Server thread/INFO] (Minecraft) Teleported Player0 to -12.000000, -40.000000, -4.000000
+[23:42:34] [Server thread/INFO] (Minecraft) Teleported Player0 to -12.000000, -40.000000, -4.000000
+[23:42:38] [Server thread/INFO] (Minecraft) Teleported Player0 to 14.000000, -42.000000, 22.000000
+[23:42:38] [Server thread/INFO] (Minecraft) Teleported Player0 to 14.000000, -42.000000, 22.000000
+[23:42:41] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -46.000000, -7.000000
+[23:42:42] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -46.000000, -7.000000
+[23:42:45] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[23:42:45] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[23:42:45] [Server thread/INFO] (Minecraft) Player0 left the game
+[23:42:45] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[23:42:45] [Server thread/INFO] (Minecraft) Stopping server
+[23:42:45] [Server thread/INFO] (Minecraft) Saving players
+[23:42:45] [Server thread/INFO] (Minecraft) Saving worlds
+[23:42:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[23:42:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[23:42:46] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[23:42:46] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:42:46] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:42:46] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:42:46] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[23:42:46] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[23:42:46] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[23:42:46] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[23:42:47] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[23:42:47] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[23:42:47] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[23:42:47] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[23:42:47] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[23:42:47] [Render thread/ERROR] (Minecraft) @ Render
+[23:42:47] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[23:42:47] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 12m 37s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
