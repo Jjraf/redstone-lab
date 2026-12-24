@@ -159,7 +159,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		StringBuilder tr = new StringBuilder();
 		for (int i = 0; i < 45; i++) {
 			tr.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
-				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.EXTENDED) ? "L" : "l").append(" ");
+				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, -1, 1)).is(Blocks.PISTON_HEAD) ? "L" : "l").append(" ");
 			tick(1);
 		}
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
