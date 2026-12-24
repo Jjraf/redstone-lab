@@ -86,13 +86,13 @@ public class RowBTest implements FabricClientGameTest {
 		put(7, 1, 5, ST);
 		put(7, 1, 6, Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, S).setValue(BlockStateProperties.LIT, false));
 		put(7, 0, 5, Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, S).setValue(BlockStateProperties.POWERED, true));
-		rep(6, 1, 6, W, 4); face(6, 0, 6, EYE, U);
+		rep(6, 1, 6, W, 2); face(6, 0, 6, EYE, U);
 		rep(5, 1, 6, W, 8); st(5, 0, 6);
-		rep(4, 1, 6, W, 4); st(4, 0, 6);
+		rep(4, 1, 6, W, 6); st(4, 0, 6);
 		dust(3, 1, 6); st(3, 0, 6); dust(3, 1, 5); st(3, 0, 5);
-		rep(4, 1, 5, E, 4); face(4, 0, 5, EYE, U);
+		rep(4, 1, 5, E, 2); face(4, 0, 5, EYE, U);
 		rep(5, 1, 5, E, 8); st(5, 0, 5);
-		dust(6, 1, 5); st(6, 0, 5);
+		rep(6, 1, 5, E, 2); st(6, 0, 5);
 		// row bus
 		face(4, 2, 6, EYE, D); face(7, 2, 6, EYE, D); st(5, 2, 6); st(6, 2, 6); st(8, 2, 6);
 		for (int x = 4; x <= 8; x++) dust(x, 3, 6);
@@ -100,8 +100,8 @@ public class RowBTest implements FabricClientGameTest {
 		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 2); st(3, 2, 5);
 		for (int x = 2; x >= -5; x--) { dust(x, 3, 5); st(x, 2, 5); }
 		dust(-6, 2, 5); st(-6, 1, 5);
-		// from the bus to the top dust, 6 gt
-		face(5, 4, 6, EYE, D); face(4, 4, 6, EYE, E); face(4, 5, 6, EYE, D);
+		// from the bus to the top dust, 8 gt
+		face(6, 4, 6, EYE, D); face(5, 4, 6, EYE, E); face(4, 4, 6, EYE, E); face(4, 5, 6, EYE, D);
 		dust(4, 6, 6); dust(4, 6, 5); st(4, 5, 5);
 		for (int x = 0; x < 3; x++) for (int y = 0; y < 2; y++) put(x, y, 5, Blocks.GLASS);
 	}
@@ -231,12 +231,8 @@ public class RowBTest implements FabricClientGameTest {
 		StringBuilder miss = new StringBuilder();
 		for (var e : plan.entrySet()) if (!lv.getBlockState(o.offset(e.getKey())).is(e.getValue().getBlock())) miss.append(e.getKey().toShortString()).append(e.getValue().getBlock().getName().getString()).append("->").append(lv.getBlockState(o.offset(e.getKey())).getBlock().getName().getString()).append("; ");
 		log("built, wrong: " + miss);
-		log("idle phases " + phases(o));
-		zero = lv.getGameTime() + 2; lever(o, true); // torch flips at 2, 32, ...
-		log("V top at 8 and 24, V low z4 at 10 and 26, z3 z2 at 12, z1 z0 at 14, rows at 4 and 20 (mod 30)");
-		tick(120); shorts(o, 7, 2100);
-		for (int f = 0; f < 7; f++) { tick(150); mine(o, 7, f, 420, false); log("phase " + f + " " + mine(o, 7, f, 2100, false)); tick(1); }
-		if (true) return;
+		zero = lv.getGameTime() + 2; lever(o, true); trace(o, 64); tick(100); log("built work 600 gt, all taken: " + work(o, 600, 0));
+		for (int sw : new int[] {6, 7}) { tick(150); mine(o, sw, 0, 300, false); log("built " + mine(o, sw, 0, 2100, false)); }
 		var file = SchematicFiles.save(clip, "Row Machine B 3x3x5");
 		Clipboard in = SchematicFiles.load(file);
 		Map<String, Integer> mats = new TreeMap<>();
@@ -248,14 +244,18 @@ public class RowBTest implements FabricClientGameTest {
 		tick(300); log("pasted, idle 300 gt: " + diff(q, in));
 		zero = lv.getGameTime() + 2; lever(q, true); tick(200);
 		log("pasted work 600 gt, all taken: " + work(q, 600, 0)); log(phases(q));
-		swings(q, "pasted", false);
+		for (int sw : new int[] {5, 6, 7, 8}) for (int f = 0; f < 7; f++) { tick(120 + f); mine(q, sw, 0, 300, false); log("pasted run " + f + " " + mine(q, sw, 0, 1400, false)); }
 		for (int pause : new int[] {60, 405}) { mine(q, 7, 0, 300, false); tick(pause); log("pasted, no mining for " + pause + " gt, then " + mine(q, 7, 0, 1050, false)); }
-		for (int off : new int[] {60, 405}) { for (int i = 0; i < 3; i++) { mine(q, 7, 0, 37 + 11 * i, false); lever(q, false); mine(q, 7, 0, 21, false); tick(off); lever(q, true); tick(60); log("pasted, off half empty for " + off + " gt, on again, " + mine(q, 7, 0, 1050, false)); } }
+		for (int off : new int[] {60, 405}) { for (int i = 0; i < 2; i++) { mine(q, 7, 0, 37 + 11 * i, false); lever(q, false); mine(q, 7, 0, 21, false); tick(off); lever(q, true); tick(60); log("pasted, off half empty for " + off + " gt, on again, " + mine(q, 7, 0, 1050, false)); } }
 		items().forEach(ItemEntity::discard); boxes(q, true); tick(20);
 		mine(q, 7, 0, 1500, true); boxes(q, true); banked = 0; long l0 = loose();
 		String m = mine(q, 7, 0, 6000, true); banked += boxes(q, false);
 		log("pasted with drops: " + m + " | containers " + banked + " = " + 100 * banked / Math.max(1, last) + "% loose " + l0 + " -> " + loose());
 		tick(200); lever(q, false); tick(100); log("pasted, after running: " + diff(q, in));
+		for (int off : new int[] {40, 10}) { StringBuilder b = new StringBuilder(); int bad = 0;
+			for (int i = 0; i < 15; i++) { lever(q, false); tick(off); lever(q, true); mine(q, 0, 0, 90, false); mine(q, 0, 0, 300, false); b.append(last).append(' '); if (last < 490) bad++; tick(2); if (last < 490) { lever(q, false); tick(60); lever(q, true); tick(60); } }
+			log("stopped for " + off + " gt at 15 clock phases, then blocks in 300 gt (500 = perfect): " + b + " bad " + bad); }
+		lever(q, false); tick(100); log("at the end: " + diff(q, in));
 	}
 
 	@Override
