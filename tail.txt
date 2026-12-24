@@ -1,0 +1,60 @@
+[21:46:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] file 17x10x8 blocks 821
+[21:46:51] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted: 0 changed []
+[21:47:06] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CHECK swing 6 average 87542 from 95657 85085 87771 86971 100800 78457 78057 
+[21:47:18] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CHECK swing 7 average 86522 from 86000 88800 88342 84971 82742 88171 86628 
+[21:47:29] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] CHECK swing 8 average 76913 from 80000 75028 79142 76685 76914 75485 75142 
+[21:47:35] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 40 gt, blocks in 300 gt (500 = full speed): 440 500 500 500 500 470 490 490 
+[21:47:41] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 60 gt, blocks in 300 gt (500 = full speed): 490 500 500 500 500 480 500 500 
+[21:47:47] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 80 gt, blocks in 300 gt (500 = full speed): 500 500 500 500 500 500 500 500 
+[21:47:52] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] off for 100 gt, blocks in 300 gt (500 = full speed): 500 500 500 500 500 500 500 500 
+[21:47:52] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] fluid in wall 0, items on the ground 0
+[21:47:52] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] afterwards: 0 changed []
+[21:47:52] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[21:47:53] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[21:48:18] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[21:48:22] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 93969ms or 1879 ticks behind
+[21:48:23] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[21:48:23] [Server thread/INFO] (Minecraft) Teleported Player0 to -12.000000, -40.000000, -4.000000
+[21:48:23] [Server thread/INFO] (Minecraft) Teleported Player0 to -12.000000, -40.000000, -4.000000
+[21:48:25] [Server thread/INFO] (Minecraft) Teleported Player0 to 14.000000, -42.000000, 22.000000
+[21:48:25] [Server thread/INFO] (Minecraft) Teleported Player0 to 14.000000, -42.000000, 22.000000
+[21:48:27] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -46.000000, -7.000000
+[21:48:27] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -46.000000, -7.000000
+[21:48:29] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[21:48:29] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:48:29] [Server thread/INFO] (Minecraft) Player0 left the game
+[21:48:29] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:48:29] [Server thread/INFO] (Minecraft) Stopping server
+[21:48:29] [Server thread/INFO] (Minecraft) Saving players
+[21:48:29] [Server thread/INFO] (Minecraft) Saving worlds
+[21:48:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:48:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:48:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:48:30] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:48:30] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:48:30] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:48:30] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:48:30] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[21:48:30] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[21:48:30] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[21:48:31] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[21:48:31] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:48:31] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:48:31] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:48:31] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[21:48:31] [Render thread/ERROR] (Minecraft) @ Render
+[21:48:31] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[21:48:31] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 48s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
