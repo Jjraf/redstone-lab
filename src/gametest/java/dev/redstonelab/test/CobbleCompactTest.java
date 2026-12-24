@@ -46,7 +46,7 @@ public class CobbleCompactTest implements FabricClientGameTest {
 		for (int x = -3; x <= 5; x++) for (int y = -1; y <= 5; y++) for (int z = -2; z <= 6; z++) {
 			if ((z == -2 || z == 6) && x > -2 && x < 4 && y < 4) continue;
 			boolean open = x >= 0 && x <= 2 && y >= 0 && y <= 2 && z < 5;
-			if (!open) put(x, y, z, x == -1 || x == 3 || y == 3 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE);
+			if (!open) put(x, y, z, x == -1 || x == 3 || y == 3 || y == -1 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE);
 		}
 		if (!l.rows[14].equals(".......")) for (int x = -2; x <= 4; x++) for (int y = -1; y <= 3; y++) for (int z = 5; z <= 7; z++) if (lv.getBlockState(o.offset(x, y, z)).isAir()) put(x, y, z, Blocks.SMOOTH_STONE);
 		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) put(x, y, z, Blocks.COBBLESTONE);
@@ -137,7 +137,7 @@ public class CobbleCompactTest implements FabricClientGameTest {
 			for (String s : new String(in.readAllBytes()).split("\n")) {
 				if (s.isBlank()) continue;
 				Layout l = parse(s);
-				if (l.name.equals("P4")) trace(l); else continue;
+				
 				log(run(l, 0, 0, 0, 900));
 				for (int[] c : new int[][] {{0, 77}, {2, 300}, {4, 77}, {6, 300}}) log(run(l, 7, c[0], c[1], 2100));
 			}
