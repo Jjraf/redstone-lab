@@ -1,0 +1,60 @@
+[21:00:01] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[21:00:02] [Server thread/INFO] (Minecraft) Set Player0's game mode to Creative Mode
+[21:00:02] [Server thread/INFO] (Minecraft) Set minecraft:overworld to time marker minecraft:noon
+[21:00:02] [Server thread/INFO] (Minecraft) Marked 54 chunks in minecraft:overworld from [-4, -2] to [4, 3] to be force loaded
+[21:00:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[21:00:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3680ms or 73 ticks behind
+[21:00:29] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] loose after part 1: BEST builder=472 BEST builder at 6 gt=464 BEST + second storage layer=503 BEST front 2, side fences 3 high=388 
+[21:00:41] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] loose after part 2: BEST builder=578 BEST builder at 6 gt=647 BEST + second storage layer=556 BEST front 2, side fences 3 high=648 
+[21:00:54] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] loose after part 3: BEST builder=570 BEST builder at 6 gt=610 BEST + second storage layer=710 BEST front 2, side fences 3 high=605 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] NOBODY [BEST builder] mined 32400 full9 100.0% containers 96.0% (barrels 31101, hoppers +4) player 0.0% loose 141->629 lost 807 (2.5%) at {front embedded=23, gap=1, gap embedded=570, ground=15, wall y0=8, wall y1=8, wall y2=4} | swings per z [840, 840, 840, 540, 540] | got 1167,0,1179 0,0,0 1728,0,1673 3,0,0 666,0,1386 || 0,0,0  held 1,2,0 1,1,1 5,2,1 2,2,0 0,4,0 || 0,0,0 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST]   stuck 0, -2, -1 y-1.13 n23/1 age20357; 0, -2, 2 y-1.13 n84/2 age15541; 0, -2, 4 y-1.13 n50/1 age26958; 1, -1, 0 y-1.00 n77/2 age14645; 1, -1, 1 y-1.00 n28/1 age3123; 1, -1, 2 y-1.00 n64/1 age13651; 1, -1, 3 y-1.00 n45/1 age4460; 1, -1, 4 y-1.00 n69/2 age9570; 2, -2, 0 y-1.13 n45/2 age24221; 2, -2, 1 y-1.13 n24/1 age10354; 2, -2, 2 y-1.13 n46/1 age9920; 2, -2, 4 y-1.13 n38/2 age9269; 3, -2, 2 y-1.13 n1/1 age904; 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] NOBODY [BEST builder at 6 gt] mined 34020 full9 90.0% containers 96.0% (barrels 32271, hoppers +372) player 0.0% loose 132->725 lost 784 (2.3%) at {gap embedded=685, ground=18, wall y0=11, wall y1=7, wall y2=4} | swings per z [840, 840, 840, 840, 420] | got 1456,0,1389 0,0,0 1601,0,1724 0,0,0 544,0,1338 || 0,0,0  held 0,0,0 1,2,146 2,2,0 1,3,271 1,2,0 || 0,0,0 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST]   stuck 0, -2, 1 y-1.13 n75/2 age16330; 0, -2, 3 y-1.13 n63/1 age16624; 0, -2, 4 y-1.13 n34/1 age12358; 1, -1, 0 y-1.00 n39/1 age10462; 1, -1, 1 y-1.00 n62/1 age12010; 1, -1, 2 y-1.00 n85/2 age4510; 1, -1, 3 y-0.62 n3/1 age34; 1, -1, 3 y-1.00 n12/2 age994; 1, -1, 4 y-1.00 n23/1 age5338; 2, -1, 3 y-1.00 n64/1 age10690; 2, -2, 0 y-1.13 n80/2 age24262; 2, -2, 1 y-1.13 n5/1 age2470; 2, -2, 2 y-1.13 n58/1 age24820; 2, -2, 3 y-1.13 n18/1 age4960; 2, -2, 4 y-1.13 n64/1 age27580; 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] NOBODY [BEST + second storage layer] mined 32400 full9 100.0% containers 95.8% (barrels 30093, hoppers +936) player 0.0% loose 195->737 lost 829 (2.6%) at {above=5, front=1, front embedded=1, gap=64, gap embedded=627, ground=16, wall y0=11, wall y1=7, wall y2=5} | swings per z [840, 840, 840, 540, 540] | got 1576,0,1577 1572,0,1663 3304,0,3304 1728,0,1728 962,0,2426 || 0,0,1728  held 2,2,2 2,1,2 320,309,2 3,27,320 1,2,1 || 0,1,4 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST]   stuck -1, -2, -1 y-1.13 n1/1 age1604; 0, -1, 3 y-1.00 n64/1 age8380; 0, -2, 0 y-1.13 n2/1 age477; 0, -2, 1 y-1.13 n55/2 age11411; 0, -2, 2 y-1.13 n4/1 age1100; 0, -2, 3 y-1.13 n61/1 age17732; 1, -1, 0 y-1.00 n18/1 age1534; 1, -1, 2 y-1.00 n49/1 age7442; 1, -1, 3 y-1.00 n6/1 age1023; 1, -1, 4 y-1.00 n129/3 age22261; 1, -2, 1 y-1.31 n1/1 age2353; 1, -2, 4 y-2.00 n3/1 age3830; 2, -2, -1 y-1.13 n1/1 age4453; 2, -2, 0 y-1.13 n128/2 age27287; 2, -2, 1 y-1.13 n24/1 age13623; 2, -2, 3 y-1.13 n68/2 age15660; 2, -2, 4 y-1.13 n15/1 age2780; 3, -2, 4 y-1.13 n64/1 age24760
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] NOBODY [BEST front 2, side fences 3 high] mined 32400 full9 100.0% containers 96.3% (barrels 31192, hoppers +21) player 0.0% loose 124->497 lost 814 (2.5%) at {gap embedded=477, wall y0=8, wall y1=7, wall y2=5} | swings per z [840, 840, 840, 540, 540] | got 376,0,761 1510,0,1437 0,0,0 1523,0,1641 0,0,0 || 123,0,432 0,0,0  held 1,1,0 1,1,1 12,2,1 0,3,14 0,1,0 || 0,1,1 0,0,0 
+[21:01:07] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST]   stuck 0, -1, 3 y-1.00 n60/1 age5580; 0, -2, 0 y-1.13 n49/1 age23752; 0, -2, 1 y-1.13 n28/2 age8793; 0, -2, 2 y-1.13 n33/1 age6399; 0, -2, 3 y-1.13 n5/1 age211; 0, -2, 4 y-1.13 n14/1 age7232; 1, -1, 0 y-0.31 n4/2 age15; 1, -1, 0 y-1.00 n37/1 age18222; 1, -1, 1 y-1.00 n28/2 age6812; 1, -1, 2 y-1.00 n63/1 age19146; 1, -1, 3 y-1.00 n20/1 age3270; 2, -2, 0 y-1.13 n2/1 age2234; 2, -2, 2 y-1.13 n23/1 age15961; 2, -2, 3 y-1.13 n56/1 age8800; 2, -2, 4 y-1.13 n55/1 age9668; 
+[21:01:25] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] loose after part 1: BEST builder=694 BEST builder at 6 gt=672 BEST + second storage layer=602 BEST front 2, side fences 3 high=760 
+[21:01:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PLAYER [BEST builder] mined 16200 full9 100.0% containers 90.9% (barrels 14721, hoppers +8) player 5.5% loose 550->559 lost 572 (3.5%) at {front embedded=9, gap=37, gap embedded=477, ground=20, wall y0=10, wall y1=3, wall y2=3} | swings per z [420, 420, 420, 270, 270] | got 1136,0,1214 0,0,0 1718,0,1671 0,0,0 505,0,1106 || 0,0,0  held 0,0,0 0,1,0 1,2,1 0,6,3 1,4,0 || 0,0,1 
+[21:01:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PLAYER [BEST builder at 6 gt] mined 17010 full9 90.0% containers 91.5% (barrels 15522, hoppers +47) player 4.9% loose 646->525 lost 733 (4.3%) at {gap=6, gap embedded=495, ground=9, wall y0=4, wall y1=8, wall y2=3} | swings per z [420, 420, 420, 420, 210] | got 1452,0,1377 0,0,0 1639,0,1717 0,0,0 535,0,1070 || 0,0,0  held 0,0,0 1,7,182 1,2,0 0,1,282 0,1,0 || 0,1,1 
+[21:01:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PLAYER [BEST + second storage layer] mined 16200 full9 100.0% containers 90.6% (barrels 14446, hoppers +237) player 5.5% loose 784->718 lost 692 (4.3%) at {gap embedded=687, ground=11, wall y0=14, wall y1=4, wall y2=2} | swings per z [420, 420, 420, 270, 270] | got 1576,0,1578 659,0,789 3304,0,3304 1728,0,1728 526,0,1576 || 0,0,1520  held 1,0,1 1,1,3 321,316,2 3,308,320 2,2,1 || 0,0,1 
+[21:01:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] PLAYER [BEST front 2, side fences 3 high] mined 16200 full9 100.0% containers 91.2% (barrels 14777, hoppers +2) player 5.3% loose 624->728 lost 462 (2.9%) at {back=19, gap embedded=692, ground=5, wall y0=6, wall y1=3, wall y2=3} | swings per z [420, 420, 420, 270, 270] | got 400,0,740 1498,0,1429 0,0,0 1499,0,1639 0,0,0 || 44,0,137 0,0,0  held 0,0,0 0,2,1 5,4,1 0,1,4 0,3,0 || 0,0,0 0,0,0 
+[21:01:37] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[21:01:37] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[21:01:37] [Server thread/INFO] (Minecraft) Player0 left the game
+[21:01:37] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[21:01:37] [Server thread/INFO] (Minecraft) Stopping server
+[21:01:37] [Server thread/INFO] (Minecraft) Saving players
+[21:01:37] [Server thread/INFO] (Minecraft) Saving worlds
+[21:01:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:01:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:01:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:01:38] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:01:38] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:01:38] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:01:38] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[21:01:38] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[21:01:38] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[21:01:38] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[21:01:38] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[21:01:38] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:01:38] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[21:01:38] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:38] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[21:01:39] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[21:01:39] [Render thread/ERROR] (Minecraft) @ Render
+[21:01:39] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[21:01:39] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 35s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
