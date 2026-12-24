@@ -54,13 +54,13 @@ public class RowCTest implements FabricClientGameTest {
 		for (int m = 0; m < 2; m++) {
 			Direction in = m == 0 ? E : W; boolean l = m == 0;
 			line(l ? -3 : 5, 2, Blocks.PISTON, in); line(l ? -4 : 6, 1, Blocks.PISTON, in); line(l ? -6 : 8, 0, Blocks.PISTON, in);
-			line(l ? -4 : 6, 2, OB); line(l ? -6 : 8, 1, OB); line(l ? -7 : 9, 0, OB);
-			for (int z = 0; z < 5; z++) { dust(l ? -4 : 6, 3, z); dust(l ? -6 : 8, 2, z); }
+			line(l ? -4 : 6, 2, EYE, U); line(l ? -6 : 8, 2, OB); line(l ? -6 : 8, 1, OB); line(l ? -7 : 9, 0, OB);
+			for (int z = 0; z < 5; z++) { dust(l ? -4 : 6, 3, z); dust(l ? -7 : 9, 1, z); }
 			// outer column, fed from above and below
 			int x5 = l ? -5 : 7; for (int y = -1; y <= 4; y++) line(x5, y, C);
 			line(x5, 5, Blocks.PISTON, D); line(x5, 6, OB); line(x5, -2, Blocks.PISTON, U); line(x5, -3, OB);
 			// column to the middle row, from below
-			int x3 = l ? -3 : 5; line(x3, -1, C); line(x3, -2, Blocks.PISTON, U); line(x3, 3, OB);
+			int x3 = l ? -3 : 5; line(x3, -1, C); line(x3, -2, Blocks.PISTON, U); line(x3, 3, Blocks.TRAPPED_CHEST);
 			// column to the top row, from above
 			int x2 = l ? -2 : 4; line(x2, 3, C); line(x2, 4, C); line(x2, 5, Blocks.PISTON, D);
 			line(l ? -6 : 8, 3, ST); line(l ? -7 : 9, 4, ST); line(l ? -1 : 3, 3, ST); line(l ? -4 : 6, 5, ST);
@@ -91,10 +91,10 @@ public class RowCTest implements FabricClientGameTest {
 		// row bus
 		st(4, 2, 6); face(7, 2, 6, EYE, D); st(5, 2, 6); st(6, 2, 6); st(8, 2, 6);
 		for (int x = 4; x <= 8; x++) dust(x, 3, 6);
-		rep(6, 3, 5, N, 4); st(6, 2, 5); rep(8, 3, 5, N, 4); st(8, 2, 5);
-		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 4); st(3, 2, 5);
+		rep(6, 3, 5, N, 2); st(6, 2, 5); dust(9, 2, 6); st(9, 1, 6); rep(9, 1, 5, N, 4); st(9, 0, 5);
+		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 2); st(3, 2, 5);
 		for (int x = 2; x >= -5; x--) { dust(x, 3, 5); st(x, 2, 5); }
-		dust(-6, 2, 5); st(-6, 1, 5);
+		rep(-6, 2, 5, W, 2); st(-6, 1, 5); dust(-7, 2, 5); st(-7, 1, 5);
 		// from the bus to the top dust, one observer per 2 gt
 		face(6, 4, 6, EYE, D); face(5, 4, 6, EYE, E); face(4, 4, 6, EYE, E);
 		if (together) { face(3, 4, 6, EYE, E); face(3, 5, 6, EYE, D); dust(3, 6, 6); }
