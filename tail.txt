@@ -1,0 +1,60 @@
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] COORD realcorners: 1,10,7 smooth_stone; 1,11,7 repeater[delay=1,facing=south,locked=false,powered=true]; 2,11,7 lever[face=wall,facing=north,powered=false]; 1,11,8 redstone_wall_torch[facing=west,lit=true]; 2,11,8 smooth_stone; 
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] realcorners pasted flags 3: pending ticks 53, changed after 1 gt 0, after 100 gt 0
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] realcorners pasted flags 18: pending ticks 0, changed after 1 gt 0, after 100 gt 0
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Lpull start _____ 24:EEEEE 26:mmmmm 28:_____ 54:EEEEE 56:mmmmm 58:_____ 84:EEEEE 86:mmmmm 88:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Lmerge start _____ 20:EEEEE 22:mmmmm 24:_____ 50:EEEEE 52:mmmmm 54:_____ 80:EEEEE 82:mmmmm 84:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Lcolumn start _____ 24:EEEEE 26:mmmmm 28:_____ 54:EEEEE 56:mmmmm 58:_____ 84:EEEEE 86:mmmmm 88:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Lrow start _____ 32:EEEEE 34:mmmmm 36:_____ 62:EEEEE 64:mmmmm 66:_____ 92:EEEEE 94:mmmmm 96:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Rpull start _____ 40:EEEEE 42:mmmmm 44:_____ 70:EEEEE 72:mmmmm 74:_____ 100:EEEEE
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Rmerge start _____ 36:EEEEE 38:mmmmm 40:_____ 66:EEEEE 68:mmmmm 70:_____ 96:EEEEE 98:mmmmm 100:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Rcolumn start _____ 40:EEEEE 42:mmmmm 44:_____ 70:EEEEE 72:mmmmm 74:_____ 100:EEEEE
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Rrow start _____ 48:EEEEE 50:mmmmm 52:_____ 78:EEEEE 80:mmmmm 82:_____
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Lforming start sssss 26:..... 54:sssss 56:..... 84:sssss 86:.....
+[20:53:05] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL after paste Llava start sssss
+[20:53:06] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL out in 1200 gt (200 = full) L 200 R 200
+[20:53:06] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL phases want [0, 26, 0, 8, 16, 12, 16, 24] got [0, 26, 0, 8, 16, 12, 16, 24]
+[20:53:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] realcorners phases rel. to first [0, 26, 0, 8, 16, 12, 16, 24]; 60 stops (one per gt of the 60 gt cycle, pauses 1-80 gt): 0 bad; changes while stopped 0
+[20:53:10] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] REAL out in 1200 gt after all the stops L 200 R 200 lava cells 10 of 10
+[20:53:10] [Server thread/INFO] (Minecraft) Teleported Player0 to 12.500000, -32.000000, 22.500000
+[20:53:10] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:53:13] [Server thread/INFO] (Minecraft) Teleported Player0 to 12.500000, -32.000000, 22.500000
+[20:53:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 25487ms or 509 ticks behind
+[20:53:16] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[20:53:16] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[20:53:16] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[20:53:16] [Server thread/INFO] (Minecraft) Player0 left the game
+[20:53:16] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[20:53:17] [Server thread/INFO] (Minecraft) Stopping server
+[20:53:17] [Server thread/INFO] (Minecraft) Saving players
+[20:53:17] [Server thread/INFO] (Minecraft) Saving worlds
+[20:53:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:53:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:53:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:53:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:53:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:53:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:53:17] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[20:53:17] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[20:53:17] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[20:53:17] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[20:53:18] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[20:53:18] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[20:53:18] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[20:53:18] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:53:18] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[20:53:18] [Render thread/ERROR] (Minecraft) @ Render
+[20:53:18] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[20:53:18] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 54s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
