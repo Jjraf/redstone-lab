@@ -43,6 +43,8 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		for (int x = -9; x <= 8; x++) for (int y = -8; y <= 11; y++) for (int z = -6; z <= 15; z++) lv.setBlock(c.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
 	}
 
+	boolean slowFront = true;
+	int phase = 0;
 	int offset = 0; // game ticks between starting the top half and the bottom half
 	final Set<String> dropped = new HashSet<>();
 	static final Block OBS = Blocks.OBSERVER;
@@ -106,7 +108,8 @@ public class CobbleCoreTest implements FabricClientGameTest {
 				if (top ? topGen(x, z) : lowGen(x, z)) {
 					put(x, gy, z, Blocks.COBBLESTONE);
 					put(x, py, z, face(Blocks.PISTON, top ? Direction.DOWN : Direction.UP));
-				} else if (spot(top, x, z)) {
+				} else if (!top && x == 1 && z == -1) { if (slowFront) put(x, gy, z, Blocks.SMOOTH_STONE); }
+				else if (spot(top, x, z)) {
 					for (Direction d : Direction.Plane.HORIZONTAL) { int nx = x + d.getStepX(), nz = z + d.getStepZ(); if (!(top ? topGen(nx, nz) : lowGen(nx, nz)) && !spot(top, nx, nz)) solid(o.offset(nx, gy, nz)); }
 					boolean w = water(top, x, z);
 					if (w) { put(x, gy, z, CobbleGameTest.WATER); put(x, py, z, Blocks.SMOOTH_STONE); }
@@ -129,7 +132,6 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		clock(t);
 		// bottom sheet
 		int b = -5;
-		row(b, -1, -3, 1, 3, 2, 2, 2, 2);
 		row(b, 0, -3, 1, 4, 4, 4, 4, 4, 1);
 		row(b, 2, -3, 1, 2, 2, 1, 1, 4, 1, 4);
 		for (int z = 1; z <= 3; z++) dust(o.offset(4, b, z));
@@ -138,10 +140,10 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		row(b, 4, -3, 1, 4, 4, 4, 4, 4, 1);
 		row(b, 5, -3, 1, 3, 2, 2, 2, 2);
 		clock(b);
-		for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++) if (spot(false, x, z)) put(x, -4, z, face(OBS, Direction.DOWN));
+		for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++) if (spot(false, x, z) && z != -1) put(x, -4, z, face(OBS, Direction.DOWN));
 		// lava last
 		for (int half = 0; half < 2; half++) for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++)
-			if (spot(half == 0, x, z) && !water(half == 0, x, z)) put(x, half == 0 ? 4 : -2, z, dropped.contains(half + ":" + x + "," + z) ? Blocks.SMOOTH_STONE : Blocks.LAVA);
+			if (spot(half == 0, x, z) && !water(half == 0, x, z) && !(half == 1 && z == -1)) put(x, half == 0 ? 4 : -2, z, dropped.contains(half + ":" + x + "," + z) ? Blocks.SMOOTH_STONE : Blocks.LAVA);
 	}
 
 	void tick(int n) { for (int i = 0; i < n; i++) lv.tick(() -> true); }
@@ -165,7 +167,7 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		for (int t = 0; t < warm + pause + ticks; t++) {
 			lv.tick(() -> true);
 			if (t >= warm && t < warm + pause) continue;
-			if (t % Math.max(swing, 1) == 0) for (int z = 0; z < 5; z++) {
+			if ((t + phase) % Math.max(swing, 1) == 0) for (int z = 0; z < 5; z++) {
 				if (swing > 0 && !cob(at, 1, 1, z)) continue;
 				int n = 0;
 				for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(at, x, y, z)) {
@@ -257,8 +259,13 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		log("entities " + near.substring(0, Math.min(400, near.length())));
 		tick(200);
 		log("pasted, idle: " + diff(q, in, min));
-		for (int sw : new int[] {0, 5, 6, 7, 8}) log("pasted: " + measure(q, sw, 0, 3000, false));
-		for (int pause : new int[] {20, 60, 200, 405, 1003}) log("pasted: " + measure(q, 7, pause, 3000, false));
+		for (int sw : new int[] {0, 5, 6, 7, 8}) {
+			StringBuilder res = new StringBuilder(); long sum = 0; int n = 0;
+			for (phase = 0; phase < Math.max(1, sw); phase += 2) { String m = measure(q, sw, 0, 1400, false); long v = Long.parseLong(m.replaceAll(".*= (\\d+)/h.*", "$1")); res.append(v).append(" "); sum += v; n++; if (sw == 7) res.append(m.replaceAll(".*sizes (\\[.*?\\]).*", "$1")).append(" "); }
+			log("AVG swing " + sw + ": " + sum / n + "/h from " + res);
+		}
+		phase = 0;
+		for (int pause : new int[] {60, 405}) log("pasted: " + measure(q, 7, pause, 2000, false));
 		refill = false;
 		log("switched off half empty: " + measure(q, 7, 0, 3000, false));
 		log("switched off half empty again: " + measure(q, 7, 0, 3000, false));
@@ -269,6 +276,9 @@ public class CobbleCoreTest implements FabricClientGameTest {
 			if (lv.getBlockEntity(q.offset(x, y, z)) instanceof net.minecraft.world.Container c) for (int i = 0; i < c.getContainerSize(); i++) { if (x == -1 || x == 3) inBarrels += c.getItem(i).getCount(); else inHoppers += c.getItem(i).getCount(); }
 		int loose = 0, front = 0;
 		for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity ie) { loose += ie.getItem().getCount(); if (ie.getZ() < q.getZ()) front += ie.getItem().getCount(); }
+		Map<String, Integer> where = new TreeMap<>();
+		for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity ie) { BlockPos w = ie.blockPosition().subtract(q); where.merge("y" + w.getY() + " z" + w.getZ() + " x" + w.getX(), ie.getItem().getCount(), Integer::sum); }
+		log("loose at " + where);
 		log("barrels " + inBarrels + " hoppers " + inHoppers + " loose " + loose + " (in front " + front + ")");
 		lever(q, false); tick(200);
 		log("after running: " + diff(q, in, min));
@@ -284,7 +294,7 @@ public class CobbleCoreTest implements FabricClientGameTest {
 			srv.runCommand("gamemode creative @a");
 			srv.runCommand("time set noon");
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
-			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 9, 6); try { variants(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
+			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 9, 6); try { all(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
 			String[] views = {"1.5 22 -5 0 5 front", "-13 34 -11 -45 35 left", "14 32 17 135 30 back"};
 			for (String v : views) {
 				String[] a = v.split(" ");
