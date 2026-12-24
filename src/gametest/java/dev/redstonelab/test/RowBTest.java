@@ -40,7 +40,7 @@ public class RowBTest implements FabricClientGameTest {
 	void fluid(int x, int y, boolean lava) { for (int z = 0; z < 5; z++) if (lava) put(x, y, z, Blocks.LAVA); else put(x, y, z, CobbleGameTest.WATER); if (lava) { st(x, y, -1); st(x, y, 5); } }
 	void chain(int x, int y, boolean a) {
 		for (int z = 5; z >= 0; z--) {
-			if (a ? z % 2 == 0 : z == 3 || z == 1) put(x, y, z, Blocks.NOTE_BLOCK);
+			if (a ? z % 2 == 0 : z == 3 || z == 1) { if (a) put(x, y, z, Blocks.NOTE_BLOCK); else face(x, y, z, Blocks.DROPPER, D); }
 			else if (z == 0) st(x, y, z);
 			else face(x, y, z, EYE, S);
 		}
@@ -74,20 +74,20 @@ public class RowBTest implements FabricClientGameTest {
 		for (int x : new int[] {-6, -4, -2, 4, 6, 8}) chain(x, -2, x != -4 && x != 6);
 		// top dust
 		for (int x = -4; x <= 6; x += 2) for (int z = 0; z < 5; z++) dust(x, 6, z);
-		for (int x = -3; x <= 5; x += 2) { dust(x, 6, 4); st(x, 5, 4); }
+		for (int x = -4; x <= 6; x++) if (x != 4) { dust(x, 6, 5); st(x, 5, 5); }
 		// bottom dust
-		for (int x = -6; x <= 8; x++) { dust(x, -1, 6); if (x == -6 || x == -4 || x == -2 || x == 4 || x == 6 || x == 8) put(x, -2, 6, Blocks.NOTE_BLOCK); else st(x, -2, 6); }
+		for (int x = -6; x <= 8; x++) { dust(x, -1, 6); if (x == -4 || x == 6) face(x, -2, 6, EYE, U); else if (x == -6 || x == -2 || x == 4 || x == 8) put(x, -2, 6, Blocks.NOTE_BLOCK); else st(x, -2, 6); }
 		dust(4, -1, 5);
 		// ring clock
 		put(7, 1, 5, ST);
 		put(7, 1, 6, Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, S).setValue(BlockStateProperties.LIT, false));
 		put(7, 0, 5, Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, S).setValue(BlockStateProperties.POWERED, true));
-		rep(6, 1, 6, W, 6); face(6, 0, 6, EYE, U);
+		rep(6, 1, 6, W, 4); face(6, 0, 6, EYE, U);
 		rep(5, 1, 6, W, 8); st(5, 0, 6);
-		rep(4, 1, 6, W, 2); st(4, 0, 6);
+		rep(4, 1, 6, W, 4); st(4, 0, 6);
 		dust(3, 1, 6); st(3, 0, 6); dust(3, 1, 5); st(3, 0, 5);
-		rep(4, 1, 5, E, 6); face(4, 0, 5, EYE, U);
-		rep(5, 1, 5, E, 6); st(5, 0, 5);
+		rep(4, 1, 5, E, 4); face(4, 0, 5, EYE, U);
+		rep(5, 1, 5, E, 8); st(5, 0, 5);
 		dust(6, 1, 5); st(6, 0, 5);
 		// row bus
 		face(4, 2, 6, EYE, D); face(7, 2, 6, EYE, D); st(5, 2, 6); st(6, 2, 6); st(8, 2, 6);
@@ -216,13 +216,13 @@ public class RowBTest implements FabricClientGameTest {
 		log("built, wrong: " + miss);
 		log("idle phases " + phases(o));
 		zero = lv.getGameTime() + 2; lever(o, true); // torch flips at 2, 32, ...
-		log("V top at 8 and 24, V low z4 at 10 and 26, z3 z2 at 12 and 28, z1 z0 at 14 and 0, rows at 4 and 20 (mod 30)");
-		watch(o, 120);
+		log("V top at 8 and 24, V low z4 at 8 and 24, z2 at 10, z3 z0 at 12, z1 at 14, rows at 4 and 20 (mod 30)");
 		for (int i = 0; i < 3; i++) { log("work 600 gt, all taken (20 = perfect): " + work(o, 600, 0)); log(phases(o)); }
 		for (int i = 0; i < 3; i++) { log("work 600 gt, swing 7: " + work(o, 600, 7)); log(phases(o)); }
 		tick(200); log("full wall " + phases(o));
 		log("work after a full wall, all taken: " + work(o, 600, 0)); log(phases(o));
-		if (true) return;
+		log("diff " + diff(o, clip));
+		swings(o, "built", false); log(phases(o));
 		var file = SchematicFiles.save(clip, "Row Machine B 3x3x5");
 		Clipboard in = SchematicFiles.load(file);
 		Map<String, Integer> mats = new TreeMap<>();
@@ -232,8 +232,8 @@ public class RowBTest implements FabricClientGameTest {
 		BlockPos q = o.above(25); clear(q);
 		for (int pass = 0; pass < 2; pass++) for (Clipboard.Entry e : in.entries()) if (late(e.state()) == (pass == 1)) lv.setBlock(q.offset(MIN).offset(e.offset()), e.state(), 2 | 16);
 		tick(300); log("pasted, idle 300 gt: " + diff(q, in));
-		lever(q, true); tick(200);
-		per(q);
+		zero = lv.getGameTime() + 2; lever(q, true); tick(200);
+		log("pasted work 600 gt, all taken: " + work(q, 600, 0)); log(phases(q));
 		swings(q, "pasted", false);
 		for (int pause : new int[] {60, 405}) { mine(q, 7, 0, 300, false); tick(pause); log("pasted, no mining for " + pause + " gt, then " + mine(q, 7, 0, 1050, false)); }
 		for (int off : new int[] {60, 405}) { for (int i = 0; i < 3; i++) { mine(q, 7, 0, 37 + 11 * i, false); lever(q, false); mine(q, 7, 0, 21, false); tick(off); lever(q, true); tick(60); log("pasted, off half empty for " + off + " gt, on again, " + mine(q, 7, 0, 1050, false)); } }
