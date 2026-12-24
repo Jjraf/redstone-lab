@@ -92,9 +92,11 @@ public class RowCTest implements FabricClientGameTest {
 		st(4, 2, 6); face(7, 2, 6, EYE, D); st(5, 2, 6); st(6, 2, 6); st(8, 2, 6);
 		for (int x = 4; x <= 8; x++) dust(x, 3, 6);
 		rep(6, 3, 5, N, 4); st(6, 2, 5); dust(9, 2, 6); st(9, 1, 6); rep(9, 1, 5, N, 4); st(9, 0, 5);
-		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 4); st(3, 2, 5);
-		for (int x = 2; x >= -5; x--) { dust(x, 3, 5); st(x, 2, 5); }
-		dust(-6, 2, 5); st(-6, 1, 5); dust(-7, 1, 5); st(-7, 0, 5);
+		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 2); st(3, 2, 5);
+		for (int x = 2; x >= -5; x--) { if (x == -3) rep(x, 3, 5, W, 2); else dust(x, 3, 5); put(x, 2, 5, x == -4 ? Blocks.GLASS : ST); }
+		dust(-5, 3, 6); st(-5, 2, 6); dust(-6, 2, 6); st(-6, 1, 6); dust(-7, 1, 6); st(-7, 0, 6); dust(-7, 1, 5); st(-7, 0, 5);
+		// second chance for drops that sink through the middle hoppers
+		for (int z = 0; z < 5; z++) { put(1, -3, z, Blocks.HOPPER.defaultBlockState().setValue(BlockStateProperties.FACING_HOPPER, z % 2 == 0 ? W : E)); put(z % 2 == 0 ? 0 : 2, -3, z, Blocks.BARREL); }
 		// from the bus to the top dust, one observer per 2 gt
 		face(6, 4, 6, EYE, D); face(5, 4, 6, EYE, E); face(4, 4, 6, EYE, E);
 		if (together) { face(3, 4, 6, EYE, E); face(3, 5, 6, EYE, D); dust(3, 6, 6); }
@@ -120,7 +122,7 @@ public class RowCTest implements FabricClientGameTest {
 	long loose() { long n = 0; for (var e : items()) n += e.getItem().getCount(); return n; }
 	long banked;
 	long boxes(BlockPos at, boolean empty) { long n = 0;
-		for (int x = 0; x < 3; x++) for (int y = -2; y < 0; y++) for (int z = -1; z < 5; z++) if (lv.getBlockEntity(at.offset(x, y, z)) instanceof net.minecraft.world.Container c) { for (int i = 0; i < c.getContainerSize(); i++) n += c.getItem(i).getCount(); if (empty) c.clearContent(); }
+		for (int x = 0; x < 3; x++) for (int y = -3; y < 0; y++) for (int z = -1; z < 5; z++) if (lv.getBlockEntity(at.offset(x, y, z)) instanceof net.minecraft.world.Container c) { for (int i = 0; i < c.getContainerSize(); i++) n += c.getItem(i).getCount(); if (empty) c.clearContent(); }
 		return n; }
 	int leak(BlockPos at) { int n = 0; for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = -3; z < 5; z++) if (!lv.getFluidState(at.offset(x, y, z)).isEmpty()) n++; return n; }
 
