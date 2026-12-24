@@ -72,11 +72,10 @@ final class ClockModules {
 	static void lineBlock(Mod r, Block piston, Direction d) { for (int z = 0; z < 5; z++) { r.face(0, 0, z, piston, d); r.dust(-1, 1, z); } }
 	/** Dust line watched by observers behind the pistons: touches no other machine cell than the pistons. */
 	static void lineRelay(Mod r, Block piston, Direction d) { for (int z = 0; z < 5; z++) { r.face(0, 0, z, piston, d); r.face(-1, 0, z, Blocks.OBSERVER, Direction.WEST); r.dust(-2, 0, z); } }
-	static BlockState rail() { return Blocks.POWERED_RAIL.defaultBlockState(); }
-	/** Rail on observers on the pistons: a level goes in, every edge fires once. */
-	static void lineRailTop(Mod r, Block piston, Direction d) { for (int z = 0; z < 5; z++) { r.face(0, 0, z, piston, d); r.face(0, 1, z, Blocks.OBSERVER, Direction.UP); r.put(0, 2, z, rail()); } }
-	/** Same from below, for pistons facing up. */
-	static void lineRailBelow(Mod r, Block piston, Direction d) { for (int z = 0; z < 5; z++) { r.put(0, -3, z, SOLID); r.face(0, 0, z, piston, d); r.face(0, -1, z, Blocks.OBSERVER, Direction.DOWN); r.put(0, -2, z, rail()); } }
+	/** Dust line pointing into target blocks under pistons that face up. No delay, also carries a steady level. */
+	static void lineTargetBelow(Mod r, int x, int y, Block piston) { for (int z = 0; z < 5; z++) { r.face(x, y, z, piston, Direction.UP); r.put(x, y - 1, z, Blocks.TARGET); r.dust(x - 1, y - 1, z); } }
+	/** Tail for a line that rests powered: a pulse into the repeater at z=7 cuts the dust line that starts at z=4, from +gt+2 for gt ticks (use 4, 6 or 8). */
+	static void cutTail(Mod r, int x, int y, int gt) { r.put(x, y, 6, SOLID); r.torch(x, y, 5, Direction.NORTH, true); r.rep(x, y, 7, Direction.NORTH, gt); r.floor(x, y - 1, 7); }
 
 	// ---- both corners with the ring built in
 	static final BlockPos CORNER_LEVER = new BlockPos(2, 10, 7);
@@ -145,4 +144,75 @@ final class ClockModules {
 		return r;
 	}
 	static int c(int side, int x) { return side == 0 ? x : 12 - x; }
+
+	/** One generator line: sticky (0,0) up, cell (0,2) under lava (0,3), water in a grate at (-1,2), sideways piston (-1,1) pushes (0,1) to (1,1). */
+	static void generator(Mod r, int x, int y, Direction in) {
+		int d = in.getStepX();
+		for (int z = -1; z <= 5; z++) for (int k = 2; k <= 3; k++) {
+			if (z < 0 || z > 4) { r.floor(x, y + k, z); continue; }
+			r.floor(x + d, y + k, z);
+			if (k == 3) r.floor(x - d, y + 3, z); else r.put(x - d, y + 2, z, CobbleGameTest.WATER);
+		}
+	}
+	static void lava(Mod r, int x, int y) { r.put(x, y, 2, Blocks.LAVA); }
+
+	static final BlockPos REAL_LEVER = new BlockPos(2, 11, 7);
+	/** Ring taps: merge (x -1), row (x 1), column (x 3), link, back, lock, pull (x 0, z 6). Same meaning and order as in {@link #realCorners}. */
+	static final int[] REAL = {2, 4, 4, 2, 2, 8, 4, 2, 2, 2, 4, 4, 2};
+	/** Relative to the left merge tap: L pull, merge, column, row, then R. */
+	static int[] predictReal(int[] g) {
+		int k = g[1] + g[2] + g[3], ra = k + g[4] + g[8], m = ra + g[9];
+		return new int[] {14 - g[0], 8, k + 2, g[1] + 16, ra + 14, m + 8, m + g[10] + g[11] + g[12] + 2, m + g[10] + 16};
+	}
+	/** Like {@link #corners} but with real lava and water: cobble forms at (2,7). Ring at y=11. */
+	static Mod realCorners(int[] g) {
+		int sum = 0; for (int i = 0; i < 8; i++) sum += g[i];
+		if (sum != 28) throw new IllegalArgumentException("ring sums to " + sum);
+		Mod r = new Mod();
+		Direction E = Direction.EAST, W = Direction.WEST;
+		for (int s = 0; s < 2; s++) {
+			Direction in = s == 0 ? E : W, out = s == 0 ? W : E;
+			for (int z = 0; z < 5; z++) {
+				r.put(c(s, 3), 2, z, Blocks.OBSIDIAN);
+				r.face(c(s, 2), 5, z, Blocks.STICKY_PISTON, Direction.UP);
+				r.face(c(s, 1), 6, z, Blocks.PISTON, in);
+				r.face(c(s, 3), 7, z, Blocks.PISTON, Direction.DOWN);
+				r.face(c(s, 2), 3, z, Blocks.PISTON, in);
+				r.put(c(s, 0), 6, z, Blocks.TARGET);
+				r.dust(c(s, -1), 6, z);
+				r.face(c(s, 1), 5, z, Blocks.OBSERVER, out); r.dust(c(s, 0), 5, z);
+				r.face(c(s, 1), 3, z, Blocks.OBSERVER, out); r.dust(c(s, 0), 3, z);
+				r.dust(c(s, 3), 9, z);
+			}
+			generator(r, c(s, 2), 5, in);
+			r.dust(c(s, 3), 9, 5);
+			r.dust(c(s, -1), 6, 5);
+			r.dust(c(s, 1), 3, 5); r.dust(c(s, 0), 3, 5);
+			r.dust(c(s, 0), 5, 6); r.face(c(s, 0), 5, 5, Blocks.OBSERVER, Direction.SOUTH);
+			drop(r, c(s, -1), 10, 7, 5); drop(r, c(s, 1), 10, 4, 5); tap(r, c(s, 3), 10, 5);
+			drop(r, c(s, 0), 10, 6, 6);
+		}
+		int y = 11;
+		r.put(2, y, 8, SOLID);
+		r.lever(2, y, 7, Direction.NORTH);
+		r.torch(1, y, 8, W, true);
+		r.floor(1, y - 1, 7); r.floor(1, y - 1, 6);
+		r.put(1, y, 7, repState(Direction.NORTH, 2).setValue(BlockStateProperties.POWERED, true));
+		r.put(1, y, 6, repState(W, g[6]).setValue(BlockStateProperties.LOCKED, true));
+		r.rep(-1, y, 5, E, g[0]); r.dust(0, y, 5); r.rep(1, y, 5, E, g[1]);
+		for (int x = 2; x <= 4; x++) { r.floor(x, y - 1, 5); r.rep(x, y, 5, E, g[x]); }
+		r.dust(5, y, 5); r.dust(5, y, 6);
+		r.floor(4, y - 1, 6); r.rep(4, y, 6, W, g[5]);
+		r.put(3, y, 6, SOLID);
+		r.torch(2, y, 6, W, true);
+		r.rep(0, y, 6, W, g[7]);
+		r.dust(-1, y, 6); r.dust(-2, y, 6); r.dust(-2, y, 5);
+		for (int x = 6; x <= 11; x++) r.dust(x, y, 6);
+		r.rep(12, y, 6, E, g[8]);
+		r.dust(13, y, 6); r.dust(14, y, 6); r.dust(14, y, 5);
+		r.rep(13, y, 5, W, g[9]); r.dust(12, y, 5); r.rep(11, y, 5, W, g[10]);
+		r.floor(10, y - 1, 5); r.rep(10, y, 5, W, g[11]); r.rep(9, y, 5, W, g[12]);
+		lava(r, 2, 8); lava(r, 10, 8);
+		return r;
+	}
 }

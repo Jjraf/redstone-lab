@@ -162,8 +162,8 @@ public class CobbleClockTest implements FabricClientGameTest {
 			case "dustOnBack" -> { ClockModules.lineDown(m, piston); drive = new BlockPos(0, 1, 5); }
 			case "blockBeside" -> { ClockModules.lineBlock(m, piston, d); drive = new BlockPos(-1, 1, 5); }
 			case "relay" -> { ClockModules.lineRelay(m, piston, d); drive = new BlockPos(-2, 0, 5); }
-			case "railTop" -> { ClockModules.lineRailTop(m, piston, d); drive = new BlockPos(0, 2, 5); level = true; }
-			default -> { ClockModules.lineRailBelow(m, piston, d); drive = new BlockPos(0, -2, 5); level = true; }
+			case "targetBelow" -> { ClockModules.lineTargetBelow(m, 0, 0, piston); drive = new BlockPos(-1, -1, 5); }
+			default -> throw new IllegalArgumentException(kind);
 		}
 		boolean lvl = level;
 		if (!level) { m.dust(drive.getX(), drive.getY(), 5); m.face(drive.getX(), drive.getY(), 6, Blocks.OBSERVER, Direction.SOUTH); }
@@ -202,8 +202,7 @@ public class CobbleClockTest implements FabricClientGameTest {
 		for (Block p : new Block[] {Blocks.PISTON, Blocks.STICKY_PISTON}) {
 			line("dustOnBack", p, Direction.DOWN);
 			for (Direction d : new Direction[] {Direction.EAST, Direction.UP}) { line("blockBeside", p, d); line("relay", p, d); }
-			line("railTop", p, Direction.EAST); line("railTop", p, Direction.DOWN);
-			line("railBelow", p, Direction.UP);
+			line("targetBelow", p, Direction.UP);
 		}
 		// how long a pulse a sticky piston needs to bring its stone back
 		for (int hold = 1; hold <= 6; hold++) {
@@ -279,6 +278,54 @@ public class CobbleClockTest implements FabricClientGameTest {
 		} log("CORNER LAVA y" + y + " x-3..6: " + b); }
 	}
 
+	/** The generator line with real lava, triggers toggled by the test every 30 gt. merge = pistons start this long after the sticky starts to retract. */
+	void genTest() {
+		for (int v = 0; v < 8; v++) {
+			boolean cut = v >= 4; int hold = cut ? new int[] {4, 6, 8, 8}[v - 4] : 0, merge = new int[] {2, 4, 6, 10, 4, 4, 4, 12}[v];
+			Mod m = new Mod();
+			for (int z = 0; z < 5; z++) { m.face(-1, 1, z, Blocks.PISTON, Direction.EAST); m.dust(-2, 2, z); }
+			m.dust(-2, 2, 5); m.face(-2, 2, 6, Blocks.OBSERVER, Direction.SOUTH);
+			if (cut) { ClockModules.lineTargetBelow(m, 0, 0, Blocks.STICKY_PISTON); ClockModules.cutTail(m, -1, -1, hold); m.face(-1, -1, 8, Blocks.OBSERVER, Direction.SOUTH); }
+			else { for (int z = 0; z < 5; z++) { m.face(0, 0, z, Blocks.STICKY_PISTON, Direction.UP); m.face(-1, 0, z, Blocks.OBSERVER, Direction.WEST); m.dust(-2, 0, z); } m.dust(-2, 0, 5); m.face(-2, 0, 6, Blocks.OBSERVER, Direction.SOUTH); }
+			ClockModules.generator(m, 0, 0, Direction.EAST); ClockModules.lava(m, 0, 3);
+			clear(); m.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3)); tick(250);
+			int c = cut ? 2 + hold + 2 : 2 + 2 + 2, n = 0; boolean on = false, on2 = false;
+			StringBuilder tr = new StringBuilder(); String last = "";
+			for (int t = 0; t < 30 * 30; t++) {
+				if (t % 30 == 0) { on = !on; set(cut ? -1 : -2, cut ? -1 : 0, cut ? 9 : 7, on ? Blocks.GLASS : Blocks.AIR); }
+				if (t % 30 == Math.floorMod(c + merge - 2, 30)) { on2 = !on2; set(-2, 2, 7, on2 ? Blocks.GLASS : Blocks.AIR); }
+				tick(1);
+				if (t >= 300 && t < 330) { String s = "" + st(new BlockPos(0, 0, 2)) + st(new BlockPos(0, 1, 2)) + st(new BlockPos(0, 2, 2)) + st(new BlockPos(1, 1, 2)); if (!s.equals(last)) tr.append(" ").append(t - 299).append(":").append(s); last = s; }
+				for (int z = 0; z < 5; z++) if (at(1, 1, z).is(Blocks.COBBLESTONE) || at(1, 1, z).is(Blocks.STONE)) { if (t >= 300) n++; set(1, 1, z, Blocks.AIR); }
+			}
+			log("GEN " + (cut ? "rests powered, cut for " + hold : "rests off, 2 gt pulse") + " retract tick " + c + " merge +" + merge + ": " + n + " of 100 | slice 2 sticky,rest cell,forming cell,merge cell" + tr);
+		}
+	}
+	void realTest() throws Exception {
+		int[] g = ClockModules.REAL;
+		place("realcorners", ClockModules.realCorners(g), true);
+		List<BlockPos> ps = new ArrayList<>(); int[][] cs = {{2, 5}, {1, 6}, {3, 7}, {2, 3}};
+		for (int s = 0; s < 2; s++) for (int[] q : cs) ps.add(new BlockPos(ClockModules.c(s, q[0]), q[1], 0));
+		String[] nm = {"Lpull", "Lmerge", "Lcolumn", "Lrow", "Rpull", "Rmerge", "Rcolumn", "Rrow"};
+		Map<String, BlockPos> w = new LinkedHashMap<>(); for (int i = 0; i < 8; i++) w.put(nm[i], ps.get(i));
+		w.put("Lforming", new BlockPos(2, 7, 0)); w.put("Llava", new BlockPos(2, 8, 0));
+		lever(ClockModules.REAL_LEVER, true);
+		trace(w, true, 100, this::take).forEach((k, v) -> log("REAL after paste " + k + " " + v));
+		for (int i = 0; i < 300; i++) { tick(1); take(); }
+		got[0] = got[1] = 0; for (int i = 0; i < 1200; i++) { tick(1); take(); }
+		log("REAL out in 1200 gt (200 = full) L " + got[0] + " R " + got[1]);
+		int[] pr = ClockModules.predictReal(g); List<Integer> want = new ArrayList<>(); for (int v : pr) want.add(Math.floorMod(v - pr[0], 30));
+		log("REAL phases want " + want + " got " + phases(ps, this::take));
+		stress("realcorners", ClockModules.REAL_LEVER, ps, this::take);
+		lever(ClockModules.REAL_LEVER, true); for (int i = 0; i < 300; i++) { tick(1); take(); }
+		got[0] = got[1] = 0; for (int i = 0; i < 1200; i++) { tick(1); take(); }
+		int lavaCells = 0; for (int z = 0; z < 5; z++) for (int x : new int[] {2, 10}) if (at(x, 8, z).is(Blocks.LAVA)) lavaCells++;
+		log("REAL out in 1200 gt after all the stops L " + got[0] + " R " + got[1] + " lava cells " + lavaCells + " of 10");
+	}
+	void take() {
+		for (int s = 0; s < 2; s++) for (int z = 0; z < 5; z++) { BlockPos q = new BlockPos(ClockModules.c(s, 4), 3, z); if (at(q).is(Blocks.COBBLESTONE) || at(q).is(Blocks.STONE)) { got[s]++; set(q.getX(), 3, z, Blocks.AIR); } }
+	}
+
 	void part(String n, java.util.concurrent.Callable<Void> r) { try { r.call(); } catch (Throwable e) { log("ERR " + n + " " + e); e.printStackTrace(System.out); } }
 
 	@Override
@@ -295,7 +342,9 @@ public class CobbleClockTest implements FabricClientGameTest {
 				lv = s.overworld(); o = feet.offset(-6, 14, 6);
 				part("rings", () -> { rings(); return null; });
 				part("lines", () -> { lines(); return null; });
+				part("gen", () -> { genTest(); return null; });
 				part("corners", () -> { cornerTest(); return null; });
+				part("real", () -> { realTest(); return null; });
 			});
 			srv.runCommand("execute as @a run tp @s " + (o.getX() + 18) + " " + (o.getY() + 14) + " " + (o.getZ() + 16) + " 140 35");
 			context.waitTicks(3);
