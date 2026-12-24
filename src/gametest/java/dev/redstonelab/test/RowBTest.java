@@ -61,7 +61,7 @@ public class RowBTest implements FabricClientGameTest {
 			// column to the middle row, from below
 			int x3 = l ? -3 : 5; line(x3, -1, C); line(x3, -2, Blocks.PISTON, U); line(x3, 3, OB);
 			// column to the top row, from above
-			int x2 = l ? -2 : 4; line(x2, 3, C); line(x2, 4, C); line(x2, 5, Blocks.PISTON, D); line(x2, -3, OB);
+			int x2 = l ? -2 : 4; line(x2, 3, C); line(x2, 4, C); line(x2, 5, Blocks.PISTON, D);
 			line(l ? -6 : 8, 3, ST); line(l ? -7 : 9, 4, ST); line(l ? -1 : 3, 3, ST); line(l ? -4 : 6, 5, ST);
 			for (int y = 0; y < 3; y++) put(l ? -1 : 3, y, -1, Blocks.GLASS);
 		}
@@ -71,13 +71,17 @@ public class RowBTest implements FabricClientGameTest {
 		for (int x : new int[] {-4, -3, 1, 5, 6}) fluid(x, 4, false);
 		for (int x : new int[] {-4, 6}) fluid(x, -1, true);
 		for (int x : new int[] {-6, -2, 4, 8}) fluid(x, -1, false);
-		for (int x : new int[] {-6, -4, -2, 4, 6, 8}) chain(x, -2, x != -4 && x != 6);
+		for (int x : new int[] {-7, -1, 3, 9}) { chain(x, -3, true); for (int z = 0; z < 5; z += 2) st(x, -2, z); }
+		line(-6, -3, EYE, W); line(-2, -3, EYE, E); line(4, -3, EYE, W); line(8, -3, EYE, E);
+		for (int x : new int[] {-4, 6}) line(x, -2, ST);
+		for (int x : new int[] {-3, 5}) line(x, -3, ST);
+		for (int x : new int[] {-2, 4}) line(x, -2, OB);
 		// top dust
 		for (int x = -4; x <= 6; x += 2) for (int z = 0; z < 5; z++) dust(x, 6, z);
 		for (int x = -4; x <= 6; x++) if (x != 4) { dust(x, 6, 5); st(x, 5, 5); }
 		// bottom dust
-		for (int x = -6; x <= 8; x++) { dust(x, -1, 6); if (x == -4 || x == 6) face(x, -2, 6, EYE, U); else if (x == -6 || x == -2 || x == 4 || x == 8) put(x, -2, 6, Blocks.NOTE_BLOCK); else st(x, -2, 6); }
-		dust(4, -1, 5);
+		for (int x = -7; x <= 9; x++) { dust(x, -2, 6); if (x == -7 || x == -1 || x == 3 || x == 9) put(x, -3, 6, Blocks.NOTE_BLOCK); else st(x, -3, 6); }
+		st(6, -1, 6); dust(4, -1, 5); st(4, -2, 5); dust(3, -1, 5); st(3, -2, 5);
 		// ring clock
 		put(7, 1, 5, ST);
 		put(7, 1, 6, Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, S).setValue(BlockStateProperties.LIT, false));
@@ -216,7 +220,7 @@ public class RowBTest implements FabricClientGameTest {
 		log("built, wrong: " + miss);
 		log("idle phases " + phases(o));
 		zero = lv.getGameTime() + 2; lever(o, true); // torch flips at 2, 32, ...
-		log("V top at 8 and 24, V low z4 at 8 and 24, z2 at 10, z3 z0 at 12, z1 at 14, rows at 4 and 20 (mod 30)");
+		log("V top at 8 and 24, V low z4 at 10 and 26, z3 z2 at 12, z1 z0 at 14, rows at 4 and 20 (mod 30)");
 		for (int i = 0; i < 3; i++) { log("work 600 gt, all taken (20 = perfect): " + work(o, 600, 0)); log(phases(o)); }
 		for (int i = 0; i < 3; i++) { log("work 600 gt, swing 7: " + work(o, 600, 7)); log(phases(o)); }
 		tick(200); log("full wall " + phases(o));
