@@ -57,7 +57,7 @@ public class CobbleGameTest implements FabricClientGameTest {
 				set(p(s, 5, 1, z), st(Blocks.REDSTONE_WIRE));
 			}
 			set(p(s, 5, 0, 5), st(Blocks.SMOOTH_STONE));
-			for (int[] w : s == 0 ? LW : RW) set(p(s, 2, w[0], w[1]), st(Blocks.COPPER_GRATE).setValue(BlockStateProperties.WATERLOGGED, true));
+			for (int[] w : s == 0 ? LW : RW) set(p(s, 2, w[0], w[1]), st(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:waxed_copper_grate"))).setValue(BlockStateProperties.WATERLOGGED, true));
 			for (int[] w : s == 0 ? LL : RL) { set(p(s, 2, w[0], w[1]), st(Blocks.LAVA)); lavas.add(p(s, 2, w[0], w[1])); }
 		}
 		for (int x = 0; x <= 2; x++) for (int y = 0; y < 3; y++) set(o.offset(x, y, 5), st(Blocks.OBSIDIAN));
