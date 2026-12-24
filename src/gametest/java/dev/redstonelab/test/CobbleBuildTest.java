@@ -153,6 +153,19 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		return d.size() + " changed " + d.keySet().stream().limit(12).toList();
 	}
 
+	final StringBuilder ext = new StringBuilder();
+	String beat(BlockPos b) { BlockState x = lv.getBlockState(b); return x.is(Blocks.PISTON) ? (x.getValue(BlockStateProperties.EXTENDED) ? "E" : "_") : "m"; }
+
+	/** For each lava: when its next tick is due (mod 30), or - if none is scheduled. */
+	String slots() {
+		Map<BlockPos, Long> due = new HashMap<>();
+		for (int cx = (o.getX() - 20) >> 4; cx <= (o.getX() + 22) >> 4; cx++) for (int cz = (o.getZ() - 6) >> 4; cz <= (o.getZ() + 14) >> 4; cz++)
+			((net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.material.Fluid>) lv.getChunk(cx, cz).getFluidTicks()).getAll().forEach(t -> due.put(t.pos(), t.triggerTick()));
+		StringBuilder b = new StringBuilder("now " + lv.getGameTime() % 30 + ": ");
+		for (int s = 0; s < 2; s++) for (int y = 0; y < 3; y++) { b.append("s").append(s).append("y").append(y).append("["); for (int z = -1; z <= 5; z++) { BlockPos q = p(s, deck(y), y, z); if (lv.getBlockState(q).is(Blocks.LAVA)) b.append(due.containsKey(q) ? due.get(q) % 30 : "-").append(" "); } b.append("] "); }
+		return b.toString();
+	}
+
 	void all() throws Exception {
 		build();
 		tick(200);
@@ -168,12 +181,18 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		}
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
 		lever(o, false); tick(150); lever(o, true); tick(100);
+		String[] when = {"idle 100", "mining 30", "mining 120", "mining 240"};
+		log("lava slots " + when[0] + " " + slots());
 		Map<String, List<Integer>> forms = new TreeMap<>();
 		Map<String, Boolean> was = new HashMap<>();
 		StringBuilder one = new StringBuilder();
 		for (int t = 0; t < 240; t++) {
 			lv.tick(() -> true);
 			for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (cob(o, x, y, z)) set(o.offset(x, y, z), Blocks.AIR);
+			if (t == 30) log("lava slots " + when[1] + " " + slots());
+			if (t == 120) log("lava slots " + when[2] + " " + slots());
+			if (t == 239) log("lava slots " + when[3] + " " + slots());
+			if (t >= 120 && t < 160) { ext.append(beat(p(0, 11, 2, -1))).append(beat(p(0, 11, 2, 1))).append(beat(p(0, 11, 2, 2))).append(" "); }
 			for (int sd = 0; sd < 2; sd++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (gen(sd, y, z)) {
 				BlockState b = lv.getBlockState(p(sd, deck(y), y, z));
 				String key = "s" + sd + "y" + y + "z" + z;
@@ -184,6 +203,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 				if (!forms.containsKey(key)) forms.put(key, new ArrayList<>());
 			}
 		}
+		log("deck 2 pistons g0/g1/gen " + ext);
 		log("forms " + forms);
 		log("one generator " + one);
 		log("built: " + measure(o, 7, 0, 3000, false));
