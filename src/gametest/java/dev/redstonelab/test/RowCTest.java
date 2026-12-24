@@ -237,7 +237,17 @@ public class RowCTest implements FabricClientGameTest {
 			for (int i = 0; i < n; i++) { tick(90 + 13 * i); mine(at, sw, sw == 0 ? 0 : i % sw, 210, false); String m = mine(at, sw, sw == 0 ? 0 : i % sw, 1260, false); sum += last * 72000L / 1260; b.append(last * 72000L / 1260).append(' '); if (sw == 7 && i == 0) b.append(m.replaceAll(".*(\\[.*?\\]), swings.*", "$1")).append(' '); full += (int) Double.parseDouble(m.replaceAll(".*full 9s ([0-9.]+)%.*", "$1")); }
 			log(name + " swing " + sw + " average " + sum / n + "/h, full 9s " + full / n + "% from " + b); }
 	}
+	char ch(BlockPos b) { BlockState s = lv.getBlockState(b); return s.is(C) ? 'c' : s.isAir() ? '.' : s.is(Blocks.PISTON_HEAD) ? 'h' : s.is(Blocks.MOVING_PISTON) ? 'm' : s.is(Blocks.PISTON) ? (s.getValue(BlockStateProperties.EXTENDED) ? 'E' : 'R') : s.is(EYE) ? (s.getValue(BlockStateProperties.POWERED) ? 'O' : 'o') : s.is(Blocks.REDSTONE_WIRE) ? (s.getValue(BlockStateProperties.POWER) > 0 ? '+' : '-') : s.is(Blocks.LAVA) ? 'L' : s.is(CobbleGameTest.WATER.getBlock()) ? 'w' : '#'; }
+	void picture(BlockPos at, int z) { StringBuilder b = new StringBuilder(); for (int y = 6; y >= -3; y--) { for (int x = -7; x <= 9; x++) b.append(ch(at.offset(x, y, z))); b.append('/'); } log("PIC z" + z + " t" + Math.floorMod(lv.getGameTime() - zero, 30) + " " + b); }
+	void jam() {
+		together = false; build(); tick(200); zero = lv.getGameTime() + 2; lever(o, true); tick(200);
+		int since = 0;
+		for (int t = 0; t < 1500; t++) { lv.tick(() -> true); since++; if (t % 7 == 0) for (int z = 0; z < 5; z++) if (cob(o, 1, 1, z)) { for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(o, x, y, z)) take(o, x, y, z, false); since = 0; break; }
+			if (since == 40) { log("JAM at " + t); for (int i = 0; i < 22; i++) { picture(o, 0); tick(1); } for (int z = 1; z < 5; z++) picture(o, z); return; } }
+		log("no jam");
+	}
 	void all() throws Exception {
+		if (true) { jam(); return; }
 		for (boolean tg : new boolean[] {true, false}) {
 			together = tg; String name = tg ? "TOGETHER" : "TOP-FIRST";
 			build(); tick(200);
