@@ -1,0 +1,60 @@
+[20:36:19] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] diff 68 changed [Cobblestone->Air@6, 10, 2, Cobblestone->Air@6, 10, 4, Cobblestone->Air@6, 10, 6, Cobblestone->Air@6, 4, 3, Cobblestone->Air@6, 4, 5, Cobblestone->Air@6, 6, 2, Cobblestone->Air@6, 6, 3, Cobblestone->Air@6, 6, 4, Cobblestone->Air@6, 6, 5, Cobblestone->Air@6, 6, 6, Cobblestone->Air@6, 7, 2, Cobblestone->Air@6, 7, 3, Cobblestone->Air@6, 7, 4, Cobblestone->Air@6, 7, 5, Cobblestone->Air@6, 7, 6, Cobblestone->Air@6, 8, 2, Cobblestone->Air@6, 8, 3, Cobblestone->Air@6, 8, 4, Cobblestone->Air@6, 8, 5, Cobblestone->Air@6, 8, 6, Cobblestone->Air@7, 10, 3, Cobblestone->Air@7, 10, 5, Cobblestone->Air@7, 4, 2, Cobblestone->Air@7, 4, 4, Cobblestone->Air@7, 4, 6, Cobblestone->Air@7, 6, 2, Cobblestone->Air@7, 6, 3, Cobblestone->Air@7, 6, 4, Cobblestone->Air@7, 6, 5, Cobblestone->Air@7, 6, 6]
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] built: swing 7 pause 0: 0.948/gt = 68256/h sizes [0, 0, 100, 0, 0, 0, 44, 14, 157, 114] leak 0
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] saved /home/runner/work/redstone-lab/redstone-lab/build/run/clientGameTest/schematics/Cobble Core 3x3x5.litematic
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] materials {Barrel=8, Cobblestone=75, Hopper=9, Lava=23, Lever=2, Observer=35, Obsidian=19, Piston=38, Redstone Repeater=80, Redstone Torch=2, Redstone Wire=25, Smooth Stone=181, Waxed Copper Grate=7}
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted, 0 ticks: 0 changed []
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] entities player@1, -31, -6 
+[20:36:22] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] pasted, idle: 0 changed []
+[20:36:26] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] with a player part 0: swing 7 pause 0: 0.948/gt = 68256/h | barrels +860 player +943 loose 0 -> 1132
+[20:36:32] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] with a player part 1: swing 7 pause 0: 0.948/gt = 68256/h | barrels +844 player +947 loose 1132 -> 2022
+[20:36:37] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] with a player part 2: swing 7 pause 0: 0.948/gt = 68256/h | barrels +867 player +926 loose 2022 -> 2241
+[20:36:42] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] with a player part 3: swing 7 pause 0: 0.948/gt = 68256/h | barrels +1017 player +952 loose 2241 -> 2195
+[20:36:42] [Server thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] after running: 504 changed [Barrel->Air@5, 5, 1, Barrel->Air@5, 5, 2, Barrel->Air@5, 5, 4, Barrel->Air@5, 5, 6, Barrel->Air@9, 5, 1, Barrel->Air@9, 5, 2, Barrel->Air@9, 5, 4, Barrel->Air@9, 5, 6, Cobblestone->Air@6, 10, 2, Cobblestone->Air@6, 10, 4, Cobblestone->Air@6, 10, 6, Cobblestone->Air@6, 4, 3, Cobblestone->Air@6, 4, 5, Cobblestone->Air@6, 5, 3, Cobblestone->Air@6, 5, 5, Cobblestone->Air@6, 6, 2, Cobblestone->Air@6, 6, 3, Cobblestone->Air@6, 6, 4, Cobblestone->Air@6, 6, 5, Cobblestone->Air@6, 6, 6, Cobblestone->Air@6, 7, 2, Cobblestone->Air@6, 7, 3, Cobblestone->Air@6, 7, 4, Cobblestone->Air@6, 7, 5, Cobblestone->Air@6, 7, 6, Cobblestone->Air@6, 8, 2, Cobblestone->Air@6, 8, 3, Cobblestone->Air@6, 8, 4, Cobblestone->Air@6, 8, 5, Cobblestone->Air@6, 8, 6]
+[20:36:42] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[20:36:42] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:36:45] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -50.500000, 1.000000
+[20:36:49] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[20:36:49] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[20:36:49] [Server thread/INFO] (Minecraft) Teleported Player0 to -14.000000, -39.000000, -5.000000
+[20:36:50] [Server thread/INFO] (Minecraft) Teleported Player0 to -14.000000, -39.000000, -5.000000
+[20:36:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 33899ms or 677 ticks behind
+[20:36:52] [Server thread/INFO] (Minecraft) Teleported Player0 to 13.000000, -43.000000, 23.000000
+[20:36:52] [Server thread/INFO] (Minecraft) Teleported Player0 to 13.000000, -43.000000, 23.000000
+[20:36:54] [Test thread/INFO] (Minecraft) [STDOUT]: [RL-TEST] DONE
+[20:36:54] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[20:36:54] [Server thread/INFO] (Minecraft) Player0 left the game
+[20:36:54] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[20:36:54] [Server thread/INFO] (Minecraft) Stopping server
+[20:36:54] [Server thread/INFO] (Minecraft) Saving players
+[20:36:54] [Server thread/INFO] (Minecraft) Saving worlds
+[20:36:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:36:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:36:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:36:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:36:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:36:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:36:55] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[20:36:55] [Render thread/INFO] (litematica) [DEBUG] Removing the schematic world...
+[20:36:55] [Render thread/INFO] (litematica) [DEBUG] DataManager#reset() - log-out
+[20:36:55] [Render thread/INFO] (litematica) [DEBUG] EntityDataManager#reset() - log-out
+[20:36:55] [Render thread/INFO] (litematica) Stopping [2] Placement Manager Daemon threads
+[20:36:55] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Render thread/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[20:36:55] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Interrupt Signal: sleep interrupted
+[20:36:55] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 2/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:55] [Litematica Placement Manager 1/INFO] (litematica) [DEBUG] Executor: Stopping
+[20:36:56] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[20:36:56] [Render thread/ERROR] (Minecraft) @ Render
+[20:36:56] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[20:36:56] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/redstone-lab/redstone-lab/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 42s
+11 actionable tasks: 10 executed, 1 up-to-date
+Configuration cache entry stored.
