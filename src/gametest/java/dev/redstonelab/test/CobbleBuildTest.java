@@ -167,6 +167,25 @@ public class CobbleBuildTest implements FabricClientGameTest {
 			tick(1);
 		}
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
+		lever(o, false); tick(150); lever(o, true); tick(100);
+		Map<String, List<Integer>> forms = new TreeMap<>();
+		Map<String, Boolean> was = new HashMap<>();
+		StringBuilder one = new StringBuilder();
+		for (int t = 0; t < 240; t++) {
+			lv.tick(() -> true);
+			for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (cob(o, x, y, z)) set(o.offset(x, y, z), Blocks.AIR);
+			for (int sd = 0; sd < 2; sd++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (gen(sd, y, z)) {
+				BlockState b = lv.getBlockState(p(sd, deck(y), y, z));
+				String key = "s" + sd + "y" + y + "z" + z;
+				boolean c = b.is(Blocks.COBBLESTONE) || (b.is(Blocks.MOVING_PISTON) && false);
+				if (t >= 120 && c && !was.getOrDefault(key, false)) forms.computeIfAbsent(key, kk -> new ArrayList<>()).add(t % 30);
+				was.put(key, c);
+				if (t >= 120 && t < 180 && key.equals("s0y2z2")) one.append(c ? "C" : b.is(Blocks.AIR) ? "." : b.is(Blocks.PISTON_HEAD) ? "h" : b.is(Blocks.MOVING_PISTON) ? "m" : "?");
+				if (!forms.containsKey(key)) forms.put(key, new ArrayList<>());
+			}
+		}
+		log("forms " + forms);
+		log("one generator " + one);
 		log("built: " + measure(o, 7, 0, 3000, false));
 		var file = SchematicFiles.save(clip, "Cobble Wall 3x3x5");
 		log("saved " + file);
