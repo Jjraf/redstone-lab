@@ -51,7 +51,9 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		base(o.offset(0, 1, 11));
 		set(k.above(), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR).setValue(BlockStateProperties.POWERED, true));
 		set(k.east(), Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(BlockStateProperties.LIT, false));
-		for (int x = 1; x >= -2; x--) dust(o.offset(x, 0, 12));
+		dust(o.offset(1, 0, 12));
+		for (int x = 1; x >= -2; x--) dust(o.offset(x, 0, 13));
+		dust(o.offset(-2, 0, 12));
 		dust(o.offset(-2, 0, 11));
 		rep(o.offset(-1, 0, 11), Direction.EAST, 4);
 		set(o.offset(1, 0, 10), Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
@@ -147,7 +149,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	void all() throws Exception {
 		build();
 		tick(200);
-		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 4, 12);
+		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 3, 13);
 		Clipboard clip = Clipboard.copy(lv, o.offset(min), o.offset(max));
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + clip.blockCount());
 		log("built: " + measure(o, 7, 0, 3000, false));
@@ -162,6 +164,11 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		BlockPos q = o.above(12);
 		clear(q);
 		for (Clipboard.Entry e : in.entries()) lv.setBlock(q.offset(min).offset(e.offset()), e.state(), 2 | 16);
+		log("pasted, 0 ticks: " + diff(q, in, min));
+		for (int i = 1; i <= 40; i++) { tick(1); String df = diff(q, in, min); if (!df.startsWith("0")) { log("pasted, tick " + i + ": " + df); break; } }
+		StringBuilder near = new StringBuilder();
+		for (var e : lv.getAllEntities()) near.append(e.getType().toShortString()).append("@").append(e.blockPosition().subtract(q).toShortString()).append(" ");
+		log("entities " + near.substring(0, Math.min(400, near.length())));
 		tick(200);
 		log("pasted, idle: " + diff(q, in, min));
 		for (int sw : new int[] {0, 5, 6, 7, 8}) log("pasted: " + measure(q, sw, 0, 3000, false));
