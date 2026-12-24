@@ -37,30 +37,35 @@ public class CobbleGameTest implements FabricClientGameTest {
 	static boolean sideGen(int s, int y, int z) { return y >= 0 && y < 3 && z >= 0 && z < 5 && (y + z) % 2 == s; }
 	static boolean topGen(int x, int z) { return x >= 0 && x < 3 && z >= 0 && z < 5 && (x + z) % 2 == 0; }
 
+	static int deck(int y) { return 2 + 4 * y; }
+
 	void layout() {
 		spots.clear(); gens.clear();
-		if (sides) for (int s = 0; s < 2; s++) for (int y = 0; y <= 3; y++) for (int z = -1; z <= 5; z++)
-			if (!sideGen(s, y, z) && (sideGen(s, y - 1, z) || sideGen(s, y, z - 1) || sideGen(s, y, z + 1))) spots.add(new Spot(p(s, 2, y, z), p(s, 3, y, z), p(s, 5, y, z), "S" + s + ":" + y + "," + z));
+		if (sides) for (int s = 0; s < 2; s++) for (int y = 0; y < 3; y++) {
+			int d = deck(y), i = 0;
+			for (int z = -1; z <= 5; z++) {
+				if (sideGen(s, y, z)) spots.add(new Spot(p(s, d, y + 1, z), null, null, "W" + s + ":" + y + "," + z));
+				else if (sideGen(s, y, z - 1) || sideGen(s, y, z + 1)) spots.add(new Spot(p(s, d, y, z), p(s, d + 1, y, z), p(s, d + 3, y, z), "S" + s + ":" + (i++ % 2) + ":" + y + "," + z));
+			}
+		}
 		if (top) for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++)
 			if (!topGen(x, z) && (topGen(x - 1, z) || topGen(x + 1, z) || topGen(x, z - 1) || topGen(x, z + 1))) spots.add(new Spot(o.offset(x, 4, z), o.offset(x, 5, z), o.offset(x, 7, z), "T:" + x + "," + z));
 	}
 
 	void defaults(int rot) {
 		kind.clear();
-		String[] w = {"S0:1,2","S0:0,-1","S0:0,5","S0:3,0","S0:3,2","S0:3,4","S1:0,2","S1:2,2","S1:1,-1","S1:1,5"};
-		String[] g0 = {"S0:0,1","S0:1,4","S0:2,1","S0:2,5","S1:1,1","S1:0,4","S1:2,4","S1:3,1"};
 		for (Spot q : spots) {
 			if (q.name.startsWith("T")) {
 				String[] c = q.name.substring(2).split(",");
 				int v = Math.floorMod(Integer.parseInt(c[0]) + 3 * Integer.parseInt(c[1]), 8) / 2;
 				kind.put(q.name, (v + rot) % 4);
-			} else kind.put(q.name, Arrays.asList(w).contains(q.name) ? 3 : Arrays.asList(g0).contains(q.name) ? 0 : 1);
+			} else kind.put(q.name, q.name.startsWith("W") ? 3 : q.name.charAt(3) - '0');
 		}
 	}
 
 	void build() {
-		for (int x = -8; x <= 10; x++) for (int y = -3; y <= 8; y++) for (int z = -5; z <= 8; z++) lv.setBlock(o.offset(x, y, z), st(Blocks.AIR), 2 | 16);
-		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 9, o.getY() - 4, o.getZ() - 6, o.getX() + 11, o.getY() + 9, o.getZ() + 9));
+		for (int x = -18; x <= 20; x++) for (int y = -3; y <= 8; y++) for (int z = -5; z <= 8; z++) lv.setBlock(o.offset(x, y, z), st(Blocks.AIR), 2 | 16);
+		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 19, o.getY() - 4, o.getZ() - 6, o.getX() + 21, o.getY() + 9, o.getZ() + 9));
 		gens.clear();
 		for (int x = 0; x <= 2; x++) for (int z = 0; z <= 4; z++) {
 			set(o.offset(x, -2, z), st(Blocks.BARREL));
@@ -68,13 +73,14 @@ public class CobbleGameTest implements FabricClientGameTest {
 			for (int y = 0; y < 3; y++) set(o.offset(x, y, z), st(Blocks.COBBLESTONE));
 		}
 		for (int x = 0; x <= 2; x++) for (int y = 0; y < 3; y++) set(o.offset(x, y, 5), st(Blocks.OBSIDIAN));
-		for (int s = 0; s < 2; s++) for (int d = 1; d <= 3; d++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 6; z++) set(p(s, d, y, z), st(d == 1 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE));
+		for (int s = 0; s < 2; s++) for (int k = 0; k < 3; k++) for (int d = deck(k) - 1; d <= deck(k) + 1; d++) for (int y = k - 1; y <= k + 2; y++) for (int z = -2; z <= 6; z++) set(p(s, d, y, z), st(Blocks.SMOOTH_STONE));
+		for (int s = 0; s < 2; s++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 6; z++) set(p(s, 1, y, z), st(Blocks.OBSIDIAN));
 		for (int x = -2; x <= 4; x++) for (int y = 3; y <= 5; y++) for (int z = -2; z <= 6; z++) set(o.offset(x, y, z), st(y == 3 && x >= 0 && x <= 2 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE));
 		for (int s = 0; s < 2 && sides; s++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (sideGen(s, y, z)) {
-			set(p(s, 1, y, z), st(Blocks.COBBLESTONE));
-			set(p(s, 2, y, z), st(Blocks.COBBLESTONE));
-			gens.add(p(s, 2, y, z));
-			set(p(s, 3, y, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, s == 0 ? Direction.EAST : Direction.WEST));
+			int dg = deck(y);
+			for (int d = 1; d <= dg; d++) set(p(s, d, y, z), st(Blocks.COBBLESTONE));
+			gens.add(p(s, dg, y, z));
+			set(p(s, dg + 1, y, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, s == 0 ? Direction.EAST : Direction.WEST));
 		}
 		if (top) for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) if (topGen(x, z)) {
 			set(o.offset(x, 3, z), st(Blocks.COBBLESTONE));
@@ -82,8 +88,8 @@ public class CobbleGameTest implements FabricClientGameTest {
 			gens.add(o.offset(x, 4, z));
 			set(o.offset(x, 5, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, Direction.DOWN));
 		}
-		for (Spot q : spots) set(q.lamp, st(Blocks.REDSTONE_LAMP));
-		for (Spot q : spots) if (q.name.startsWith("T")) set(q.lamp.above(), st(Blocks.REDSTONE_WIRE));
+		for (Spot q : spots) if (q.lamp != null) set(q.lamp, st(Blocks.REDSTONE_LAMP));
+		for (Spot q : spots) if (q.lamp == null) continue; else if (q.name.startsWith("T")) set(q.lamp.above(), st(Blocks.REDSTONE_WIRE));
 		else {
 			boolean left = q.name.startsWith("S0");
 			BlockPos r = left ? q.lamp.west() : q.lamp.east();
@@ -106,6 +112,7 @@ public class CobbleGameTest implements FabricClientGameTest {
 		int[] per = new int[15], hist = new int[10];
 		for (int t = 0; t < warm + ticks; t++) {
 			for (Spot q : spots) {
+				if (q.power == null) continue;
 				int k = kind.get(q.name), tt = t - (k == 3 ? 0 : k * lag);
 				if (tt < 0) continue;
 				if (tt % period == 0) set(q.power, st(Blocks.REDSTONE_BLOCK));
@@ -134,11 +141,12 @@ public class CobbleGameTest implements FabricClientGameTest {
 	void all() {
 		for (int m = 0; m < 3; m++) {
 			top = m != 1; sides = m != 0; layout(); defaults(0);
-			for (int[] c : new int[][] {{10,2},{10,3},{10,4},{10,6},{8,4},{12,4},{6,2},{15,4}}) log(run(c[0], c[1], 0, 10, 0, 1500).text);
-			log(run(10, 4, 0, 0, 0, 1500).text);
-			for (int sw : new int[] {7, 8}) log(run(10, 4, sw, 10, 0, 3000).text);
+			for (int[] c : new int[][] {{10,4},{10,2},{10,6},{12,4},{8,4}}) log(run(c[0], c[1], 0, 10, 0, 1500).text);
+			for (int sw : new int[] {5, 6, 7, 8}) log(run(10, 4, sw, 10, 0, 3000).text);
 			log(run(10, 4, 0, 10, 400, 1500).text);
+			log(run(10, 4, 7, 10, 400, 3000).text);
 		}
+		for (int r = 1; r < 4; r++) { defaults(r); log("rot " + r + " " + run(10, 4, 7, 10, 0, 3000).text); }
 	}
 
 	@Override
