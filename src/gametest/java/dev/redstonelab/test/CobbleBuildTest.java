@@ -93,7 +93,8 @@ public class CobbleBuildTest implements FabricClientGameTest {
 						int ly = y == 0 ? -1 : y;
 						set(p(s, g, y + 1, z), CobbleGameTest.WATER);
 						if (y == 0) set(p(s, g + 1, -1, z), Blocks.SMOOTH_STONE);
-						for (int d = 2; d <= 4; d++) rep(p(s, g + d, ly, z), in, 2);
+						if (y == 1) { rep(p(s, g + 2, y, z), in, 1); dust(p(s, g + 3, y, z)); set(p(s, g + 4, y, z), Blocks.SMOOTH_STONE); } // floor of the lava above
+						else for (int d = 2; d <= 4; d++) rep(p(s, g + d, ly, z), in, 2);
 						dust(p(s, g + 5, ly, z));
 					} else dust(p(s, g + 5, y, z));
 				}
@@ -116,7 +117,10 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	}
 	boolean cob(BlockPos at, int x, int y, int z) { return lv.getBlockState(at.offset(x, y, z)).is(Blocks.COBBLESTONE); }
 
+	boolean refill = true;
+
 	String measure(BlockPos at, int swing, int pause, int ticks, boolean drops) {
+		if (refill) tick(150); // stop mining, let the wall fill, then switch off
 		lever(at, false); tick(150);
 		lever(at, true); tick(120);
 		int mined = 0, warm = 300; int[] hist = new int[10];
@@ -185,6 +189,10 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		log("pasted, idle: " + diff(q, in, min));
 		for (int sw : new int[] {0, 5, 6, 7, 8}) log("pasted: " + measure(q, sw, 0, 3000, false));
 		for (int pause : new int[] {20, 60, 200, 405, 1003}) log("pasted: " + measure(q, 7, pause, 3000, false));
+		refill = false;
+		log("switched off half empty: " + measure(q, 7, 0, 3000, false));
+		log("switched off half empty again: " + measure(q, 7, 0, 3000, false));
+		refill = true;
 		log("pasted with drops: " + measure(q, 7, 0, 6000, true));
 		int inBarrels = 0, inHoppers = 0;
 		for (int x = 0; x < 3; x++) for (int z = -1; z < 5; z++) for (int y = -2; y < 0; y++)
