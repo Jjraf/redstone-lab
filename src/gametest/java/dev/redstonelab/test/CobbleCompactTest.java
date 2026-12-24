@@ -104,11 +104,40 @@ public class CobbleCompactTest implements FabricClientGameTest {
 		return String.format(Locale.ROOT, "%s H%d swing%d+%d idle%d: %d/h full9 %d%% %s lavaLost %d leak %d%s", l.name, l.H, swing, offset, idle, mined * 72000L / ticks, swings == 0 ? 0 : 100 * hist[9] / swings, Arrays.toString(hist), bad, leak, swing == 0 ? " cells " + Arrays.toString(per) : "");
 	}
 
+	@SuppressWarnings("unchecked")
+	String slots(int plane) {
+		Map<BlockPos, Long> due = new HashMap<>();
+		for (int cx = (o.getX() - 9) >> 4; cx <= (o.getX() + 11) >> 4; cx++) for (int cz = (o.getZ() - 6) >> 4; cz <= (o.getZ() + 13) >> 4; cz++)
+			((net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.material.Fluid>) lv.getChunk(cx, cz).getFluidTicks()).getAll().forEach(t -> due.put(t.pos(), t.triggerTick()));
+		StringBuilder b = new StringBuilder();
+		for (Lava v : lavas) if (v.plane == plane) { Long d = due.get(o.offset(v.pos)); b.append((char) ('A' + v.type)).append(v.pos.toShortString().replace(" ", "")).append("=").append(d == null ? "-" : "" + (d - lv.getGameTime())).append(" "); }
+		return b.toString();
+	}
+	void trace(Layout l) {
+		build(l);
+		for (int t = 0; t < 45; t++) lv.tick(() -> true);
+		for (int t = 0; t < 165; t++) {
+			for (Gen g : gens) {
+				int u = t - l.ph[g.g];
+				if (u < 0) continue;
+				if (u % l.H == 0) put(g.power.getX(), g.power.getY(), g.power.getZ(), Blocks.REDSTONE_BLOCK);
+				else if (u % l.H == 2) put(g.power.getX(), g.power.getY(), g.power.getZ(), Blocks.AIR);
+			}
+			lv.tick(() -> true);
+			for (Lava v : lavas) { int u = t - l.ph[v.plane == 3 ? 6 : v.plane == 2 ? 4 : v.plane] - l.H * v.type; if (u >= 0 && u % l.H == 0) lv.neighborChanged(o.offset(v.pos), Blocks.STONE, null); }
+			if (t >= 70) for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) if (cob(x, y, z)) put(x, y, z, Blocks.AIR);
+			if (t % 10 == 1 && t < 70) log("t" + t + " top " + slots(2));
+			if (t >= 70) { StringBuilder b = new StringBuilder(); for (Gen g : gens) if (g.g == 4 || g.g == 5) { BlockState s = lv.getBlockState(o.offset(g.cell)); b.append(s.is(Blocks.COBBLESTONE) ? "c" : s.isAir() ? "." : s.is(Blocks.MOVING_PISTON) ? "m" : s.is(Blocks.PISTON_HEAD) ? "h" : s.is(Blocks.LAVA) ? "L" : "?"); }
+				log("t" + t + " cells " + b + (t % 10 == 1 || t % 10 == 0 ? " " + slots(2) : "")); }
+		}
+	}
+
 	void all() throws Exception {
 		try (var in = CobbleCompactTest.class.getResourceAsStream("/compact_layouts.txt")) {
 			for (String s : new String(in.readAllBytes()).split("\n")) {
 				if (s.isBlank()) continue;
 				Layout l = parse(s);
+				if (l.name.equals("P4")) trace(l); else continue;
 				log(run(l, 0, 0, 0, 900));
 				for (int[] c : new int[][] {{0, 77}, {2, 300}, {4, 77}, {6, 300}}) log(run(l, 7, c[0], c[1], 2100));
 			}
