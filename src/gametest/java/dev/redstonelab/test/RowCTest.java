@@ -91,8 +91,8 @@ public class RowCTest implements FabricClientGameTest {
 		// row bus
 		st(4, 2, 6); face(7, 2, 6, EYE, D); st(5, 2, 6); st(6, 2, 6); st(8, 2, 6);
 		for (int x = 4; x <= 8; x++) dust(x, 3, 6);
-		rep(6, 3, 5, N, 2); st(6, 2, 5); rep(8, 3, 5, N, 2); st(8, 2, 5);
-		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 2); st(3, 2, 5);
+		rep(6, 3, 5, N, 4); st(6, 2, 5); rep(8, 3, 5, N, 4); st(8, 2, 5);
+		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 4); st(3, 2, 5);
 		for (int x = 2; x >= -5; x--) { dust(x, 3, 5); st(x, 2, 5); }
 		dust(-6, 2, 5); st(-6, 1, 5);
 		// from the bus to the top dust, one observer per 2 gt
@@ -247,8 +247,8 @@ public class RowCTest implements FabricClientGameTest {
 		log("no jam");
 	}
 	void all() throws Exception {
-		if (true) { jam(); return; }
-		for (boolean tg : new boolean[] {true, false}) {
+
+		for (boolean tg : new boolean[] {true}) {
 			together = tg; String name = tg ? "TOGETHER" : "TOP-FIRST";
 			build(); tick(200);
 			Clipboard clip = Clipboard.copy(lv, o.offset(MIN), o.offset(MAX));
@@ -259,9 +259,9 @@ public class RowCTest implements FabricClientGameTest {
 			clear(o); tick(40); clear(o);
 			for (int pass = 0; pass < 2; pass++) for (Clipboard.Entry e : c.entries()) if (late(e.state()) == (pass == 1)) lv.setBlock(o.offset(MIN).offset(e.offset()), e.state(), 2 | 16);
 			tick(100); log(name + " pasted: " + diff(o, c));
-			zero = lv.getGameTime() + 2; lever(o, true); tick(200); mine(o, 0, 0, 200, false); fire(o, 0); log(name + " lava " + phases(o));
+			zero = lv.getGameTime() + 2; lever(o, true); tick(200); mine(o, 0, 0, 200, false); fire(o, 0); for (int i = 0; i < 1; i++) picture(o, 0); log(name + " lava " + phases(o));
 			check(o, name); log(name + " lava " + phases(o));
-			for (int off : new int[] {10, 40, 100}) { StringBuilder b = new StringBuilder(); for (int i = 0; i < 6; i++) { mine(o, 7, 0, 30 + 7 * i, false); lever(o, false); tick(off); lever(o, true); tick(60); mine(o, 0, 0, 90, false); mine(o, 0, 0, 300, false); b.append(last).append(' '); } log(name + " off for " + off + " gt, blocks in 300 gt (500 = full speed): " + b); }
+			for (int off : new int[] {2, 10, 20, 40, 60, 100}) { StringBuilder b = new StringBuilder(); for (int i = 0; i < 6; i++) { mine(o, 7, 0, 30 + 7 * i, false); lever(o, false); tick(off); lever(o, true); tick(60); mine(o, 0, 0, 90, false); mine(o, 0, 0, 300, false); b.append(last).append(' '); } log(name + " off for " + off + " gt, blocks in 300 gt (500 = full speed): " + b); }
 			items().forEach(ItemEntity::discard); boxes(o, true); mine(o, 7, 0, 600, true); boxes(o, true); banked = 0;
 			String m = mine(o, 7, 0, 4000, true); banked += boxes(o, false); log(name + " drops: " + m + " | containers " + banked + " = " + 100 * banked / Math.max(1, last) + "%");
 			lever(o, false); tick(200); log(name + " afterwards: " + diff(o, c));
