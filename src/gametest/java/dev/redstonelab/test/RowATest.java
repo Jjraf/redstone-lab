@@ -57,9 +57,9 @@ public class RowATest implements FabricClientGameTest {
 		// top row power
 		for (int k = -1; k <= 1; k += 2) {
 			line(k * 7, 3, O, U); dustLine(k * 7, 4); face(k * 7, 4, 5, O, S); dust(k * 7, 4, 6); solid(k * 7, 3, 6);
-			put(k * 7, 5, 4, Q);
+			dust(k * 6, 5, 6); solid(k * 6, 4, 6); // step down over a solid block: dust gives nothing down past an observer
 		}
-		for (int x = -7; x <= 7; x++) { dust(x, 5, 5); solid(x, 4, 5); }
+		for (int x = -6; x <= 6; x++) { dust(x, 5, 5); solid(x, 4, 5); }
 		// left, middle and bottom row
 		dustLine(-7, 1); line(-6, 1, O, W); // the powered obsidian above this dust drives it
 		// right, middle and bottom row
@@ -189,9 +189,9 @@ public class RowATest implements FabricClientGameTest {
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + want.size());
 		log("slice " + slice(o, 2));
 		ideal = true; beat = 0;
-		for (int t = 0; t < 30; t++) { step(); if (t >= 18) log("t" + t + " " + slice(o, 2)); }
+		for (int t = 0; t < 30; t++) { step(); if (t >= 20 && t % 2 == 0) log("t" + t + " " + slice(o, 2)); }
 		log("IDEAL raw " + mine(o, 0, 300, 3000, 0));
-		for (int t = 0; t < 22; t++) { mine(o, 0, 0, 1, 0); log("mined t" + t + " " + slice(o, 2)); }
+		for (int t = 0; t < 40; t++) { mine(o, 0, 0, 1, 0); log("mined t" + t + " " + slice(o, 2)); }
 		for (int sw = 5; sw <= 8; sw++) log("IDEAL " + mine(o, sw, 600, 3000, 0));
 		while (beat % 10 != 5) step();
 		ideal = false; tick(200);
