@@ -1,0 +1,275 @@
+package dev.redstonelab.test;
+
+import java.util.*;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.Fluids;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import dev.redstonelab.Clipboard;
+import dev.redstonelab.SchematicFiles;
+import dev.redstonelab.test.ClockModules.Mod;
+
+@SuppressWarnings("UnstableApiUsage")
+public class CobbleClockTest implements FabricClientGameTest {
+	static void log(String s) { System.out.println("[RL-TEST] " + s); }
+	BlockPos o;
+	ServerLevel lv;
+
+	void clear() {
+		for (int x = -12; x <= 20; x++) for (int y = -8; y <= 14; y++) for (int z = -8; z <= 14; z++) lv.setBlock(o.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
+		lv.getBlockTicks().clearArea(area()); lv.getFluidTicks().clearArea(area());
+		List<net.minecraft.world.entity.Entity> gone = new ArrayList<>();
+		for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) gone.add(e);
+		gone.forEach(net.minecraft.world.entity.Entity::discard);
+		tick(3);
+	}
+	BoundingBox area() { return BoundingBox.fromCorners(o.offset(-12, -8, -8), o.offset(20, 14, 14)); }
+	void tick(int n) { for (int i = 0; i < n; i++) lv.tick(() -> true); }
+	BlockState at(BlockPos p) { return lv.getBlockState(o.offset(p)); }
+	BlockState at(int x, int y, int z) { return lv.getBlockState(o.offset(x, y, z)); }
+	void set(int x, int y, int z, Block b) { lv.setBlock(o.offset(x, y, z), b.defaultBlockState(), 3); }
+
+	/** Build with updates, let it settle, export, clear, paste the file without updates (no pending ticks). */
+	Clipboard place(String name, Mod m, boolean dump) throws Exception {
+		clear();
+		m.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3));
+		tick(120);
+		StringBuilder bad = new StringBuilder();
+		m.m.forEach((p, s) -> { BlockState n = at(p); if (n.getBlock() != s.getBlock() || (s.hasProperty(BlockStateProperties.POWERED) && !n.getValue(BlockStateProperties.POWERED).equals(s.getValue(BlockStateProperties.POWERED)))) bad.append(p.toShortString()).append("=").append(n).append(" "); });
+		int[] a = {99, 99, 99, -99, -99, -99};
+		for (BlockPos p : m.m.keySet()) { int[] v = {p.getX(), p.getY(), p.getZ()}; for (int i = 0; i < 3; i++) { a[i] = Math.min(a[i], v[i]); a[i + 3] = Math.max(a[i + 3], v[i]); } }
+		BlockPos min = new BlockPos(a[0], a[1], a[2]);
+		Clipboard clip = Clipboard.copy(lv, o.offset(min), o.offset(a[3], a[4], a[5]));
+		log(name + " box " + min.toShortString() + ".." + a[3] + ", " + a[4] + ", " + a[5] + " size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + clip.blockCount() + " | built with updates, wrong after settling: [" + bad + "]");
+		if (dump) {
+			StringBuilder b = new StringBuilder(); int k = 0;
+			for (Clipboard.Entry e : clip.entries()) { b.append(e.offset().offset(min).toShortString().replace(" ", "")).append(" ").append(e.state().toString().replace("Block{minecraft:", "").replace("}", "")).append("; "); if (++k % 12 == 0) { log("COORD " + name + ": " + b); b.setLength(0); } }
+			log("COORD " + name + ": " + b);
+		}
+		Clipboard in = SchematicFiles.load(SchematicFiles.save(clip, "clock " + name));
+		clear();
+		for (Clipboard.Entry e : in.entries()) lv.setBlock(o.offset(min).offset(e.offset()), e.state(), 2 | 16);
+		int pend = lv.getBlockTicks().count();
+		tick(1);
+		String d = diff(in, min); tick(99);
+		log(name + " pasted: block ticks in the world after paste " + pend + ", changed after 1 gt " + d + ", after 100 gt " + diff(in, min));
+		return in;
+	}
+	String diff(Clipboard c, BlockPos min) {
+		int n = 0; String f = "";
+		for (Clipboard.Entry e : c.entries()) { BlockState s = lv.getBlockState(o.offset(min).offset(e.offset())); if (s != e.state()) { n++; if (f.isEmpty()) f = e.offset().offset(min).toShortString() + " " + s; } }
+		return n + f;
+	}
+	void lever(BlockPos p, boolean on) {
+		BlockState s = at(p);
+		lv.setBlock(o.offset(p), s.setValue(BlockStateProperties.POWERED, on), 3);
+		lv.updateNeighborsAt(o.offset(p).relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite()), Blocks.LEVER);
+	}
+
+	char st(BlockPos p) {
+		BlockState s = at(p);
+		if (s.is(Blocks.PISTON) || s.is(Blocks.STICKY_PISTON)) return s.getValue(BlockStateProperties.EXTENDED) ? 'E' : '_';
+		if (s.is(Blocks.MOVING_PISTON)) return 'm';
+		if (s.is(Blocks.REDSTONE_WIRE)) return s.getValue(BlockStateProperties.POWER) > 0 ? '1' : '0';
+		if (s.hasProperty(BlockStateProperties.LIT)) return s.getValue(BlockStateProperties.LIT) ? '1' : '0';
+		if (s.hasProperty(BlockStateProperties.POWERED)) return s.getValue(BlockStateProperties.POWERED) ? '1' : '0';
+		return s.isAir() ? '.' : 's';
+	}
+	String row(BlockPos p) { StringBuilder b = new StringBuilder(); for (int z = 0; z < 5; z++) b.append(st(p.offset(0, 0, z))); return b.toString(); }
+	/** Per-tick trace, printed as changes only. Names map to a cell (single) or to the z=0 end of a line of five. */
+	Map<String, String> trace(Map<String, BlockPos> w, boolean lines, int n, Runnable each) {
+		Map<String, StringBuilder> out = new LinkedHashMap<>(); Map<String, String> last = new HashMap<>();
+		for (var e : w.entrySet()) { String s = lines ? row(e.getValue()) : "" + st(e.getValue()); out.put(e.getKey(), new StringBuilder("start " + s)); last.put(e.getKey(), s); }
+		for (int t = 1; t <= n; t++) {
+			tick(1);
+			for (var e : w.entrySet()) { String s = lines ? row(e.getValue()) : "" + st(e.getValue()); if (!s.equals(last.get(e.getKey()))) { out.get(e.getKey()).append(" ").append(t).append(":").append(s); last.put(e.getKey(), s); } }
+			if (each != null) each.run();
+		}
+		Map<String, String> r = new LinkedHashMap<>(); out.forEach((k, v) -> r.put(k, v.toString())); return r;
+	}
+
+	/** Ticks (from now) at which each watched thing starts: a piston extends, or any other cell changes. */
+	List<List<Integer>> starts(List<BlockPos> w, int n, Runnable each) {
+		List<List<Integer>> r = new ArrayList<>(); char[] last = new char[w.size()];
+		for (int i = 0; i < last.length; i++) { r.add(new ArrayList<>()); last[i] = st(w.get(i)); }
+		for (int t = 1; t <= n; t++) { tick(1); for (int i = 0; i < last.length; i++) { char c = st(w.get(i)); if (c != last[i] && ("01".indexOf(c) >= 0 || c == 'E')) r.get(i).add(t); last[i] = c; } if (each != null) each.run(); }
+		return r;
+	}
+	/** Offsets relative to the first line, or null when any line does not fire exactly once per 30 gt. */
+	List<Integer> phases(List<BlockPos> w, Runnable each) {
+		List<List<Integer>> s = starts(w, 90, each); List<Integer> r = new ArrayList<>();
+		for (var l : s) { if (l.size() != 3 || l.get(1) - l.get(0) != 30 || l.get(2) - l.get(1) != 30) return null; r.add(Math.floorMod(l.get(0) - s.get(0).get(0), 30)); }
+		return r;
+	}
+	void stress(String name, BlockPos lev, List<BlockPos> w, Runnable each) {
+		lever(lev, true); for (int i = 0; i < 200; i++) { tick(1); if (each != null) each.run(); }
+		List<Integer> ref = phases(w, each); int bad = 0; String first = "";
+		int[] pause = {1, 2, 3, 4, 5, 7, 11, 17, 29, 31, 45, 80};
+		for (int ph = 0; ph < 60; ph++) {
+			int pa = pause[ph * 7 % pause.length];
+			for (int i = 0; i < ph; i++) { tick(1); if (each != null) each.run(); }
+			lever(lev, false); for (int i = 0; i < pa; i++) { tick(1); if (each != null) each.run(); }
+			lever(lev, true); for (int i = 0; i < 65; i++) { tick(1); if (each != null) each.run(); }
+			List<Integer> p = phases(w, each);
+			if (p == null || !p.equals(ref)) { bad++; if (first.isEmpty()) first = " first bad: phase " + ph + " pause " + pa + " " + p; }
+		}
+		lever(lev, false); tick(100);
+		int moved = 0; for (var l : starts(w, 60, null)) moved += l.size();
+		log(name + " phases rel. to first " + ref + "; 60 stops (one per gt of the 60 gt cycle, pauses 1-80 gt): " + bad + " bad" + first + "; changes while stopped " + moved);
+	}
+
+	void rings() throws Exception {
+		Mod a = ClockModules.ring(8, 8, 8, 4);
+		place("ringA", a, true);
+		Map<String, BlockPos> w = new LinkedHashMap<>();
+		w.put("torch", new BlockPos(0, 1, 0)); w.put("r1", new BlockPos(1, 1, 0)); w.put("r2", new BlockPos(2, 1, 0)); w.put("r3", new BlockPos(2, 1, 1)); w.put("r4", new BlockPos(1, 1, 1));
+		lever(ClockModules.RING_LEVER, true);
+		log("ringA from lever " + trace(w, false, 160, null));
+		stress("ringA", ClockModules.RING_LEVER, new ArrayList<>(w.values()), null);
+
+		Mod b = ClockModules.ring(2, 8, 2, 8, 4, 4);
+		ClockModules.tap(b, 0, 0, 0); ClockModules.tap(b, 2, 0, 0); ClockModules.tap(b, 3, 0, 1);
+		for (int x = 0; x <= 3; x++) b.dust(x, -1, 0);
+		b.dust(3, -1, 1);
+		for (int z = -5; z < 0; z++) { b.face(0, -2, z, Blocks.PISTON, Direction.DOWN); b.put(0, -1, z, Blocks.REDSTONE_WIRE); }
+		place("ringB+beatline", b, true);
+		w.clear(); w.put("torch", new BlockPos(0, 1, 0)); w.put("beat10", new BlockPos(2, 1, 0)); w.put("beat20", new BlockPos(3, 1, 1)); w.put("dust", new BlockPos(0, -1, 0));
+		lever(ClockModules.RING_LEVER, true);
+		log("ringB from lever " + trace(w, false, 100, null));
+		log("ringB piston line " + trace(Map.of("beat pistons", new BlockPos(0, -2, -5)), true, 65, null));
+		w.remove("dust");
+		stress("ringB", ClockModules.RING_LEVER, new ArrayList<>(w.values()), null);
+	}
+
+	/** One line of five: kind of wiring, piston, direction. Trigger is a 2 gt observer pulse at z=5 (dust) or a level toggled at z=5 (rail). */
+	void line(String kind, Block piston, Direction d) throws Exception {
+		Mod m = new Mod(); BlockPos drive; boolean level = false;
+		switch (kind) {
+			case "dustOnBack" -> { ClockModules.lineDown(m, piston); drive = new BlockPos(0, 1, 5); }
+			case "blockBeside" -> { ClockModules.lineBlock(m, piston, d); drive = new BlockPos(-1, 1, 5); }
+			case "relay" -> { ClockModules.lineRelay(m, piston, d); drive = new BlockPos(-2, 0, 5); }
+			case "railTop" -> { ClockModules.lineRailTop(m, piston, d); drive = new BlockPos(0, 2, 5); level = true; }
+			default -> { ClockModules.lineRailBelow(m, piston, d); drive = new BlockPos(0, -2, 5); level = true; }
+		}
+		boolean lvl = level;
+		if (!level) { m.dust(drive.getX(), drive.getY(), 5); m.face(drive.getX(), drive.getY(), 6, Blocks.OBSERVER, Direction.SOUTH); }
+		clear(); m.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3)); tick(20);
+		boolean[] on = {false};
+		Runnable fire = () -> { on[0] = !on[0]; set(drive.getX(), drive.getY(), lvl ? 5 : 7, on[0] ? (lvl ? Blocks.REDSTONE_BLOCK : Blocks.GLASS) : Blocks.AIR); };
+		boolean sticky = piston == Blocks.STICKY_PISTON;
+		BlockPos f1 = BlockPos.ZERO.relative(d), f2 = f1.relative(d), f3 = f2.relative(d);
+		String name = kind + (sticky ? " sticky " : " normal ") + d;
+		for (int z = 0; z < 5; z++) { BlockPos s = (sticky ? f2 : f1).offset(0, 0, z); set(s.getX(), s.getY(), s.getZ(), Blocks.STONE); }
+		Map<String, BlockPos> w = new LinkedHashMap<>(); w.put("P", BlockPos.ZERO); w.put("+1", f1); w.put("+2", f2); w.put("+3", f3);
+		fire.run(); log("LINE " + name + " fire1 " + trace(w, true, 14, null));
+		fire.run(); log("LINE " + name + " fire2 " + trace(w, true, 14, null));
+		for (BlockPos f : new BlockPos[] {f1, f2, f3}) for (int z = 0; z < 5; z++) set(f.getX(), f.getY(), f.getZ() + z, Blocks.AIR);
+		tick(20);
+		if (sticky) return;
+		// which cells around the line get their lava woken up (z=2 slice)
+		StringBuilder map = new StringBuilder();
+		for (int y = 4; y >= -5; y--) {
+			map.append(" | y").append(y).append(" ");
+			for (int x = -5; x <= 4; x++) {
+				BlockPos q = o.offset(x, y, 2), r = new BlockPos(x, y, 0);
+				if (r.equals(f1)) { map.append('^'); continue; }
+				if (!lv.getBlockState(q).isAir()) { map.append('#'); continue; }
+				lv.setBlock(q, Blocks.LAVA.defaultBlockState(), 2 | 16); lv.getFluidTicks().clearArea(area());
+				fire.run(); boolean hit = false;
+				for (int t = 0; t < 12; t++) { tick(1); hit |= lv.getFluidTicks().hasScheduledTick(q, Fluids.LAVA); }
+				lv.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16); lv.getFluidTicks().clearArea(area());
+				map.append(hit ? '!' : '.');
+			}
+		}
+		log("LAVA " + name + " x -5..4" + map);
+	}
+
+	void lines() throws Exception {
+		for (Block p : new Block[] {Blocks.PISTON, Blocks.STICKY_PISTON}) {
+			line("dustOnBack", p, Direction.DOWN);
+			for (Direction d : new Direction[] {Direction.EAST, Direction.UP}) { line("blockBeside", p, d); line("relay", p, d); }
+			line("railTop", p, Direction.EAST); line("railTop", p, Direction.DOWN);
+			line("railBelow", p, Direction.UP);
+		}
+		// how long a pulse a sticky piston needs to bring its stone back
+		for (int hold = 1; hold <= 6; hold++) {
+			Mod m = new Mod(); ClockModules.lineBlock(m, Blocks.STICKY_PISTON, Direction.EAST); m.dust(-1, 1, 5);
+			clear(); m.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3)); for (int z = 0; z < 5; z++) set(1, 0, z, Blocks.STONE); tick(5);
+			set(-1, 1, 6, Blocks.REDSTONE_BLOCK); tick(hold); set(-1, 1, 6, Blocks.AIR); tick(12);
+			log("STICKY holding a stone, pulse " + hold + " gt: +1 " + row(new BlockPos(1, 0, 0)) + " +2 " + row(new BlockPos(2, 0, 0)));
+		}
+		// one block line shared by three piston lines
+		Mod m = new Mod(); ClockModules.lineBlock(m, Blocks.PISTON, Direction.EAST);
+		for (int z = 0; z < 5; z++) { m.face(-2, 0, z, Blocks.STICKY_PISTON, Direction.WEST); m.face(-1, -1, z, Blocks.PISTON, Direction.DOWN); }
+		m.dust(-1, 1, 5); m.face(-1, 1, 6, Blocks.OBSERVER, Direction.SOUTH);
+		clear(); m.m.forEach((p, s) -> lv.setBlock(o.offset(p), s, 3)); tick(10); set(-1, 1, 7, Blocks.GLASS);
+		Map<String, BlockPos> w = new LinkedHashMap<>(); w.put("east", BlockPos.ZERO); w.put("west", new BlockPos(-2, 0, 0)); w.put("down", new BlockPos(-1, -1, 0));
+		log("SHARED " + trace(w, true, 12, null));
+	}
+
+	int[] got = new int[2]; int[][] wait = new int[2][5];
+	/** Stand-in for lava: a stone appears at (2,7) 14 gt after the last one left; the player takes everything that reaches the row. */
+	void feed() {
+		for (int s = 0; s < 2; s++) for (int z = 0; z < 5; z++) {
+			int x = ClockModules.c(s, 2);
+			if (at(x, 7, z).isAir()) { if (++wait[s][z] >= 14) { set(x, 7, z, Blocks.STONE); wait[s][z] = 0; } } else wait[s][z] = 0;
+			for (int k = 4; k <= 5; k++) if (at(ClockModules.c(s, k), 3, z).is(Blocks.STONE)) { got[s]++; set(ClockModules.c(s, k), 3, z, Blocks.AIR); }
+		}
+	}
+	void cornerTest() throws Exception {
+		place("corners", ClockModules.corners(), true);
+		Map<String, BlockPos> w = new LinkedHashMap<>();
+		int[][] cells = {{2, 5}, {1, 6}, {3, 7}, {2, 3}}; String[] nm = {"pull", "merge", "column", "row"};
+		for (int s = 0; s < 2; s++) for (int i = 0; i < 4; i++) w.put((s == 0 ? "L" : "R") + nm[i], new BlockPos(ClockModules.c(s, cells[i][0]), cells[i][1], 0));
+		lever(ClockModules.CORNER_LEVER, true);
+		trace(w, true, 1, this::feed).size();
+		trace(w, true, 1, this::feed).forEach((k, v) -> log("CORNER first gt " + k + " " + v));
+		trace(w, true, 94, this::feed).forEach((k, v) -> log("CORNER after paste+2 " + k + " " + v));
+		for (int i = 0; i < 300; i++) { tick(1); feed(); }
+		got[0] = got[1] = 0; for (int i = 0; i < 600; i++) { tick(1); feed(); }
+		log("CORNER stones out in 600 gt (100 = one per line of five every 30 gt) L " + got[0] + " R " + got[1]);
+		stress("corners", ClockModules.CORNER_LEVER, new ArrayList<>(w.values()), this::feed);
+		lever(ClockModules.CORNER_LEVER, true); for (int i = 0; i < 200; i++) { tick(1); feed(); }
+		got[0] = got[1] = 0; for (int i = 0; i < 600; i++) { tick(1); feed(); }
+		log("CORNER stones out in 600 gt after all the stops L " + got[0] + " R " + got[1]);
+	}
+
+	void part(String n, java.util.concurrent.Callable<Void> r) { try { r.call(); } catch (Throwable e) { log("ERR " + n + " " + e); e.printStackTrace(System.out); } }
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		TestUi.init();
+		Screens.fullHd(context);
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			sp.getConnection().waitForChunksRender();
+			var srv = sp.getServer();
+			srv.runCommand("gamemode creative @a");
+			srv.runCommand("time set noon");
+			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
+			srv.runOnServer(s -> {
+				lv = s.overworld(); o = feet.offset(-6, 14, 6);
+				part("rings", () -> { rings(); return null; });
+				part("lines", () -> { lines(); return null; });
+				part("corners", () -> { cornerTest(); return null; });
+			});
+			srv.runCommand("execute as @a run tp @s " + (o.getX() + 18) + " " + (o.getY() + 14) + " " + (o.getZ() + 16) + " 140 35");
+			context.waitTicks(3);
+			context.runOnClient(mc -> { mc.player.getAbilities().flying = true; });
+			srv.runCommand("execute as @a run tp @s " + (o.getX() + 18) + " " + (o.getY() + 14) + " " + (o.getZ() + 16) + " 140 35");
+			context.waitTicks(30);
+			context.takeScreenshot("clock-corners");
+			log("DONE");
+		}
+	}
+}
