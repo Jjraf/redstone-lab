@@ -109,7 +109,7 @@ public final class LabHud {
 		float s = 0.8f;
 		int total = 0;
 		for (String[] c : chips) total += font.width(c[0]) + 6 + 3 + font.width(c[1]) + 8;
-		String alt = "hold Alt for mouse";
+		String alt = LabKeys.cursor.getTranslatedKeyMessage().getString() + ": tap for mouse";
 		total += font.width(alt);
 		g.pose().pushMatrix();
 		int startX = (int) ((screenW - 6) / s - total);

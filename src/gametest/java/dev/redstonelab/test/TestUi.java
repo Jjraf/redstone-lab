@@ -34,15 +34,21 @@ final class TestUi {
 		context.waitTicks(3);
 	}
 
-	/** Hold Alt, click a header bar button, let go of Alt (a window the button opens stays open). */
-	static void toolbar(ClientGameTestContext context, String label) {
+	/** Tap Alt like a player: down for two ticks, then up. */
+	static void tapAlt(ClientGameTestContext context) {
 		context.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+		context.waitTicks(2);
+		context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
 		context.waitTicks(3);
+	}
+
+	/** Tap Alt for the mouse, click a header bar button, tap Alt again (a window the button opens stays open). */
+	static void toolbar(ClientGameTestContext context, String label) {
+		tapAlt(context);
 		double[] c = context.computeOnClient(mc -> LabToolbar.center(label));
 		if (c == null) throw new AssertionError("no toolbar button " + label);
 		clickAt(context, c[0], c[1]);
-		context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
-		context.waitTicks(3);
+		if (context.computeOnClient(mc -> mc.gui.screen() instanceof dev.redstonelab.LabCursorScreen)) tapAlt(context);
 	}
 
 	/** Put the cursor back in the middle, like a player's mouse at rest. */

@@ -10,7 +10,7 @@ A CAD-style design space for redstone and farm builds in Minecraft **26.2** (Fab
 
 ## The header bar
 
-In free cam two rows run across the top. Top row: tools (Place, Select, Probe), Import, Paste, Undo / Redo, Run controls, power overlay, settings, Exit. Second row: what the current tool can do (Select: Copy, Cut, Fill, Clear, Biome, Materials, Export; Paste: Place, Hold still, Rotate, Mirror, Materials, Cancel; Probe: Drop counter, Clear probes). There are no chat commands. **Hold Alt** to get a mouse cursor and click it; hovering a button says what it does and its key. Let go of Alt to fly again.
+In free cam two rows run across the top. Top row: tools (Place, Select, Probe), Import, Paste, Undo / Redo, Run controls, power overlay, settings, Exit. Second row: what the current tool can do (Select: Copy, Cut, Fill, Clear, Biome, Materials, Export; Paste: Place, Hold still, Rotate, Mirror, Materials, Cancel; Probe: Drop counter, Clear probes). There are no chat commands. **Tap Alt** to get a mouse cursor and click it; hovering a button shows its key. Tap Alt again (or Esc) to fly again. Holding Alt to scroll never frees the mouse. The key can be changed (Free mouse).
 
 ## Controls (all rebindable under Controls → Redstone Lab)
 

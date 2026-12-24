@@ -252,10 +252,33 @@ public final class LabToolbar {
 	}
 
 	/** Alt in free cam: show a mouse cursor for the lab's panels (camera stops turning until Alt is released). */
+	private static boolean cursorKeyWasDown, scrolledWhileHeld;
+	private static int cursorKeyHeldTicks;
+
+	/** Alt + scroll was used while the key was held: that press was for moving things, not for the mouse. */
+	public static void noteScrollWhileHeld() {
+		scrolledWhileHeld = true;
+	}
+
+	/**
+	 * Tapping the Free mouse key (Left Alt by default) frees the mouse to click the panels; tapping it again, or Esc,
+	 * locks it again. Holding it to Alt + scroll never frees the mouse, so you keep looking and flying while you nudge.
+	 */
 	public static void clientTick(Minecraft mc) {
-		if (!FreeCam.isActive() || mc.player == null) return;
-		if (LabInput.alt(mc) && mc.gui.screen() == null) {
+		if (!FreeCam.isActive() || mc.player == null) {
+			cursorKeyWasDown = false;
+			return;
+		}
+		boolean down = mc.gui.screen() == null && LabKeys.cursor.isDown();
+		if (down && !cursorKeyWasDown) {
+			cursorKeyHeldTicks = 0;
+			scrolledWhileHeld = false;
+		}
+		if (down) cursorKeyHeldTicks++;
+		// A tap: let go within about a third of a second, without scrolling.
+		if (!down && cursorKeyWasDown && !scrolledWhileHeld && cursorKeyHeldTicks <= 7 && mc.gui.screen() == null) {
 			mc.gui.setScreen(new LabCursorScreen());
 		}
+		cursorKeyWasDown = down;
 	}
 }

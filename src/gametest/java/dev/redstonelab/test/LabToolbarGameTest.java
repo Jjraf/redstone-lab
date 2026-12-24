@@ -42,9 +42,17 @@ public class LabToolbarGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(LabKeys.freeCam);
 			context.waitTicks(3);
 
+			// Holding Alt and scrolling moves things but never frees the mouse.
 			context.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+			context.waitTicks(2);
+			context.getInput().scroll(1);
+			context.waitTicks(10);
+			context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
 			context.waitTicks(3);
-			check(context.computeOnClient(mc -> mc.gui.screen() instanceof LabCursorScreen), "holding Alt in free cam frees the mouse");
+			check(context.computeOnClient(mc -> mc.gui.screen() == null && mc.mouseHandler.isMouseGrabbed()), "Alt + scroll keeps the mouse locked, so you can still look around");
+
+			TestUi.tapAlt(context);
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof LabCursorScreen), "tapping Alt in free cam frees the mouse");
 			check(context.computeOnClient(mc -> !mc.mouseHandler.isMouseGrabbed()), "the cursor is free (camera stops turning)");
 
 			clickButton(context, "Select");
@@ -62,9 +70,9 @@ public class LabToolbarGameTest implements FabricClientGameTest {
 			clickButton(context, "■ Stop");
 			check(context.computeOnClient(mc -> !RunMode.isRunning()), "clicking Stop ends the run");
 
-			context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
-			context.waitTicks(3);
-			check(context.computeOnClient(mc -> mc.gui.screen() == null), "letting go of Alt closes the cursor");
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof LabCursorScreen), "the mouse stays free after letting go of Alt");
+			TestUi.tapAlt(context);
+			check(context.computeOnClient(mc -> mc.gui.screen() == null), "tapping Alt again locks the mouse");
 			clickButton(context, "Place");
 			check(context.computeOnClient(mc -> Editor.tool == Editor.Tool.PROBE), "without Alt, clicks don't hit the bar");
 			context.takeScreenshot("rl-13-toolbar");

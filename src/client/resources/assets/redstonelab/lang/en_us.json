@@ -28,5 +28,6 @@
 	"key.redstonelab.run_faster": "Run: faster",
 	"key.redstonelab.run_slower": "Run: slower",
 	"key.redstonelab.slow_fly": "Slow fly (hold)",
-	"key.redstonelab.settings": "Open Redstone Lab settings"
+	"key.redstonelab.settings": "Open Redstone Lab settings",
+	"key.redstonelab.cursor": "Free mouse (tap)"
 }

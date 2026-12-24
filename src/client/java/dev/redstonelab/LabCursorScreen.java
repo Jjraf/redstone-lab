@@ -7,8 +7,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * An invisible screen that only exists while Alt is held in free cam: it frees the mouse cursor so the lab's
- * header bar can be clicked. The world keeps running and stays fully visible; releasing Alt closes it.
+ * An invisible screen that frees the mouse cursor in free cam so the lab's header bar and panels can be clicked.
+ * Tap the Free mouse key (Left Alt) to open it, tap it again or press Esc to close it. The world stays visible.
  */
 public class LabCursorScreen extends Screen {
 	public LabCursorScreen() {
@@ -33,7 +33,7 @@ public class LabCursorScreen extends Screen {
 	@Override
 	public void tick() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!LabInput.alt(mc) || !FreeCam.isActive()) close();
+		if (!FreeCam.isActive()) close();
 	}
 
 	@Override
@@ -43,12 +43,21 @@ public class LabCursorScreen extends Screen {
 		return true;
 	}
 
-	/** Alt + scroll: move the last corner (or the paste) toward where you look, like Litematica. */
+	/** Alt + scroll still moves the paste, corner or plane while the mouse is free. */
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		int steps = (int) Math.signum(scrollY);
-		Editor.scrollNudge(steps);
+		if (LabInput.alt(Minecraft.getInstance())) Editor.scrollNudge((int) Math.signum(scrollY));
 		return true;
+	}
+
+	/** Tapping the Free mouse key again locks the mouse (Esc works too). */
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(LabKeys.cursor).equals(com.mojang.blaze3d.platform.InputConstants.getKey(event))) {
+			close();
+			return true;
+		}
+		return super.keyPressed(event);
 	}
 
 	@Override

@@ -38,6 +38,7 @@ public final class LabKeys {
 	public static KeyMapping nudgeUp;
 	public static KeyMapping nudgeDown;
 	public static KeyMapping slowFly;
+	public static KeyMapping cursor;
 	public static KeyMapping settings;
 	public static KeyMapping cut;
 	public static KeyMapping undo;
@@ -56,7 +57,7 @@ public final class LabKeys {
 
 	/** Every Redstone Lab key, in the order the Hotkeys page lists them. */
 	public static java.util.List<KeyMapping> all() {
-		return java.util.List.of(freeCam, toolPlace, toolSelect, probe, rotate, flip, mirror, grab, confirm, cancel, fill, clear,
+		return java.util.List.of(freeCam, cursor, toolPlace, toolSelect, probe, rotate, flip, mirror, grab, confirm, cancel, fill, clear,
 				nudgeForward, nudgeBack, nudgeLeft, nudgeRight, nudgeUp, nudgeDown, slowFly, cut, undo, redo,
 				run, runPause, runStep, runFaster, runSlower, power, settings);
 	}
@@ -80,6 +81,7 @@ public final class LabKeys {
 		nudgeUp = key("nudge_up", GLFW.GLFW_KEY_PAGE_UP);
 		nudgeDown = key("nudge_down", GLFW.GLFW_KEY_PAGE_DOWN);
 		slowFly = key("slow_fly", GLFW.GLFW_KEY_TAB);
+		cursor = key("cursor", GLFW.GLFW_KEY_LEFT_ALT);
 		settings = key("settings", GLFW.GLFW_KEY_UNKNOWN);
 		cut = key("cut", GLFW.GLFW_KEY_X);
 		undo = key("undo", GLFW.GLFW_KEY_Z);

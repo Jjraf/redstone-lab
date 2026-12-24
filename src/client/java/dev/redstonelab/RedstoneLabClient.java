@@ -40,6 +40,7 @@ public final class RedstoneLabClient implements ClientModInitializer {
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 			if (LabInput.alt(mc)) {
 				Editor.scrollNudge((int) Math.signum(yOffset));
+				LabToolbar.noteScrollWhileHeld();
 				return false;
 			}
 			return true;
