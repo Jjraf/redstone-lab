@@ -93,7 +93,7 @@ public class RowCTest implements FabricClientGameTest {
 		for (int x = 4; x <= 8; x++) dust(x, 3, 6);
 		rep(6, 3, 5, N, 4); st(6, 2, 5); dust(9, 2, 6); st(9, 1, 6); rep(9, 1, 5, N, 4); st(9, 0, 5);
 		dust(4, 3, 5); st(4, 2, 5); rep(3, 3, 5, W, 2); st(3, 2, 5);
-		for (int x = 2; x >= -5; x--) { if (x == -3) rep(x, 3, 5, W, 2); else dust(x, 3, 5); put(x, 2, 5, x == -4 ? Blocks.GLASS : ST); }
+		for (int x = 2; x >= -5; x--) { if (x == 1) rep(x, 3, 5, W, 2); else dust(x, 3, 5); put(x, 2, 5, x == -4 || x == -3 ? Blocks.GLASS : ST); }
 		dust(-5, 3, 6); st(-5, 2, 6); dust(-6, 2, 6); st(-6, 1, 6); dust(-7, 1, 6); st(-7, 0, 6); dust(-7, 1, 5); st(-7, 0, 5);
 		// second chance for drops that sink through the middle hoppers
 		for (int z = 0; z < 5; z++) { put(1, -3, z, Blocks.HOPPER.defaultBlockState().setValue(BlockStateProperties.FACING_HOPPER, z % 2 == 0 ? W : E)); put(z % 2 == 0 ? 0 : 2, -3, z, Blocks.BARREL); }
