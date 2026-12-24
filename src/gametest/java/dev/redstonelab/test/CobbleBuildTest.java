@@ -156,6 +156,14 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	final StringBuilder ext = new StringBuilder();
 	String beat(BlockPos b) { BlockState x = lv.getBlockState(b); return x.is(Blocks.PISTON) ? (x.getValue(BlockStateProperties.EXTENDED) ? "E" : "_") : "m"; }
 
+	@SuppressWarnings("unchecked")
+	Map<BlockPos, Long> due() {
+		Map<BlockPos, Long> due = new HashMap<>();
+		for (int cx = (o.getX() - 20) >> 4; cx <= (o.getX() + 22) >> 4; cx++) for (int cz = (o.getZ() - 6) >> 4; cz <= (o.getZ() + 14) >> 4; cz++)
+			((net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.material.Fluid>) lv.getChunk(cx, cz).getFluidTicks()).getAll().forEach(t -> due.put(t.pos(), t.triggerTick()));
+		return due;
+	}
+
 	/** For each lava: when its next tick is due (mod 30), or - if none is scheduled. */
 	String slots() {
 		Map<BlockPos, Long> due = new HashMap<>();
@@ -179,6 +187,21 @@ public class CobbleBuildTest implements FabricClientGameTest {
 				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, -1, 1)).is(Blocks.PISTON_HEAD) ? "L" : "l").append(" ");
 			tick(1);
 		}
+		lever(o, false); tick(150); lever(o, true);
+		Map<BlockPos, String> last = new HashMap<>(); Map<String, StringBuilder> ev = new TreeMap<>();
+		for (int t = 0; t < 64; t++) {
+			tick(1);
+			Map<BlockPos, Long> due = due();
+			for (int sd = 0; sd < 2; sd++) for (int y = 0; y < 3; y++) for (int z = -1; z <= 5; z++) {
+				BlockPos l = p(sd, deck(y), y, z), d = p(sd, deck(y) + 1, y, z);
+				String key = "s" + sd + "y" + y + "z" + z;
+				String now = beat(d) + (lv.getBlockState(l).is(Blocks.LAVA) ? (due.containsKey(l) ? "L" + (due.get(l) - lv.getGameTime()  + t) : "L-") : "");
+				if (!lv.getBlockState(l).is(Blocks.LAVA) && !gen(sd, y, z)) continue;
+				if (!now.equals(last.get(d))) ev.computeIfAbsent(key, k -> new StringBuilder()).append(t).append(":").append(now).append(" ");
+				last.put(d, now);
+			}
+		}
+		ev.forEach((k, v) -> log("start " + k + (lv.getBlockState(p(k.charAt(1) - '0', deck(k.charAt(3) - '0'), k.charAt(3) - '0', Integer.parseInt(k.substring(5)))).is(Blocks.LAVA) ? " LAVA " : " gen ") + v));
 		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
 		lever(o, false); tick(150); lever(o, true); tick(100);
 		String[] when = {"idle 100", "mining 30", "mining 120", "mining 240"};
