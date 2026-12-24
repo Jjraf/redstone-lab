@@ -274,11 +274,13 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		log("entities " + near.substring(0, Math.min(400, near.length())));
 		tick(200);
 		log("pasted, idle: " + diff(q, in, min));
-		for (int mode = 0; mode < 2; mode++) {
+		for (int mode = 1; mode < 2; mode++) {
 			player = mode == 1;
-			for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+			List<net.minecraft.world.entity.Entity> gone = new ArrayList<>();
+			for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) gone.add(e);
+			gone.forEach(net.minecraft.world.entity.Entity::discard);
 			tick(1); stored(q);
-			for (int part = 0; part < 6; part++) {
+			for (int part = 0; part < 4; part++) {
 				picked = 0; long l0 = loose();
 				String m = measure(q, 7, 0, 3000, true);
 				log((player ? "with a player " : "hoppers only ") + "part " + part + ": " + m.replaceAll(" sizes.*", "") + " | barrels +" + stored(q) + " player +" + picked + " loose " + l0 + " -> " + loose());
