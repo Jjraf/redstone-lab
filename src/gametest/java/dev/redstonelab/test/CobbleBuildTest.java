@@ -152,6 +152,14 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 3, 13);
 		Clipboard clip = Clipboard.copy(lv, o.offset(min), o.offset(max));
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + clip.blockCount());
+		lever(o, true);
+		StringBuilder tr = new StringBuilder();
+		for (int i = 0; i < 45; i++) {
+			tr.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
+				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 8)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 0)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, 0, 1)).getValue(BlockStateProperties.LIT) ? "L" : "l").append(" ");
+			tick(1);
+		}
+		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
 		log("built: " + measure(o, 7, 0, 3000, false));
 		var file = SchematicFiles.save(clip, "Cobble Wall 3x3x5");
 		log("saved " + file);
@@ -163,7 +171,8 @@ public class CobbleBuildTest implements FabricClientGameTest {
 		lever(o, false);
 		BlockPos q = o.above(12);
 		clear(q);
-		for (Clipboard.Entry e : in.entries()) lv.setBlock(q.offset(min).offset(e.offset()), e.state(), 2 | 16);
+		for (int pass = 0; pass < 2; pass++) for (Clipboard.Entry e : in.entries())
+			if ((e.state().is(Blocks.REDSTONE_WIRE) || e.state().is(Blocks.REPEATER) || e.state().is(Blocks.LEVER) || e.state().is(Blocks.REDSTONE_WALL_TORCH)) == (pass == 1)) lv.setBlock(q.offset(min).offset(e.offset()), e.state(), 2 | 16);
 		log("pasted, 0 ticks: " + diff(q, in, min));
 		for (int i = 1; i <= 40; i++) { tick(1); String df = diff(q, in, min); if (!df.startsWith("0")) { log("pasted, tick " + i + ": " + df); break; } }
 		StringBuilder near = new StringBuilder();
