@@ -32,7 +32,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 
 	final class Rig {
 		final V v; final BlockPos b;
-		long mined, picked, stored0, box0, loose0; int[] hist = new int[10]; int[] deep = new int[5];
+		long banked, mined, picked, stored0, box0, loose0; int[] hist = new int[10]; int[] deep = new int[5];
 		Rig(V v, BlockPos b) { this.v = v; this.b = b; }
 		void put(int x, int y, int z, BlockState s) { lv.setBlock(b.offset(x, y, z), s, 3); }
 		void put(int x, int y, int z, Block s) { put(x, y, z, s.defaultBlockState()); }
@@ -52,7 +52,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 				for (int z = -v.front; z < 0; z++) { put(-1, y, z, Blocks.GLASS); put(3, y, z, Blocks.GLASS); }
 			}
 			if (v.fence > 0) for (int x = -1; x < 4; x++) put(x, 0, -v.front - 1, Blocks.GLASS);
-			collector(CobbleCollectTest.this.lv, b, v);
+			if (v.is("best")) bestCollector(CobbleCollectTest.this.lv, b); else collector(CobbleCollectTest.this.lv, b, v);
 			if (v.is("deep")) for (int x = 0; x < 3; x += 2) for (int z = -v.front; z < 5; z++) { var c = (net.minecraft.world.Container) lv.getBlockEntity(b.offset(x, -2, z)); for (int i = 0; i < c.getContainerSize(); i++) c.setItem(i, new net.minecraft.world.item.ItemStack(Blocks.COBBLESTONE, 64)); }
 		}
 
@@ -110,9 +110,11 @@ public class CobbleCollectTest implements FabricClientGameTest {
 				s.append(n).append(x < 2 ? "," : " "); } } }
 			return s.toString();
 		}
-		void reset() { mined = picked = 0; hist = new int[10]; deep = new int[5]; count(true); long[] c0 = count(false); stored0 = c0[1]; box0 = c0[0]; loose0 = loose(); }
+		/** Empties the boxes between parts so that a full chest never decides the result. */
+		void bank() { banked += count(false)[0] - box0; count(true); box0 = count(false)[0]; }
+		void reset() { banked = mined = picked = 0; hist = new int[10]; deep = new int[5]; count(true); long[] c0 = count(false); stored0 = c0[1]; box0 = c0[0]; loose0 = loose(); }
 		String report(String mode) {
-			long[] c = count(false); c[0] -= box0; long l = loose(), got = c[0] + c[1] - stored0, lost = mined + loose0 - l - got - picked;
+			long[] c = count(false); c[0] += banked - box0; long l = loose(), got = c[0] + c[1] - stored0, lost = mined + loose0 - l - got - picked;
 			return String.format(Locale.ROOT, "%s [%s] mined %d full9 %.1f%% containers %.1f%% (barrels %d, hoppers %+d) player %.1f%% loose %d->%d lost %d (%.1f%%) at %s | swings per z %s | %s", mode, v.name, mined, 100.0 * hist[9] / Arrays.stream(hist).sum(), 100.0 * got / mined, c[0], c[1] - stored0, 100.0 * picked / mined, loose0, l, lost, 100.0 * lost / mined, where(), Arrays.toString(deep), map());
 		}
 	}
@@ -173,19 +175,23 @@ public class CobbleCollectTest implements FabricClientGameTest {
 		}
 	}
 
+	/**
+	 * The recommended collector, complete: hoppers and chests (3 x 2 x 6: x 0..2, y -2..-1, z -1..4) plus the glass that keeps drops in:
+	 * roof (y 3), back wall (z 5) and the two cheeks that hide the feed cells from the front (x -1 and 3, z -1). {@code b} is cell (0,0,0) of the wall.
+	 */
+	public static void bestCollector(ServerLevel lv, BlockPos b) {
+		sideChests(lv, b, 1, false, false);
+		BlockState glass = Blocks.GLASS.defaultBlockState();
+		for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) lv.setBlock(b.offset(x, 3, z), glass, 3);
+		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) lv.setBlock(b.offset(x, y, 5), glass, 3);
+		for (int y = 0; y < 3; y++) { lv.setBlock(b.offset(-1, y, -1), glass, 3); lv.setBlock(b.offset(3, y, -1), glass, 3); }
+	}
+
 	static final V[] RUN = {
-		new V("S1 side chests, front 1",   1, 0, 7, "side"),
-		new V("S2 S1 front 2",             2, 0, 7, "side"),
-		new V("S3 S1 front 0",             0, 0, 7, "side"),
-		new V("S4 S1 no roof",             1, 0, 7, "side noroof"),
-		new V("S5 S1 feed cells open",     1, 0, 7, "side leakLow leakHigh"),
-		new V("S6 S1 no cheeks",           1, 0, 7, "side nocheeks"),
-		new V("S7 S1 at 6 gt",             1, 0, 6, "side"),
-		new V("S8 S1 at 8 gt",             1, 0, 8, "side"),
-		new V("S9 S1 flipped",             1, 0, 7, "side flip"),
-		new V("S10 S1 chests full, deep",  1, 0, 7, "side deep"),
-		new V("S11 S1 no back wall",       1, 0, 7, "side noback"),
-		new V("M1 again",                  1, 0, 7, "split"),
+		new V("BEST builder",                    1, 0, 7, "best noroof nocheeks noback leakLow leakHigh"),
+		new V("BEST builder at 6 gt",            1, 0, 6, "best noroof nocheeks noback leakLow leakHigh"),
+		new V("BEST + second storage layer",     1, 0, 7, "side deep leakLow leakHigh"),
+		new V("BEST front 2, side fences 3 high", 2, 3, 7, "side"),
 	};
 	final List<Rig> rigs = new ArrayList<>();
 	int now = 0;
@@ -204,10 +210,11 @@ public class CobbleCollectTest implements FabricClientGameTest {
 		for (int mode = 0; mode < 2; mode++) {
 			run(2400, true, mode == 1);
 			for (Rig r : rigs) r.reset();
-			for (int part = 1; part <= 2; part++) {
+			int parts = mode == 0 ? 4 : 2;
+			for (int part = 1; part <= parts; part++) {
 				run(6300, true, mode == 1);
-				if (part == 1) { StringBuilder h = new StringBuilder(); for (Rig r : rigs) h.append(r.v.name.split(" ")[0]).append("=").append(r.loose()).append(" "); log("loose at half time " + h); }
-				if (part == 2) for (Rig r : rigs) { log(r.report(mode == 0 ? "NOBODY" : "PLAYER")); if (mode == 0) log("  stuck " + r.stuck()); }
+				if (part < parts) { StringBuilder h = new StringBuilder(); for (Rig r : rigs) h.append(r.v.name).append("=").append(r.loose()).append(" "); log("loose after part " + part + ": " + h); rigs.forEach(Rig::bank); }
+				if (part == parts) for (Rig r : rigs) { log(r.report(mode == 0 ? "NOBODY" : "PLAYER")); if (mode == 0) log("  stuck " + r.stuck()); }
 			}
 			if (mode == 0) for (Rig r : rigs) { StringBuilder wet = new StringBuilder(); for (BlockPos q : BlockPos.betweenClosed(r.b.offset(-6, -9, -12), r.b.offset(8, 6, 10))) { BlockPos d = q.subtract(r.b); if (!lv.getFluidState(q).isEmpty() && !(d.getY() == -1 && d.getX() >= 0 && d.getX() < 3)) wet.append(d.toShortString()).append("; "); } if (wet.length() > 0) log("WET outside the channel: " + r.v.name + " " + wet.substring(0, Math.min(200, wet.length()))); }
 		}
