@@ -25,9 +25,9 @@ public class CobbleCompactTest implements FabricClientGameTest {
 
 	static Layout parse(String s) {
 		String[] a = s.trim().split("\\s+");
-		int[] ph = new int[6];
-		for (int i = 0; i < 6; i++) ph[i] = Integer.parseInt(a[3 + i]);
-		return new Layout(a[0], Integer.parseInt(a[1]), a[2].equals("1"), ph, Arrays.copyOfRange(a, 9, 22));
+		int[] ph = new int[7];
+		for (int i = 0; i < 7; i++) ph[i] = Integer.parseInt(a[3 + i]);
+		return new Layout(a[0], Integer.parseInt(a[1]), a[2].equals("1"), ph, Arrays.copyOfRange(a, 10, 27));
 	}
 	void put(int x, int y, int z, BlockState b, int f) { lv.setBlock(o.offset(x, y, z), b, f); }
 	void put(int x, int y, int z, Block b) { put(x, y, z, b.defaultBlockState(), 3); }
@@ -38,28 +38,30 @@ public class CobbleCompactTest implements FabricClientGameTest {
 	final List<Lava> lavas = new ArrayList<>();
 
 	void clear() {
-		for (int x = -8; x <= 10; x++) for (int y = -5; y <= 9; y++) for (int z = -5; z <= 9; z++) put(x, y, z, Blocks.AIR.defaultBlockState(), 2 | 16);
-		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 9, o.getY() - 6, o.getZ() - 6, o.getX() + 11, o.getY() + 10, o.getZ() + 10));
+		for (int x = -8; x <= 10; x++) for (int y = -5; y <= 9; y++) for (int z = -5; z <= 12; z++) put(x, y, z, Blocks.AIR.defaultBlockState(), 2 | 16);
+		lv.getFluidTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() - 9, o.getY() - 6, o.getZ() - 6, o.getX() + 11, o.getY() + 10, o.getZ() + 13));
 	}
 	void build(Layout l) {
 		clear(); gens.clear(); lavas.clear();
-		for (int x = -3; x <= 5; x++) for (int y = -1; y <= 5; y++) for (int z = -1; z <= 5; z++) {
+		for (int x = -3; x <= 5; x++) for (int y = -1; y <= 5; y++) for (int z = -2; z <= 6; z++) {
+			if ((z == -2 || z == 6) && x > -2 && x < 4 && y < 4) continue;
 			boolean open = x >= 0 && x <= 2 && y >= 0 && y <= 2 && z < 5;
 			if (!open) put(x, y, z, x == -1 || x == 3 || y == 3 ? Blocks.OBSIDIAN : Blocks.SMOOTH_STONE);
 		}
+		if (!l.rows[14].equals(".......")) for (int x = -2; x <= 4; x++) for (int y = -1; y <= 3; y++) for (int z = 5; z <= 7; z++) if (lv.getBlockState(o.offset(x, y, z)).isAir()) put(x, y, z, Blocks.SMOOTH_STONE);
 		for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 5; z++) put(x, y, z, Blocks.COBBLESTONE);
-		for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 13; i++) for (int z = -1; z <= 5; z++) {
-			int plane = i < 4 ? 0 : i < 8 ? 1 : 2, a = plane == 2 ? i - 9 : 3 - i % 4;
+		for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 17; i++) for (int z = -1; z <= 5; z++) {
+			int plane = i < 4 ? 0 : i < 8 ? 1 : i < 13 ? 2 : 3, a = plane == 2 ? i - 9 : plane == 3 ? 16 - i : 3 - i % 4;
 			char c = l.rows[i].charAt(z + 1);
-			if (c == '.') continue;
-			BlockPos cell = plane == 0 ? new BlockPos(-2, a, z) : plane == 1 ? new BlockPos(4, a, z) : new BlockPos(a, 4, z);
+			if (c == '.' || c == 'x' || c == 'S') continue;
+			BlockPos cell = plane == 0 ? new BlockPos(-2, a, z) : plane == 1 ? new BlockPos(4, a, z) : plane == 2 ? new BlockPos(a, 4, z) : new BlockPos(z, a, 6);
 			if (c == 'G' && pass == 0) {
-				Direction in = plane == 0 ? Direction.EAST : plane == 1 ? Direction.WEST : Direction.DOWN;
+				Direction in = plane == 0 ? Direction.EAST : plane == 1 ? Direction.WEST : plane == 2 ? Direction.DOWN : Direction.NORTH;
 				BlockPos con = cell.relative(in), pi = cell.relative(in.getOpposite());
 				put(cell.getX(), cell.getY(), cell.getZ(), Blocks.COBBLESTONE);
 				put(con.getX(), con.getY(), con.getZ(), Blocks.COBBLESTONE);
 				put(pi.getX(), pi.getY(), pi.getZ(), face(Blocks.PISTON, in), 3);
-				int g = plane == 2 ? 4 + Math.floorMod(z, 2) : a == 1 ? plane : 2 + plane;
+				int g = plane == 3 ? 6 : plane == 2 ? 4 + Math.floorMod(z, 2) : a == 1 ? plane : 2 + plane;
 				gens.add(new Gen(g, cell, pi.relative(in.getOpposite())));
 			} else if (c == 'W' && pass == 0) put(cell.getX(), cell.getY(), cell.getZ(), CobbleGameTest.WATER, 3);
 			else if (c != 'G' && c != 'W' && pass == 1) { put(cell.getX(), cell.getY(), cell.getZ(), Blocks.LAVA); lavas.add(new Lava(plane, c - 'A', cell)); }
@@ -82,10 +84,10 @@ public class CobbleCompactTest implements FabricClientGameTest {
 			lv.tick(() -> true);
 			// stands in for a timing piston behind the lava: a neighbour update after this tick's fluid ticks
 			if (l.timing) for (Lava v : lavas) {
-				int u = t - l.ph[v.plane == 2 ? 4 : v.plane] - l.H * v.type;
+				int u = t - l.ph[v.plane == 3 ? 6 : v.plane == 2 ? 4 : v.plane] - l.H * v.type;
 				if (u >= 0 && u % l.H == 0) lv.neighborChanged(o.offset(v.pos), Blocks.STONE, null);
 			}
-			if (t >= 600 && t < 600 + idle) continue;
+			if (t < 70 || t >= 600 && t < 600 + idle) continue;
 			if (swing != 0 && (t + offset) % swing != 0) continue;
 			for (int z = 0; z < 5; z++) {
 				if (swing != 0 && !cob(1, 1, z)) continue;
