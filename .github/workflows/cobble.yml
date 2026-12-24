@@ -27,7 +27,7 @@ jobs:
           grep -E "RL-TEST|error:|\.java:[0-9]+|Exception|FAILED|symbol|location" gametest.log | head -400 > /tmp/o/result.txt || true
           tail -60 gametest.log > /tmp/o/tail.txt || true
           find build run -path '*screenshots*' -name '*.png' -exec cp {} /tmp/o/ \; 2>/dev/null || true
-          find build run -name '*.litematic' -exec cp {} /tmp/o/ \; 2>/dev/null || true
+          find build run -name 'Cobble*.litematic' -exec cp {} /tmp/o/ \; 2>/dev/null || true
           cd /tmp/o && git init -q -b ci-cobble && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "cobble results for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-cobble
