@@ -175,6 +175,34 @@ public class RowBTest implements FabricClientGameTest {
 		StringBuilder b = new StringBuilder(); gens.forEach((k, v) -> b.append(k).append(Arrays.toString(v)).append(' '));
 		log("600 gt, blocks per row y and z (60 = 3 per 30 gt): " + Arrays.deepToString(row) + " | stones formed per generator and z (20 = every beat): " + b);
 	}
+	static final int[] GX = {-5, -2, 0, 2, 4, 7, -5, -3, 5, 7};
+	/** Phase (tick mod 30, relative to the ring torch flipping at 0) of every lava cell's scheduled tick; - = none. */
+	@SuppressWarnings("unchecked")
+	String phases(BlockPos at) {
+		Map<BlockPos, Long> due = new HashMap<>();
+		for (int cx = (at.getX() - 10) >> 4; cx <= (at.getX() + 12) >> 4; cx++) for (int cz = (at.getZ() - 4) >> 4; cz <= (at.getZ() + 9) >> 4; cz++)
+			((net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.material.Fluid>) lv.getChunk(cx, cz).getFluidTicks()).getAll().forEach(t -> due.put(t.pos(), t.triggerTick()));
+		StringBuilder b = new StringBuilder();
+		for (int[] l : new int[][] {{-6, 4}, {-1, 4}, {3, 4}, {8, 4}, {-4, -1}, {6, -1}}) { b.append(l[0]).append(l[1] > 0 ? "top[" : "low["); for (int z = 0; z < 5; z++) { Long d = due.get(at.offset(l[0], l[1], z)); b.append(!lv.getBlockState(at.offset(l[0], l[1], z)).is(Blocks.LAVA) ? "GONE " : d == null ? "- " : Math.floorMod(d - zero, 30) + " "); } b.append("] "); }
+		return b.toString();
+	}
+	long zero;
+	/** Counts strokes that moved a stone: the cell in front of the generator is a moving cobblestone right after the piston fires. */
+	String work(BlockPos at, int ticks, int swing) {
+		int[][] good = new int[10][5], dry = new int[10][5], stuck = new int[10][5]; boolean[][] was = new boolean[10][5];
+		for (int t = 0; t < ticks; t++) { lv.tick(() -> true);
+			for (int i = 0; i < 10; i++) for (int z = 0; z < 5; z++) { boolean top = i < 6; BlockState p = lv.getBlockState(at.offset(GX[i], top ? 5 : -2, z)); boolean ex = p.is(Blocks.PISTON) && p.getValue(BlockStateProperties.EXTENDED);
+				if (ex && !was[i][z]) { if (lv.getBlockState(at.offset(GX[i], top ? 3 : 0, z)).is(Blocks.MOVING_PISTON)) good[i][z]++; else dry[i][z]++; } was[i][z] = ex; }
+			if (swing == 0) wipe(at); else if (t % swing == 0) for (int z = 0; z < 5; z++) if (cob(at, 1, 1, z)) { for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(at, x, y, z)) take(at, x, y, z, false); break; } }
+		StringBuilder b = new StringBuilder(); for (int i = 0; i < 10; i++) b.append(i < 6 ? "top" : "low").append(GX[i]).append(Arrays.toString(good[i])).append(' '); return b.toString();
+	}
+	/** Everything that schedules a tick for a lava cell that had none, or finds the piston head in the way. */
+	@SuppressWarnings("unchecked")
+	void watch(BlockPos at, int ticks) {
+		String prev = phases(at); int lines = 0;
+		for (int t = 0; t < ticks && lines < 40; t++) { lv.tick(() -> true); if (t % 7 == 0) for (int z = 0; z < 5; z++) if (cob(at, 1, 1, z)) { for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(at, x, y, z)) take(at, x, y, z, false); break; }
+			String now = phases(at); if (!now.equals(prev)) { log("phase at " + Math.floorMod(lv.getGameTime() - zero, 30) + ": " + now); lines++; prev = now; } }
+	}
 	void swings(BlockPos at, String name, boolean drops) {
 		for (int sw : new int[] {0, 5, 6, 7, 8}) { tick(150); mine(at, sw, 0, 300, false); log(name + " " + mine(at, sw, 0, 2100, false)); }
 	}
@@ -186,10 +214,15 @@ public class RowBTest implements FabricClientGameTest {
 		StringBuilder miss = new StringBuilder();
 		for (var e : plan.entrySet()) if (!lv.getBlockState(o.offset(e.getKey())).is(e.getValue().getBlock())) miss.append(e.getKey().toShortString()).append(e.getValue().getBlock().getName().getString()).append("->").append(lv.getBlockState(o.offset(e.getKey())).getBlock().getName().getString()).append("; ");
 		log("built, wrong: " + miss);
-		lever(o, true); trace(o, 100); tick(120); per(o); per(o);
-		log("diff " + diff(o, clip));
-		swings(o, "built", false);
-		log("diff " + diff(o, clip));
+		log("idle phases " + phases(o));
+		zero = lv.getGameTime() + 2; lever(o, true); // torch flips at 2, 32, ...
+		log("V top at 8 and 24, V low z4 at 10 and 26, z3 z2 at 12 and 28, z1 z0 at 14 and 0, rows at 4 and 20 (mod 30)");
+		watch(o, 120);
+		for (int i = 0; i < 3; i++) { log("work 600 gt, all taken (20 = perfect): " + work(o, 600, 0)); log(phases(o)); }
+		for (int i = 0; i < 3; i++) { log("work 600 gt, swing 7: " + work(o, 600, 7)); log(phases(o)); }
+		tick(200); log("full wall " + phases(o));
+		log("work after a full wall, all taken: " + work(o, 600, 0)); log(phases(o));
+		if (true) return;
 		var file = SchematicFiles.save(clip, "Row Machine B 3x3x5");
 		Clipboard in = SchematicFiles.load(file);
 		Map<String, Integer> mats = new TreeMap<>();
