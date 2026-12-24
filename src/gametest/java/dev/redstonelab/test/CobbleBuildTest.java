@@ -40,24 +40,24 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	void solid(BlockPos q) { if (lv.getBlockState(q).isAir()) set(q, Blocks.SMOOTH_STONE); }
 
 	void clear(BlockPos c) {
-		for (int x = -19; x <= 21; x++) for (int y = -4; y <= 6; y++) for (int z = -6; z <= 14; z++) lv.setBlock(c.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
+		for (int x = -19; x <= 21; x++) for (int y = -4; y <= 6; y++) for (int z = -6; z <= 15; z++) lv.setBlock(c.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2 | 16);
 	}
 
 	void build() {
 		clear(o);
 		// clock first, held off by its lever
-		BlockPos k = o.offset(0, 0, 11);
+		BlockPos k = o.offset(0, 0, 12);
 		set(k, Blocks.SMOOTH_STONE);
-		base(o.offset(0, 1, 11));
+		base(o.offset(0, 1, 12));
 		set(k.above(), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR).setValue(BlockStateProperties.POWERED, true));
 		set(k.east(), Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(BlockStateProperties.LIT, false));
-		dust(o.offset(1, 0, 12));
-		for (int x = 1; x >= -2; x--) dust(o.offset(x, 0, 13));
+		dust(o.offset(1, 0, 13));
+		for (int x = 1; x >= -2; x--) dust(o.offset(x, 0, 14));
+		dust(o.offset(-2, 0, 13));
 		dust(o.offset(-2, 0, 12));
-		dust(o.offset(-2, 0, 11));
-		rep(o.offset(-1, 0, 11), Direction.EAST, 4);
-		set(o.offset(1, 0, 10), Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
-		dust(o.offset(1, 0, 9));
+		rep(o.offset(-1, 0, 12), Direction.EAST, 4);
+		set(o.offset(1, 0, 11), Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH));
+		dust(o.offset(1, 0, 10));
 
 		for (int x = 0; x < 3; x++) for (int z = -1; z < 5; z++) {
 			set(o.offset(x, -2, z), Blocks.BARREL);
@@ -103,11 +103,12 @@ public class CobbleBuildTest implements FabricClientGameTest {
 			}
 			// feed: the back line runs out to the top deck first, then back in to the middle and bottom decks. A lower deck's
 			// dust updates the lava above it, so each deck must already be in step before the next one starts.
-			for (int d = -1; d <= 5; d++) dust(p(s, d, 0, 9));
-			rep(p(s, 6, 0, 9), in.getOpposite(), 1);
-			for (int d = 7; d <= 10; d++) dust(p(s, d, 0, 9));
-			dust(p(s, 11, 1, 9)); dust(p(s, 12, 2, 9)); dust(p(s, 13, 2, 9));
-			rep(p(s, 14, 2, 9), in.getOpposite(), 1);
+			for (int d = -1; d <= 5; d++) dust(p(s, d, 0, 10));
+			rep(p(s, 6, 0, 10), in.getOpposite(), 1);
+			for (int d = 7; d <= 10; d++) dust(p(s, d, 0, 10));
+			dust(p(s, 11, 1, 10)); dust(p(s, 12, 2, 10)); dust(p(s, 13, 2, 10));
+			rep(p(s, 14, 2, 10), in.getOpposite(), 1);
+			dust(p(s, 15, 2, 10));
 			dust(p(s, 15, 2, 9));
 			for (int d = 14; d >= 12; d--) rep(p(s, d, 2, 8), in, 2);
 			dust(p(s, 11, 2, 8));
@@ -118,7 +119,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 
 	void tick(int n) { for (int i = 0; i < n; i++) lv.tick(() -> true); }
 	void lever(BlockPos at, boolean run) {
-		BlockPos l = at.offset(0, 1, 11);
+		BlockPos l = at.offset(0, 1, 12);
 		set(l, lv.getBlockState(l).setValue(BlockStateProperties.POWERED, !run));
 		lv.updateNeighborsAt(l.below(), Blocks.LEVER);
 	}
@@ -184,14 +185,14 @@ public class CobbleBuildTest implements FabricClientGameTest {
 	void all() throws Exception {
 		build();
 		tick(200);
-		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 4, 13);
+		BlockPos min = new BlockPos(-17, -2, -2), max = new BlockPos(19, 4, 14);
 		Clipboard clip = Clipboard.copy(lv, o.offset(min), o.offset(max));
 		log("size " + clip.sizeX() + "x" + clip.sizeY() + "x" + clip.sizeZ() + " blocks " + clip.blockCount());
 		lever(o, true);
 		StringBuilder tr = new StringBuilder();
 		for (int i = 0; i < 45; i++) {
-			tr.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
-				.append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 9)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, -1, 1)).is(Blocks.PISTON_HEAD) ? "L" : "l").append(" ");
+			tr.append(lv.getBlockState(o.offset(1, 0, 12)).getValue(BlockStateProperties.LIT) ? "T" : "t").append(lv.getBlockState(o.offset(-1, 0, 12)).getValue(BlockStateProperties.POWERED) ? "R" : "r")
+				.append(lv.getBlockState(o.offset(1, 0, 11)).getValue(BlockStateProperties.POWERED) ? "O" : "o").append(lv.getBlockState(o.offset(1, 0, 10)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 7, 0, 1)).getValue(BlockStateProperties.POWER)).append("/").append(lv.getBlockState(p(0, 3, -1, 1)).is(Blocks.PISTON_HEAD) ? "L" : "l").append(" ");
 			tick(1);
 		}
 		lever(o, false); tick(150); lever(o, true);
@@ -209,7 +210,7 @@ public class CobbleBuildTest implements FabricClientGameTest {
 			}
 		}
 		ev.forEach((k, v) -> log("start " + k + (lv.getBlockState(p(k.charAt(1) - '0', deck(k.charAt(3) - '0'), k.charAt(3) - '0', Integer.parseInt(k.substring(5)))).is(Blocks.LAVA) ? " LAVA " : " gen ") + v));
-		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 11)));
+		log("trace " + tr + " lever " + lv.getBlockState(o.offset(0, 1, 12)));
 		lever(o, false); tick(150); lever(o, true); tick(100);
 		String[] when = {"idle 100", "mining 30", "mining 120", "mining 240"};
 		log("lava slots " + when[0] + " " + slots());
