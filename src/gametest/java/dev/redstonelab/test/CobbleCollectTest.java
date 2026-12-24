@@ -32,7 +32,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 
 	final class Rig {
 		final V v; final BlockPos b;
-		long mined, picked, stored0, loose0; int[] hist = new int[10]; int[] deep = new int[5];
+		long mined, picked, stored0, box0, loose0; int[] hist = new int[10]; int[] deep = new int[5];
 		Rig(V v, BlockPos b) { this.v = v; this.b = b; }
 		void put(int x, int y, int z, BlockState s) { lv.setBlock(b.offset(x, y, z), s, 3); }
 		void put(int x, int y, int z, Block s) { put(x, y, z, s.defaultBlockState()); }
@@ -44,15 +44,16 @@ public class CobbleCollectTest implements FabricClientGameTest {
 				put(s == 0 ? -2 : 4, y, z, Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, s == 0 ? Direction.EAST : Direction.WEST));
 			}
 			for (int y = 0; y < 3; y++) for (int x = -1; x < 4; x++) for (int z = 0; z < 5; z++) put(x, y, z, Blocks.COBBLESTONE);
-			for (int y = 0; y < 3; y++) for (int x = -1; x < 4; x++) put(x, y, 5, Blocks.GLASS);
+			if (!v.is("noback")) for (int y = 0; y < 3; y++) for (int x = -1; x < 4; x++) put(x, y, 5, Blocks.GLASS);
 			for (int z = 0; z < 5; z++) { if (!v.is("leakHigh")) { put(-1, 3, z, Blocks.GLASS); put(3, 3, z, Blocks.GLASS); } if (!v.is("leakLow")) { put(-1, -1, z, Blocks.GLASS); put(3, -1, z, Blocks.GLASS); } }
 			if (!v.is("noroof")) for (int x = 0; x < 3; x++) for (int z = 0; z < 5; z++) put(x, 3, z, Blocks.GLASS);
-			for (int y = 0; y < 3; y++) { put(-1, y, -1, Blocks.GLASS); put(3, y, -1, Blocks.GLASS); }
+			if (!v.is("nocheeks")) for (int y = 0; y < 3; y++) { put(-1, y, -1, Blocks.GLASS); put(3, y, -1, Blocks.GLASS); }
 			for (int y = 0; y < v.fence; y++) {
 				for (int z = -v.front; z < 0; z++) { put(-1, y, z, Blocks.GLASS); put(3, y, z, Blocks.GLASS); }
 			}
 			if (v.fence > 0) for (int x = -1; x < 4; x++) put(x, 0, -v.front - 1, Blocks.GLASS);
 			collector(CobbleCollectTest.this.lv, b, v);
+			if (v.is("deep")) for (int x = 0; x < 3; x += 2) for (int z = -v.front; z < 5; z++) { var c = (net.minecraft.world.Container) lv.getBlockEntity(b.offset(x, -2, z)); for (int i = 0; i < c.getContainerSize(); i++) c.setItem(i, new net.minecraft.world.item.ItemStack(Blocks.COBBLESTONE, 64)); }
 		}
 
 		void step(int t) {
@@ -87,12 +88,18 @@ public class CobbleCollectTest implements FabricClientGameTest {
 			}
 			return m.toString();
 		}
+		String stuck() { // items lying below y -0.3: cell, height, age
+			Map<String, long[]> m = new TreeMap<>();
+			for (ItemEntity e : items()) { double y = e.getY() - b.getY(); if (y > -0.3 || y < -4) continue;
+				long[] a = m.computeIfAbsent(BlockPos.containing(e.getX(), e.getY(), e.getZ()).subtract(b).toShortString() + String.format(Locale.ROOT, " y%.2f", y), k -> new long[3]); a[0] += e.getItem().getCount(); a[1]++; a[2] = Math.max(a[2], e.tickCount); }
+			StringBuilder t = new StringBuilder(); m.forEach((k, a) -> t.append(k).append(" n").append(a[0]).append("/").append(a[1]).append(" age").append(a[2]).append("; ")); return t.substring(0, Math.min(560, t.length()));
+		}
 		long[] count(boolean clear) { // barrels, hoppers
 			long[] n = new long[2];
 			for (int x = -4; x <= 6; x++) for (int y = -5; y <= 4; y++) for (int z = -FRONT; z <= 7; z++) if (lv.getBlockEntity(b.offset(x, y, z)) instanceof net.minecraft.world.Container c) {
 				boolean h = lv.getBlockState(b.offset(x, y, z)).is(Blocks.HOPPER);
 				for (int i = 0; i < c.getContainerSize(); i++) n[h ? 1 : 0] += c.getItem(i).getCount();
-				if (clear && !h) c.clearContent();
+				if (clear && !h && !(v.is("deep") && y > -4)) c.clearContent();
 			}
 			return n;
 		}
@@ -103,9 +110,9 @@ public class CobbleCollectTest implements FabricClientGameTest {
 				s.append(n).append(x < 2 ? "," : " "); } } }
 			return s.toString();
 		}
-		void reset() { mined = picked = 0; hist = new int[10]; deep = new int[5]; count(true); stored0 = count(false)[1]; loose0 = loose(); }
+		void reset() { mined = picked = 0; hist = new int[10]; deep = new int[5]; count(true); long[] c0 = count(false); stored0 = c0[1]; box0 = c0[0]; loose0 = loose(); }
 		String report(String mode) {
-			long[] c = count(false); long l = loose(), got = c[0] + c[1] - stored0, lost = mined + loose0 - l - got - picked;
+			long[] c = count(false); c[0] -= box0; long l = loose(), got = c[0] + c[1] - stored0, lost = mined + loose0 - l - got - picked;
 			return String.format(Locale.ROOT, "%s [%s] mined %d full9 %.1f%% containers %.1f%% (barrels %d, hoppers %+d) player %.1f%% loose %d->%d lost %d (%.1f%%) at %s | swings per z %s | %s", mode, v.name, mined, 100.0 * hist[9] / Arrays.stream(hist).sum(), 100.0 * got / mined, c[0], c[1] - stored0, 100.0 * picked / mined, loose0, l, lost, 100.0 * lost / mined, where(), Arrays.toString(deep), map());
 		}
 	}
@@ -117,6 +124,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 		int src = v.is("water1") ? -1 : v.is("water2") ? -2 : 0; // z of the water sources, 0 = dry
 		int top = src < 0 ? -2 : -1;
 		BlockState glass = Blocks.GLASS.defaultBlockState();
+		if (v.is("side")) { sideChests(lv, b, v.front, v.is("deep"), v.is("flip")); return; }
 		for (int z = -v.front; z < 5; z++) for (int x = 0; x < 3; x++) {
 			boolean split = v.is("split") && x == 1;
 			Direction out = split ? (z % 2 == 0 ? Direction.WEST : Direction.EAST) : Direction.DOWN;
@@ -140,19 +148,44 @@ public class CobbleCollectTest implements FabricClientGameTest {
 		if (v.is("dry")) for (int z = -3; z < src; z++) for (int x = -1; x < 4; x++) lv.setBlock(b.offset(x, -1, z), glass, 3);
 	}
 
+	static BlockState chest(Direction facing, ChestType t) { return Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.CHEST_TYPE, t); }
+
+	/**
+	 * Best layout. y -1: hoppers under every wall cell (z 0..4) and {@code front} rows before it. Side ones empty down into double chests at y -2.
+	 * Middle ones push sideways into a side hopper AND are emptied by a second hopper below, which pushes into the chest on the other side: two outlets each.
+	 * deep = the same again for storage: hoppers at y -3 under the chests, chests at y -4.
+	 */
+	static void sideChests(ServerLevel lv, BlockPos b, int front, boolean deep, boolean flip) {
+		int fl = 2 | 16, n = 5 + front;
+		for (int z = -front; z < 5; z++) {
+			Direction a = (Math.floorMod(z, 2) == 0) != flip ? Direction.WEST : Direction.EAST;
+			for (int x = 0; x < 3; x += 2) {
+				int i = z + front; // chests pair up along z from the front
+				boolean first = i % 2 == 0, single = first && i == n - 1;
+				ChestType t = single ? ChestType.SINGLE : first ? ChestType.LEFT : ChestType.RIGHT;
+				for (int k = 0; k < (deep ? 2 : 1); k++) {
+					lv.setBlock(b.offset(x, -2 - 2 * k, z), chest(Direction.EAST, t), fl);
+					lv.setBlock(b.offset(x, -1 - 2 * k, z), hop(Direction.DOWN), 3);
+				}
+			}
+			lv.setBlock(b.offset(1, -1, z), hop(a), 3);
+			if (z >= 0) lv.setBlock(b.offset(1, -2, z), hop(a.getOpposite()), 3); // in front one outlet is enough
+		}
+	}
+
 	static final V[] RUN = {
-		new V("M1 split, front 1",              1, 0, 7, "split"),
-		new V("M2 split, front 2, fence",       2, 1, 7, "split"),
-		new V("M3 M1 feed cells open low+high", 1, 0, 7, "split leakLow leakHigh"),
-		new V("M4 M1 at 6 gt",                  1, 0, 6, "split"),
-		new V("N1 water from z-2, front 1",     1, 1, 7, "water2"),
-		new V("P1 water from z-1",              0, 0, 7, "water1 dry"),
-		new V("P2 P1 no roof",                  0, 0, 7, "water1 dry noroof"),
-		new V("P3 P1 feed cells open high",     0, 0, 7, "water1 dry leakHigh"),
-		new V("P4 P1 double chests",            0, 0, 7, "water1 dry chest"),
-		new V("P5 P1 11 outlets",               0, 0, 7, "water1 dry few"),
-		new V("P6 P1 at 6 gt",                  0, 0, 6, "water1 dry"),
-		new V("P7 P1 feed cells open low",      0, 0, 7, "water1 dry leakLow"),
+		new V("S1 side chests, front 1",   1, 0, 7, "side"),
+		new V("S2 S1 front 2",             2, 0, 7, "side"),
+		new V("S3 S1 front 0",             0, 0, 7, "side"),
+		new V("S4 S1 no roof",             1, 0, 7, "side noroof"),
+		new V("S5 S1 feed cells open",     1, 0, 7, "side leakLow leakHigh"),
+		new V("S6 S1 no cheeks",           1, 0, 7, "side nocheeks"),
+		new V("S7 S1 at 6 gt",             1, 0, 6, "side"),
+		new V("S8 S1 at 8 gt",             1, 0, 8, "side"),
+		new V("S9 S1 flipped",             1, 0, 7, "side flip"),
+		new V("S10 S1 chests full, deep",  1, 0, 7, "side deep"),
+		new V("S11 S1 no back wall",       1, 0, 7, "side noback"),
+		new V("M1 again",                  1, 0, 7, "split"),
 	};
 	final List<Rig> rigs = new ArrayList<>();
 	int now = 0;
@@ -174,7 +207,7 @@ public class CobbleCollectTest implements FabricClientGameTest {
 			for (int part = 1; part <= 2; part++) {
 				run(6300, true, mode == 1);
 				if (part == 1) { StringBuilder h = new StringBuilder(); for (Rig r : rigs) h.append(r.v.name.split(" ")[0]).append("=").append(r.loose()).append(" "); log("loose at half time " + h); }
-				if (part == 2) for (Rig r : rigs) log(r.report(mode == 0 ? "NOBODY" : "PLAYER"));
+				if (part == 2) for (Rig r : rigs) { log(r.report(mode == 0 ? "NOBODY" : "PLAYER")); if (mode == 0) log("  stuck " + r.stuck()); }
 			}
 			if (mode == 0) for (Rig r : rigs) { StringBuilder wet = new StringBuilder(); for (BlockPos q : BlockPos.betweenClosed(r.b.offset(-6, -9, -12), r.b.offset(8, 6, 10))) { BlockPos d = q.subtract(r.b); if (!lv.getFluidState(q).isEmpty() && !(d.getY() == -1 && d.getX() >= 0 && d.getX() < 3)) wet.append(d.toShortString()).append("; "); } if (wet.length() > 0) log("WET outside the channel: " + r.v.name + " " + wet.substring(0, Math.min(200, wet.length()))); }
 		}
