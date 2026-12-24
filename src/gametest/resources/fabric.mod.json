@@ -5,6 +5,6 @@
 	"name": "Redstone Lab tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.redstonelab.test.CobbleBuildTest"]
+		"fabric-client-gametest": ["dev.redstonelab.test.CobbleCoreTest"]
 	}
 }
