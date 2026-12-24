@@ -40,9 +40,9 @@ public class CobbleGameTest implements FabricClientGameTest {
 	void layout() {
 		spots.clear(); gens.clear();
 		if (sides) for (int s = 0; s < 2; s++) for (int y = 0; y <= 3; y++) for (int z = -1; z <= 5; z++)
-			if (!sideGen(s, y, z) && (sideGen(s, y - 1, z) || sideGen(s, y, z - 1) || sideGen(s, y, z + 1))) spots.add(new Spot(p(s, 2, y, z), p(s, 3, y, z), p(s, 4, y, z), "S" + s + ":" + y + "," + z));
+			if (!sideGen(s, y, z) && (sideGen(s, y - 1, z) || sideGen(s, y, z - 1) || sideGen(s, y, z + 1))) spots.add(new Spot(p(s, 2, y, z), p(s, 3, y, z), p(s, 5, y, z), "S" + s + ":" + y + "," + z));
 		if (top) for (int x = -1; x <= 3; x++) for (int z = -1; z <= 5; z++)
-			if (!topGen(x, z) && (topGen(x - 1, z) || topGen(x + 1, z) || topGen(x, z - 1) || topGen(x, z + 1))) spots.add(new Spot(o.offset(x, 4, z), o.offset(x, 5, z), o.offset(x, 6, z), "T:" + x + "," + z));
+			if (!topGen(x, z) && (topGen(x - 1, z) || topGen(x + 1, z) || topGen(x, z - 1) || topGen(x, z + 1))) spots.add(new Spot(o.offset(x, 4, z), o.offset(x, 5, z), o.offset(x, 7, z), "T:" + x + "," + z));
 	}
 
 	void defaults(int rot) {
@@ -83,6 +83,13 @@ public class CobbleGameTest implements FabricClientGameTest {
 			set(o.offset(x, 5, z), st(Blocks.PISTON).setValue(BlockStateProperties.FACING, Direction.DOWN));
 		}
 		for (Spot q : spots) set(q.lamp, st(Blocks.REDSTONE_LAMP));
+		for (Spot q : spots) if (q.name.startsWith("T")) set(q.lamp.above(), st(Blocks.REDSTONE_WIRE));
+		else {
+			boolean left = q.name.startsWith("S0");
+			BlockPos r = left ? q.lamp.west() : q.lamp.east();
+			set(r.below(), st(Blocks.SMOOTH_STONE));
+			set(r, st(Blocks.REPEATER).setValue(BlockStateProperties.HORIZONTAL_FACING, left ? Direction.WEST : Direction.EAST));
+		}
 		for (Spot q : spots) if (kind.get(q.name) == 3) set(q.pos, WATER);
 		for (Spot q : spots) if (kind.get(q.name) != 3) set(q.pos, st(Blocks.LAVA));
 	}
