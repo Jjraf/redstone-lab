@@ -269,7 +269,7 @@ public class RowBTest implements FabricClientGameTest {
 			srv.runCommand("time set noon");
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
 			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 9, 6); try { all(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
-			String[] views = {"1.5 0.5 -5 0 5 front", "-13 12 -9 -45 35 left", "15 9 15 135 25 back", "-12 8 15 -135 25 backleft"};
+			String[] views = {"1.5 0.5 -5 0 5 front", "-11 11 -10 -40 32 left", "15 9 16 135 25 back", "1.5 5 -13 0 20 full"};
 			for (String v : views) {
 				String[] a = v.split(" ");
 				srv.runCommand("execute as @a run tp @s " + (o.getX() + Double.parseDouble(a[0])) + " " + (o.getY() + Double.parseDouble(a[1])) + " " + (o.getZ() + Double.parseDouble(a[2])) + " " + a[3] + " " + a[4]);
