@@ -22,19 +22,18 @@ public class FinalCTest extends RowCTest {
 		for (int pass = 0; pass < 2; pass++) for (Clipboard.Entry e : c.entries()) if (late(e.state()) == (pass == 1)) lv.setBlock(o.offset(MIN).offset(e.offset()), e.state(), 2 | 16);
 		tick(100); log("size " + c.sizeX() + "x" + c.sizeY() + "x" + c.sizeZ() + " blocks " + c.blockCount() + " pasted: " + diff(o, c));
 		zero = lv.getGameTime() + 2; lever(o, true); tick(200);
-		mine(o, 7, 0, 300, false);
-		for (int i = 0; i < 5; i++) log("LONG 7 gt part " + i + " " + mine(o, 7, 0, 4200, false));
-		items().forEach(ItemEntity::discard); boxes(o, true); mine(o, 7, 0, 3000, true); boxes(o, true);
-		for (int i = 0; i < 2; i++) { banked = 0; long l0 = loose(); String m = mine(o, 7, 0, 6000, true); banked += boxes(o, true); log("DROPS " + m + " | containers " + banked + " = " + 100 * banked / Math.max(1, last) + "% loose " + l0 + " -> " + loose()); }
-		Map<String, Integer> where = new TreeMap<>(); for (var e : items()) { BlockPos w = e.blockPosition().subtract(o); where.merge("y" + w.getY() + " x" + w.getX(), e.getItem().getCount(), Integer::sum); } log("loose at " + where);
-		items().forEach(ItemEntity::discard);
-		// waits: how long a stone sits in a generator, in a feed cell, and how long a feed cell stays empty
-		int[][] gen = {{-5,4},{-2,4},{0,4},{2,4},{4,4},{7,4},{-5,-1},{-3,-1},{5,-1},{7,-1}}, feed = {{-2,2},{4,2},{-3,1},{5,1},{-5,0},{7,0}};
-		mine(o, 0, 0, 300, false);
-		for (int[][] set : new int[][][] {gen, feed}) { StringBuilder b = new StringBuilder(); int[] full = new int[set.length], empty = new int[set.length], move = new int[set.length];
-			for (int t = 0; t < 300; t++) { tick(1); wipe(o); for (int i = 0; i < set.length; i++) for (int z = 0; z < 5; z++) { char k = ch(o.offset(set[i][0], set[i][1], z)); if (k == 'c') full[i]++; else if (k == '.') empty[i]++; else move[i]++; } }
-			for (int i = 0; i < set.length; i++) b.append(set[i][0]).append(',').append(set[i][1]).append(" waiting ").append(full[i] / 50.0).append(" moving ").append(move[i] / 50.0).append(" empty ").append(empty[i] / 50.0).append(" | ");
-			log((set == gen ? "GEN" : "FEED") + " ticks per 30: " + b); }
-		tick(300); lever(o, false); tick(200); log("afterwards: " + diff(o, c));
+		stuck(4000, 7, "run 7"); stuck(2000, 6, "run 6"); stuck(1000, 0, "run all"); stuck(600, 99999, "idle");
+		StringBuilder off = new StringBuilder();
+		for (int i = 0; i < 24; i++) { stuck(100 + i, i % 2 == 0 ? 7 : 99999, "before off"); lever(o, false); tick(60); int n = 0; StringBuilder w = new StringBuilder(); for (int k = 0; k < P.length; k++) for (int z = 0; z < 5; z++) if (ch(o.offset(P[k][0], P[k][1], z)) != 'R') { n++; w.append(PN[k]).append("z").append(z).append(lv.hasNeighborSignal(o.offset(P[k][0], P[k][1], z)) ? "+ " : "- "); }
+			off.append(i).append(":").append(n).append(" "); if (n > 0 && i < 12) { log("OFF " + i + " extended " + w); picture(o, 0); } lever(o, true); tick(100); }
+		log("OFF counts " + off);
+	}
+	int lines = 0;
+	void stuck(int ticks, int swing, String name) {
+		int[][] age = new int[P.length][5]; int bad = 0;
+		for (int t = 0; t < ticks; t++) { lv.tick(() -> true);
+			for (int k = 0; k < P.length; k++) for (int z = 0; z < 5; z++) { BlockPos b = o.offset(P[k][0], P[k][1], z); if (ch(b) == 'E') { if (++age[k][z] == 9) { bad++; if (lines++ < 14) { log("STUCK " + name + " t" + t + " phase " + Math.floorMod(lv.getGameTime() - zero, 30) + " " + PN[k] + " z" + z + " signal " + lv.hasNeighborSignal(b)); picture(o, z); } } } else age[k][z] = 0; }
+			if (swing == 0) wipe(o); else if (t % swing == 0) for (int z = 0; z < 5; z++) if (cob(o, 1, 1, z)) { for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) if (cob(o, x, y, z)) take(o, x, y, z, false); break; } }
+		if (!name.startsWith("before") || bad > 0) log("STUCK COUNT " + name + ": " + bad);
 	}
 }
