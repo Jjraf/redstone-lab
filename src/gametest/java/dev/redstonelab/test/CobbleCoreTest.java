@@ -159,6 +159,20 @@ public class CobbleCoreTest implements FabricClientGameTest {
 
 	boolean refill = true;
 
+	boolean player = false; long picked = 0;
+
+	/** What a player standing against the wall would pick up. */
+	void pickup(BlockPos at) {
+		var box = new net.minecraft.world.phys.AABB(at.getX() + 0.2, at.getY() - 0.5, at.getZ() - 1.6, at.getX() + 2.8, at.getY() + 2.3, at.getZ() + 1.0);
+		for (var e : lv.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) if (e.tickCount > 10) { picked += e.getItem().getCount(); e.discard(); }
+	}
+	long stored(BlockPos at) {
+		long n = 0;
+		for (int x = -1; x <= 3; x++) for (int z = -1; z < 5; z++) if (lv.getBlockEntity(at.offset(x, -1, z)) instanceof net.minecraft.world.Container c) { for (int i = 0; i < c.getContainerSize(); i++) n += c.getItem(i).getCount(); if (x == -1 || x == 3) c.clearContent(); }
+		return n;
+	}
+	long loose() { long n = 0; for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity ie) n += ie.getItem().getCount(); return n; }
+
 	String measure(BlockPos at, int swing, int pause, int ticks, boolean drops) {
 		if (refill) tick(150); // stop mining, let the wall fill, then switch off
 		lever(at, false); tick(150);
@@ -166,6 +180,7 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		int mined = 0, warm = 300; int[] hist = new int[10];
 		for (int t = 0; t < warm + pause + ticks; t++) {
 			lv.tick(() -> true);
+			if (player && t % 2 == 0) pickup(at);
 			if (t >= warm && t < warm + pause) continue;
 			if ((t + phase) % Math.max(swing, 1) == 0) for (int z = 0; z < 5; z++) {
 				if (swing > 0 && !cob(at, 1, 1, z)) continue;
@@ -259,28 +274,17 @@ public class CobbleCoreTest implements FabricClientGameTest {
 		log("entities " + near.substring(0, Math.min(400, near.length())));
 		tick(200);
 		log("pasted, idle: " + diff(q, in, min));
-		for (int sw : new int[] {0, 5, 6, 7, 8}) {
-			StringBuilder res = new StringBuilder(); long sum = 0; int n = 0;
-			for (phase = 0; phase < Math.max(1, sw); phase += 2) { String m = measure(q, sw, 0, 1400, false); long v = Long.parseLong(m.replaceAll(".*= (\\d+)/h.*", "$1")); res.append(v).append(" "); sum += v; n++; if (sw == 7) res.append(m.replaceAll(".*sizes (\\[.*?\\]).*", "$1")).append(" "); }
-			log("AVG swing " + sw + ": " + sum / n + "/h from " + res);
+		for (int mode = 0; mode < 2; mode++) {
+			player = mode == 1;
+			for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard();
+			tick(1); stored(q);
+			for (int part = 0; part < 6; part++) {
+				picked = 0; long l0 = loose();
+				String m = measure(q, 7, 0, 3000, true);
+				log((player ? "with a player " : "hoppers only ") + "part " + part + ": " + m.replaceAll(" sizes.*", "") + " | barrels +" + stored(q) + " player +" + picked + " loose " + l0 + " -> " + loose());
+			}
 		}
-		phase = 0;
-		for (int pause : new int[] {60, 405}) log("pasted: " + measure(q, 7, pause, 2000, false));
-		refill = false;
-		log("switched off half empty: " + measure(q, 7, 0, 3000, false));
-		log("switched off half empty again: " + measure(q, 7, 0, 3000, false));
-		refill = true;
-		log("pasted with drops: " + measure(q, 7, 0, 6000, true));
-		int inBarrels = 0, inHoppers = 0;
-		for (int x = -1; x <= 3; x++) for (int z = -1; z < 5; z++) for (int y = -1; y < 0; y++)
-			if (lv.getBlockEntity(q.offset(x, y, z)) instanceof net.minecraft.world.Container c) for (int i = 0; i < c.getContainerSize(); i++) { if (x == -1 || x == 3) inBarrels += c.getItem(i).getCount(); else inHoppers += c.getItem(i).getCount(); }
-		int loose = 0, front = 0;
-		for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity ie) { loose += ie.getItem().getCount(); if (ie.getZ() < q.getZ()) front += ie.getItem().getCount(); }
-		Map<String, Integer> where = new TreeMap<>();
-		for (var e : lv.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity ie) { BlockPos w = ie.blockPosition().subtract(q); where.merge("y" + w.getY() + " z" + w.getZ() + " x" + w.getX(), ie.getItem().getCount(), Integer::sum); }
-		log("loose at " + where);
-		log("barrels " + inBarrels + " hoppers " + inHoppers + " loose " + loose + " (in front " + front + ")");
-		lever(q, false); tick(200);
+		lever(q, false); tick(200); clear(q);
 		log("after running: " + diff(q, in, min));
 	}
 
@@ -295,7 +299,7 @@ public class CobbleCoreTest implements FabricClientGameTest {
 			srv.runCommand("time set noon");
 			BlockPos feet = context.computeOnClient(mc -> mc.player.blockPosition());
 			srv.runOnServer(s -> { lv = s.overworld(); o = feet.offset(-1, 9, 6); try { all(); } catch (Throwable e) { log("ERR " + e); e.printStackTrace(System.out); } });
-			String[] views = {"1.5 22 -5 0 5 front", "-13 34 -11 -45 35 left", "14 32 17 135 30 back"};
+			String[] views = {"1.5 0.5 -5 0 5 front", "-13 12 -11 -45 35 left", "14 8 17 135 25 back"};
 			for (String v : views) {
 				String[] a = v.split(" ");
 				srv.runCommand("execute as @a run tp @s " + (o.getX() + Double.parseDouble(a[0])) + " " + (o.getY() + Double.parseDouble(a[1])) + " " + (o.getZ() + Double.parseDouble(a[2])) + " " + a[3] + " " + a[4]);
