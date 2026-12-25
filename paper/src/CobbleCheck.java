@@ -15,7 +15,7 @@ public class CobbleCheck extends JavaPlugin {
   void begin() throws Exception {
     tag = System.getProperty("cc.tag", "?"); w = Bukkit.getWorlds().get(0);
     log(Bukkit.getVersion());
-    for (int cx = -2; cx <= 4; cx++) for (int cz = -2; cz <= 4; cz++) w.addPluginChunkTicket(cx, cz, this);
+    for (int cx = -2; cx <= 4; cx++) for (int cz = -2; cz <= 4; cz++) { w.addPluginChunkTicket(cx, cz, this); w.setChunkForceLoaded(cx, cz, true); }
     for (String l : Files.readAllLines(Path.of(System.getProperty("cc.build")))) plan.add(l.split(" ", 4));
     for (String[] p : plan) at(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])).setBlockData(Bukkit.createBlockData(p[3]), false);
     diff("pasted");
@@ -39,6 +39,7 @@ public class CobbleCheck extends JavaPlugin {
       if (s.swing >= 0) log(s.name + ": " + mined + " in " + s.ticks + " gt = " + mined * 72000 / s.ticks + "/h, full 9s " + (cuts == 0 ? 0 : 100 * full / cuts) + "% " + (s.swing > 0 ? Arrays.toString(hist) + " nothing " + none : "") + (s.drops ? " | stored " + stored + " = " + 100 * stored / Math.max(1, mined) + "%" : ""));
       int lava = 0; for (String[] p : plan) if (p[3].contains("lava") && at(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])).getType() == Material.LAVA) lava++;
       if (s.swing >= 0 && lava != 30) log("LAVA LEFT " + lava);
+      if (si < 3) log(s.name + " torch " + at(14, 4, 7).getBlockData().getAsString() + " lever " + at(14, 3, 6).getBlockData().getAsString() + " game time " + w.getGameTime());
       t = 0; if (++si >= steps.size()) { diff("afterwards"); log("DONE"); si = 0; Bukkit.getScheduler().cancelTasks(this); Bukkit.shutdown(); }
     } } catch (Throwable e) { e.printStackTrace(); log("ERR " + e); Bukkit.getScheduler().cancelTasks(this); Bukkit.shutdown(); } }
 }
