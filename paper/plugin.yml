@@ -1,0 +1,4 @@
+name: CobbleCheck
+version: '1'
+main: cc.CobbleCheck
+api-version: '26.3'
