@@ -9,7 +9,7 @@ curl -sL -A "$UA" "$(cat url)" -o paper.jar; ls -la paper.jar
 echo eula=true > eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\npause-when-empty-seconds=-1\nspawn-protection=0\nview-distance=6\nsimulation-distance=6\nmax-tick-time=-1\nspawn-monsters=false\n' > server.properties
 (sleep 45; echo stop) | timeout 240 java -Xmx3G -jar paper.jar --nogui > first.log 2>&1; tail -5 first.log
-CP=$(find libraries -name '*.jar' | tr '\n' ':')
+CP=$(find libraries versions -name '*.jar' | tr '\n' ':')
 mkdir -p cls && javac -cp "$CP" -d cls ../paper/src/CobbleCheck.java 2>&1 | sed 's/^/[RL-TEST] javac /' | head -20
 [ -f cls/cc/CobbleCheck.class ] || { echo "[RL-TEST] ERR compile failed"; exit 1; }
 cp ../paper/plugin.yml cls/ && (cd cls && jar cf ../plugins/cc.jar .)

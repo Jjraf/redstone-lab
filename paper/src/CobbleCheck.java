@@ -23,7 +23,7 @@ public class CobbleCheck extends JavaPlugin {
     Bukkit.getServerTickManager().requestGameToSprint(steps.stream().mapToInt(Step::ticks).sum() + 200);
   }
   void diff(String n) { int c = 0; StringBuilder b = new StringBuilder(); for (String[] p : plan) { Block k = at(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])); Material m = Bukkit.createBlockData(p[3]).getMaterial(); if (k.getType() != m) { c++; if (c < 12) b.append(m).append("->").append(k.getType()).append("@").append(p[0]).append(",").append(p[1]).append(",").append(p[2]).append(" "); } } log(n + ": " + c + " changed " + b); }
-  void lever(boolean run) { Block l = at(14, 3, 6); Switch d = (Switch) l.getBlockData(); if (d.isPowered() == !run) return; d.setPowered(!run); l.setBlockData(d, true); Block n = at(14, 4, 8); n.setType(Material.STONE, true); n.setType(Material.AIR, true); }
+  void lever(boolean run) { Block l = at(14, 3, 6); Switch d = (Switch) l.getBlockData(); if (d.isPowered() == !run) return; d.setPowered(!run); l.setBlockData(d, true); var lvl = ((org.bukkit.craftbukkit.CraftWorld) w).getHandle(); var q = new net.minecraft.core.BlockPos(ox + 14, oy + 3, oz + 6); lvl.updateNeighborsAt(q, net.minecraft.world.level.block.Blocks.LEVER); lvl.updateNeighborsAt(q.above(), net.minecraft.world.level.block.Blocks.LEVER); }
   long boxes() { long n = 0; for (int x = 7; x < 10; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 6; z++) if (at(x, y, z).getState(false) instanceof Container c) { Inventory v = c instanceof Chest h ? h.getBlockInventory() : c.getInventory(); for (ItemStack i : v.getContents()) if (i != null) n += i.getAmount(); v.clear(); } return n; }
   void step() { try {
     Step s = steps.get(si);
