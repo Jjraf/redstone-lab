@@ -8,14 +8,17 @@ P
 curl -sL -A "$UA" "$(cat url)" -o paper.jar; ls -la paper.jar
 echo eula=true > eula.txt
 printf 'online-mode=false\nlevel-type=minecraft\\:flat\npause-when-empty-seconds=-1\nspawn-protection=0\nview-distance=6\nsimulation-distance=6\nmax-tick-time=-1\nspawn-monsters=false\n' > server.properties
-(sleep 60; echo stop) | timeout 240 java -Xmx3G -jar paper.jar --nogui > first.log 2>&1; tail -5 first.log
+(sleep 45; echo stop) | timeout 240 java -Xmx3G -jar paper.jar --nogui > first.log 2>&1; tail -5 first.log
 CP=$(find libraries -name '*.jar' | tr '\n' ':')
 mkdir -p cls && javac -cp "$CP" -d cls ../paper/src/CobbleCheck.java 2>&1 | sed 's/^/[RL-TEST] javac /' | head -20
+[ -f cls/cc/CobbleCheck.class ] || { echo "[RL-TEST] ERR compile failed"; exit 1; }
 cp ../paper/plugin.yml cls/ && (cd cls && jar cf ../plugins/cc.jar .)
-grep -n "redstone-implementation" config/paper-world-defaults.yml | sed 's/^/[RL-TEST] cfg /'
+cd ..; i=0
 for r in VANILLA EIGENCRAFT ALTERNATE_CURRENT; do
-  sed -i "s/redstone-implementation: .*/redstone-implementation: $r/" config/paper-world-defaults.yml
-  rm -rf world world_*; timeout 700 java -Xmx3G -Dcc.tag=$r -Dcc.build=$PWD/../paper/build.txt -jar paper.jar --nogui > run.log 2>&1
-  grep -E "RL-TEST|ERROR|Exception" run.log | head -40
-  grep -h -A12 "$r" world/paper-world.yml 2>/dev/null | head -3
+  i=$((i+1)); cp -r srv s$i; rm -rf s$i/world s$i/world_*
+  sed -i "s/redstone-implementation: .*/redstone-implementation: $r/" s$i/config/paper-world-defaults.yml
+  echo "server-port=2560$i" >> s$i/server.properties
+  (cd s$i && timeout 420 java -Xmx3G -Dcc.tag=$r -Dcc.build=$PWD/../paper/build.txt -jar paper.jar --nogui > run.log 2>&1) &
 done
+wait
+for i in 1 2 3; do grep -E "RL-TEST|ERROR|Exception" s$i/run.log | head -40; tail -3 s$i/run.log; done

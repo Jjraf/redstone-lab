@@ -20,7 +20,7 @@ public class CobbleCheck extends JavaPlugin {
     for (String[] p : plan) at(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])).setBlockData(Bukkit.createBlockData(p[3]), false);
     diff("pasted");
     Bukkit.getScheduler().runTaskTimer(this, this::step, 1, 1);
-    Bukkit.getServerTickManager().requestGameSprint(steps.stream().mapToInt(Step::ticks).sum() + 200);
+    Bukkit.getServerTickManager().requestGameToSprint(steps.stream().mapToInt(Step::ticks).sum() + 200);
   }
   void diff(String n) { int c = 0; StringBuilder b = new StringBuilder(); for (String[] p : plan) { Block k = at(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])); Material m = Bukkit.createBlockData(p[3]).getMaterial(); if (k.getType() != m) { c++; if (c < 12) b.append(m).append("->").append(k.getType()).append("@").append(p[0]).append(",").append(p[1]).append(",").append(p[2]).append(" "); } } log(n + ": " + c + " changed " + b); }
   void lever(boolean run) { Block l = at(14, 3, 6); Switch d = (Switch) l.getBlockData(); if (d.isPowered() == !run) return; d.setPowered(!run); l.setBlockData(d, true); Block n = at(14, 4, 8); n.setType(Material.STONE, true); n.setType(Material.AIR, true); }
