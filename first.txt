@@ -1,0 +1,60 @@
+[01:04:11 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[01:04:11 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[01:04:11 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[01:04:11 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[01:04:11 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[01:04:11 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[01:04:11 INFO]: Preparing level "world"
+[01:04:11 INFO]: Selecting spawn point for level 'minecraft:overworld'...
+[01:04:12 INFO]: Selecting spawn point for level 'minecraft:the_nether'...
+[01:04:14 INFO]: Selecting spawn point for level 'minecraft:the_end'...
+[01:04:14 INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[01:04:14 INFO]: Preparing spawn area: 100%
+[01:04:14 INFO]: Prepared spawn area in 2692 ms
+[01:04:14 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[01:04:14 INFO]: Preparing spawn area: 100%
+[01:04:14 INFO]: Prepared spawn area in 1851 ms
+[01:04:14 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[01:04:14 INFO]: Preparing spawn area: 100%
+[01:04:14 INFO]: Prepared spawn area in 218 ms
+[01:04:14 INFO]: Done preparing level "world" (2.915s)
+[01:04:14 INFO]: [spark] Starting background profiler...
+[01:04:14 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:04:14 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:04:14 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:04:14 INFO]: Running delayed init tasks
+[01:04:14 INFO]: Done (12.180s)! For help, type "help"
+[01:04:14 INFO]: *************************************************************************************
+[01:04:14 INFO]: This is the first time you're starting this server.
+[01:04:14 INFO]: It's recommended you read our 'Getting Started' documentation for guidance.
+[01:04:14 INFO]: View this and more helpful information here: https://docs.papermc.io/paper/next-steps
+[01:04:14 INFO]: *************************************************************************************
+[01:04:43 INFO]: System chat: Stopping the server
+[01:04:43 INFO]: Stopping server
+[01:04:43 INFO]: Saving players
+[01:04:43 INFO]: Saving worlds
+[01:04:43 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:04:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[01:04:43 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[01:04:43 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[01:04:43 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.00s
+[01:04:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[01:04:43 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[01:04:43 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:04:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[01:04:43 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[01:04:43 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[01:04:44 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.01s
+[01:04:44 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[01:04:44 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[01:04:44 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:04:44 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[01:04:44 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[01:04:44 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[01:04:44 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[01:04:44 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[01:04:44 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[01:04:44 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[01:04:44 INFO]: All RegionFile I/O tasks to complete
+[01:04:44 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[01:04:44 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...

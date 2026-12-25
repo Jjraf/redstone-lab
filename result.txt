@@ -1,0 +1,63 @@
+[RL-TEST] builds 185
+[RL-TEST] build 278 STABLE
++ sed 's/^/[RL-TEST] javac /'
++ grep -E 'RL-TEST|ERROR|Exception' s1/run.log
+[01:05:04 ERROR]: No key layers in MapLike[{}]
+[01:05:19 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA 26.3-278-3ea487e (MC: 26.3)
+[01:05:23 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA pasted: 0 changed 
+[01:05:23 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA idle torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=true] game time 238
+[01:05:26 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA start torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 438
+[01:05:29 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA warm: 566 in 300 gt = 135840/h, full 9s 2% 
+[01:05:29 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA warm torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 738
+[01:05:46 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA raw: 5000 in 3000 gt = 120000/h, full 9s 0% 
+[01:05:46 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA warm: 292 in 300 gt = 70080/h, full 9s 93% [0, 0, 0, 0, 0, 0, 1, 1, 0, 31] nothing 10
+[01:05:58 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 7 a: 4888 in 4200 gt = 83794/h, full 9s 95% [0, 0, 0, 0, 0, 0, 26, 1, 0, 525] nothing 48
+[01:06:20 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 7 b: 9804 in 8400 gt = 84034/h, full 9s 95% [0, 0, 0, 0, 0, 0, 53, 0, 0, 1054] nothing 93
+[01:06:31 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 6: 5040 in 4200 gt = 86400/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 560] nothing 140
+[01:06:38 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 8: 4395 in 4000 gt = 79110/h, full 9s 93% [0, 0, 0, 0, 0, 0, 32, 0, 0, 467] nothing 1
+[01:06:43 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 7 after pause: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:48 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA swing 7 after restart: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:54 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA warm drops: 3735 in 3000 gt = 89640/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 415] nothing 14 | stored 3063 = 82%
+[01:07:03 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA drops: 7722 in 6000 gt = 92664/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 858] nothing 0 | stored 6559 = 84%
+[01:07:04 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA afterwards: 0 changed 
+[01:07:04 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] VANILLA DONE
++ grep -E 'RL-TEST|ERROR|Exception' s2/run.log
+[01:05:05 ERROR]: No key layers in MapLike[{}]
+[01:05:19 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT 26.3-278-3ea487e (MC: 26.3)
+[01:05:22 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT pasted: 0 changed 
+[01:05:23 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT idle torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=true] game time 238
+[01:05:24 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT start torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 438
+[01:05:27 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT warm: 566 in 300 gt = 135840/h, full 9s 2% 
+[01:05:27 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT warm torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 738
+[01:05:39 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT raw: 5000 in 3000 gt = 120000/h, full 9s 0% 
+[01:05:40 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT warm: 292 in 300 gt = 70080/h, full 9s 93% [0, 0, 0, 0, 0, 0, 1, 1, 0, 31] nothing 10
+[01:05:47 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 7 a: 4888 in 4200 gt = 83794/h, full 9s 95% [0, 0, 0, 0, 0, 0, 26, 1, 0, 525] nothing 48
+[01:05:58 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 7 b: 9804 in 8400 gt = 84034/h, full 9s 95% [0, 0, 0, 0, 0, 0, 53, 0, 0, 1054] nothing 93
+[01:06:04 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 6: 5040 in 4200 gt = 86400/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 560] nothing 140
+[01:06:09 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 8: 4395 in 4000 gt = 79110/h, full 9s 93% [0, 0, 0, 0, 0, 0, 32, 0, 0, 467] nothing 1
+[01:06:16 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 7 after pause: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:22 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT swing 7 after restart: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:30 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT warm drops: 3735 in 3000 gt = 89640/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 415] nothing 14 | stored 3117 = 83%
+[01:06:38 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT drops: 7722 in 6000 gt = 92664/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 858] nothing 0 | stored 6453 = 83%
+[01:06:38 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT afterwards: 0 changed 
+[01:06:38 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] EIGENCRAFT DONE
++ grep -E 'RL-TEST|ERROR|Exception' s3/run.log
+[01:05:05 ERROR]: No key layers in MapLike[{}]
+[01:05:20 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT 26.3-278-3ea487e (MC: 26.3)
+[01:05:25 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT pasted: 0 changed 
+[01:05:25 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT idle torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=true] game time 238
+[01:05:26 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT start torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 438
+[01:05:28 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT warm: 566 in 300 gt = 135840/h, full 9s 2% 
+[01:05:28 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT warm torch minecraft:redstone_wall_torch[facing=south,lit=false] lever minecraft:lever[face=ceiling,facing=south,powered=false] game time 738
+[01:05:37 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT raw: 5000 in 3000 gt = 120000/h, full 9s 0% 
+[01:05:38 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT warm: 292 in 300 gt = 70080/h, full 9s 93% [0, 0, 0, 0, 0, 0, 1, 1, 0, 31] nothing 10
+[01:05:45 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 7 a: 4888 in 4200 gt = 83794/h, full 9s 95% [0, 0, 0, 0, 0, 0, 26, 1, 0, 525] nothing 48
+[01:05:52 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 7 b: 9804 in 8400 gt = 84034/h, full 9s 95% [0, 0, 0, 0, 0, 0, 53, 0, 0, 1054] nothing 93
+[01:05:56 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 6: 5040 in 4200 gt = 86400/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 560] nothing 140
+[01:06:00 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 8: 4395 in 4000 gt = 79110/h, full 9s 93% [0, 0, 0, 0, 0, 0, 32, 0, 0, 467] nothing 1
+[01:06:04 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 7 after pause: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:08 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT swing 7 after restart: 5220 in 4200 gt = 89485/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 580] nothing 20
+[01:06:16 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT warm drops: 3735 in 3000 gt = 89640/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 415] nothing 14 | stored 3175 = 85%
+[01:06:27 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT drops: 7722 in 6000 gt = 92664/h, full 9s 100% [0, 0, 0, 0, 0, 0, 0, 0, 0, 858] nothing 0 | stored 6587 = 85%
+[01:06:28 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT afterwards: 0 changed 
+[01:06:28 INFO]: [CobbleCheck] [STDOUT] [RL-TEST] ALTERNATE_CURRENT DONE
